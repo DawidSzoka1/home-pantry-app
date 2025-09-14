@@ -1,0 +1,15 @@
+keycloak.realm.name=chage
+keycloak.realm.client.name=chage
+keycloak.realm.client.principle-attribute=chage
+keycloak.url=chage
+keycloak.grandtype=chage
+keycloak.admin.username=chage
+keycloak.admin.password=chage
+spring.security.user.password=chage
+spring.security.user.name=chage
+spring.datasource.url=jdbc:postgresql://localhost:55432/chage
+spring.datasource.username=chage
+spring.datasource.password=chage
+spring.security.oauth2.resourceserver.jwt.issuer-uri=${keycloak.url}/realms/${keycloak.realm.name}
+keycloak.url.create.user=${keycloak.url}/admin/realms/${keycloak.realm.name}/users
+keycloak.authorization.url=${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/token
