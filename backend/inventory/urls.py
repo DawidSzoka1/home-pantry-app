@@ -5,3 +5,4 @@ router = routers.DefaultRouter()
 
 router.register(r'inventory', views.InventoryViewSet)
 router.register(r'inventory-item', views.InventoryItemViewSet)
+urlpatterns = router.urls
