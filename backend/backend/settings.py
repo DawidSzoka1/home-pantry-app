@@ -9,7 +9,8 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-
+import os
+import environ
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,9 +25,13 @@ SECRET_KEY = 'django-insecure-gkfhczpgid=&tzt-bkb96k473$piiln@hk3wjniq%)5xt1@-16
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
+ENF_FILE = os.path.join(BASE_DIR.parent / "dev-docker.env")
+env = environ.Env()
+env.read_env(str(ENF_FILE))
 ALLOWED_HOSTS = []
 
+DECIMAL_PLACES = 5
+MAX_DIGITS = 12
 
 # Application definition
 
@@ -78,8 +83,12 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': env('DB_NAME'),
+        'USER': env('MYAPP_DB'),
+        'PASSWORD': env('MYAPP_PASSWORD'),
+        'HOST': 'localhost',
+        'PORT': env('DB_PORT'),
     }
 }
 
