@@ -13,6 +13,7 @@ import os
 import environ
 from pathlib import Path
 
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -42,10 +43,28 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'django_keycloak',
     'products',
     'recipe',
-    'inventory'
+    'inventory',
+    'users',
 ]
+
+
+KEYCLOAK = {
+    'SERVER_URL': env('KEYCLOAK_SERVER_URL'),
+    'ADMIN_USERNAME': env('KEYCLOAK_ADMIN_USERNAME'),
+    'ADMIN_PASSWORD': env('KEYCLOAK_ADMIN_PASSWORD'),
+    'REALM_NAME': env('KEYCLOAK_REALM'),
+    'CLIENT_ID': env('KEYCLOAK_CLIENT_ID'),
+    'CLIENT_SECRET_KEY': env('KEYCLOAK_CLIENT_SECRET_KEY'),
+}
+print(KEYCLOAK)
+KEYCLOAK_METHOD_VALIDATE_TOKEN =  'INTROSPECT'
+KEYCLOAK_OIDC_PROFILE_MODEL = "users.User"
+AUTH_USER_MODEL = 'users.User'
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -55,6 +74,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'keycloak_django.middleware.KeycloakMiddleware',
 ]
 
 ROOT_URLCONF = 'backend.urls'

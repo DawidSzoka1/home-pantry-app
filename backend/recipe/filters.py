@@ -16,6 +16,4 @@ class RecipeFilter(filters.FilterSet):
         model = models.Recipe
         fields = {
             'name': ['icontains'],
-            'ingredient__product__name': ['icontains'],
-            'ingredient__product__protein': ['gte']
         }
