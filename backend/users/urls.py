@@ -1,6 +1,11 @@
-from django.urls import path
+from django.urls import path, include
+from rest_framework import routers
+
 from . import views
 
+router = routers.DefaultRouter()
+router.register(r'auth', views.LoginViewSet, basename='auth')
 urlpatterns = [
     path('auth/register/', views.RegisterView.as_view(), name='register' ),
+    path('', include(router.urls)),
 ]
