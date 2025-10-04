@@ -84,3 +84,10 @@ class KeycloakUser(KeycloakSettings):
 
     def refresh_token(self, refresh_token):
         return super().get_user_token(grant_type='refresh_token', refresh_token=refresh_token)
+
+    def logout(self, user, token):
+        logout_url = f"{self.server_url}admin/realms/{self.realm_name}/users/{user.keycloak_id}/logout"
+        response = requests.post(logout_url, headers={'Authorization': f'Bearer {token}'})
+        if response.status_code == 204 or response.status_code == 200:
+            return
+        raise Exception('Failed to logout')

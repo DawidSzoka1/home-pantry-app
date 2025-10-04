@@ -2,8 +2,10 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import permissions, status, viewsets
 from rest_framework.views import APIView
-
+from django.conf import settings
 from . import tools
+from .authentication import UserAuthentication
+from .tools import get_user_from_request, logout_user
 
 
 # Create your views here.
@@ -23,6 +25,7 @@ class RegisterView(APIView):
 
 
 class LoginViewSet(viewsets.ViewSet):
+    authentication_classes = []
     permission_classes = (permissions.AllowAny,)
 
     @action(detail=False, methods=['POST'], url_path='login')
@@ -43,3 +46,13 @@ class LoginViewSet(viewsets.ViewSet):
             return Response({'message': 'Token refresh successfully', **token_data}, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class LogoutView(APIView):
+    authentication_classes = (UserAuthentication,)
+
+    def post(self, request):
+        user = get_user_from_request(request)
+        logout_user(user)
+        return Response({'message': 'User logout successfully'}, status=status.HTTP_200_OK)
+
