@@ -30,17 +30,18 @@ fun LoginScreen(loginViewModel: LoginViewModel) {
         ) {
             LoginField(
                 value = loginUiState.login,
-                onChange = {loginViewModel.onLoginChange(it)},
+                onChange = { loginViewModel.onLoginChange(it) },
                 label = stringResource(R.string.login)
             )
             PasswordField(
                 value = loginUiState.password,
-                onChange = {loginViewModel.onPasswordChange(it)},
-                label = stringResource(R.string.password)
+                onChange = { loginViewModel.onPasswordChange(it) },
+                label = stringResource(R.string.password),
+                onSubmit = { loginViewModel.processLogin() }
             )
             LoginButton(
                 label = stringResource(R.string.login_submit),
-                onSubmit = {loginViewModel.processLogin()}
+                onSubmit = { loginViewModel.processLogin() }
             )
         }
 
