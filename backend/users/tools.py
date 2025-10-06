@@ -72,6 +72,7 @@ def create_public_key(jwk_dict):
     public_key = key.export_to_pem(private_key=False).decode('utf-8')
     return public_key
 
+
 def get_user_from_request(request):
     token = get_token_from_request(request)
     jwks = requests.get(JWKS_URL).json()
@@ -99,4 +100,3 @@ def get_user_from_request(request):
 def logout_user(user):
     admin_token = KEYCLOAK_ADMIN.admin_token()
     KEYCLOAK_USER.logout(user, admin_token)
-
