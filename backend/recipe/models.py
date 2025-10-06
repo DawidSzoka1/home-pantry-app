@@ -1,9 +1,11 @@
 from django.db import models
-
+from django.contrib.auth import get_user_model
 from products.models import Product
 
+user = get_user_model()
 
 # Create your models here.
+
 
 class Recipe(models.Model):
     name = models.CharField(max_length=100)
@@ -13,6 +15,8 @@ class Recipe(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     last_used_at = models.DateTimeField(auto_now=True)
     ingredients = models.ManyToManyField('Ingredient', through='IngredientRecipe', related_name='recipes')
+    created_by = models.ForeignKey(user, on_delete=models.SET_NULL, db_index=True, null=True)
+    is_published = models.BooleanField(default=False)
 
 
 class Ingredient(models.Model):
