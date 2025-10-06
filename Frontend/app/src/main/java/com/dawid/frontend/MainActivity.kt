@@ -11,20 +11,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.dawid.frontend.presentation.login.LoginScreen
+import com.dawid.frontend.presentation.login.LoginViewModel
+import com.dawid.frontend.presentation.register.RegisterScreen
+import com.dawid.frontend.presentation.register.RegisterViewModel
 import com.dawid.frontend.ui.theme.FrontendTheme
 
 class MainActivity : ComponentActivity() {
+    val loginViewModel = LoginViewModel()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             FrontendTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                LoginScreen(loginViewModel)
             }
         }
     }
@@ -41,7 +41,9 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
+    val loginViewModel = LoginViewModel()
+    val registerViewModel = RegisterViewModel()
     FrontendTheme {
-        Greeting("Android")
+        RegisterScreen(registerViewModel)
     }
 }
