@@ -3,6 +3,7 @@ from django.shortcuts import render
 from . import models
 from rest_framework import status, viewsets
 from django_filters.rest_framework import DjangoFilterBackend
+from users.tools import get_user_from_request
 from rest_framework.filters import OrderingFilter
 from . import serializers
 from . import filters
@@ -18,6 +19,10 @@ class InventoryItemViewSet(viewsets.ModelViewSet):
     ordering_fields = ('product__name', 'updated_at')
     ordering = ('updated_at', 'product__name', 'quantity')
 
+    def get_queryset(self):
+        user = get_user_from_request(self.request)
+        return super().get_queryset().filter(user=user)
+
 
 class InventoryViewSet(viewsets.ModelViewSet):
     queryset = models.Inventory.objects.all()
@@ -26,3 +31,7 @@ class InventoryViewSet(viewsets.ModelViewSet):
     filterset_class = filters.InventoryFilter
     ordering_fields = ('name', 'created_at')
     ordering = ('name', 'created_at')
+
+    def get_queryset(self):
+        user = get_user_from_request(self.request)
+        return super().get_queryset().filter(user=user)

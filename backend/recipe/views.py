@@ -1,11 +1,13 @@
-
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter
-
+from django.db.models import Q
+from users.tools import get_user_from_request
 from . import models
 from . import serializers
 from . import filters
 from rest_framework import viewsets
+
+
 # Create your views here.
 
 class RecipeViewSet(viewsets.ModelViewSet):
@@ -15,6 +17,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
     filterset_class = filters.RecipeFilter
     ordering_fields = ('name', 'cook_time_minutes', 'last_used_at')
     ordering = ('name',)
+
+    def get_queryset(self):
+        user = get_user_from_request(self.request)
+        return super().get_queryset().filter(Q(is_public=True) | Q(user=user))
 
 
 class IngredientViewSet(viewsets.ModelViewSet):
