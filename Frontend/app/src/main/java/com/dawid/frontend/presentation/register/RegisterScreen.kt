@@ -35,17 +35,19 @@ fun RegisterScreen(registerViewModel: RegisterViewModel) {
             )
             PasswordField(
                 value = registerState.password,
-                onChange = {registerViewModel.onChangePassword(it)},
-                label = stringResource(R.string.password)
+                onChange = { registerViewModel.onChangePassword(it) },
+                label = stringResource(R.string.password),
+                isLast = false
             )
             PasswordField(
                 value = registerState.repeatPassword,
-                onChange = {registerViewModel.onChangeRepeatPassword(it)},
-                label = stringResource(R.string.repeat_password)
+                onChange = { registerViewModel.onChangeRepeatPassword(it) },
+                label = stringResource(R.string.repeat_password),
+                onSubmit = { registerViewModel.onSubmit() }
             )
             LoginButton(
                 label = stringResource(R.string.register_submit),
-                onSubmit = {registerViewModel.onSubmit()}
+                onSubmit = { registerViewModel.onSubmit() }
             )
         }
     }
