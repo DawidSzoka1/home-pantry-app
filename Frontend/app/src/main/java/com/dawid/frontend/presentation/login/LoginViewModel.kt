@@ -22,4 +22,8 @@ class LoginViewModel: ViewModel () {
 
     }
 
+    fun processGoogleLogin() {
+
+    }
+
 }

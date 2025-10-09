@@ -4,6 +4,8 @@
     <string name="login">Login</string>
     <string name="password">Hasło</string>
     <string name="login_submit">Zalguj się</string>
+    <string name="login_google">Zaloguj się za pomocą Googla</string>
     <string name="register_submit">Zarejestruj się!</string>
     <string name="repeat_password">Powtórz hasło</string>
+    <string name="create_account">Stwórz nowe konto</string>
 </resources>
