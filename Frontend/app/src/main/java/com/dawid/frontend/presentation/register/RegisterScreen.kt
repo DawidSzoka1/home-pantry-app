@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,10 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.Screen
-import com.dawid.frontend.presentation.globalComposable.genericTextFields.ClickableText
-import com.dawid.frontend.presentation.globalComposable.genericTextFields.LoginButton
-import com.dawid.frontend.presentation.globalComposable.genericTextFields.LoginField
-import com.dawid.frontend.presentation.globalComposable.genericTextFields.PasswordField
+import com.dawid.frontend.presentation.global.genericTextFields.ClickableText
+import com.dawid.frontend.presentation.global.genericTextFields.LoginButton
+import com.dawid.frontend.presentation.global.genericTextFields.LoginField
+import com.dawid.frontend.presentation.global.genericTextFields.PasswordField
 
 @Composable
 fun RegisterScreen(registerViewModel: RegisterViewModel, navController: NavController) {
