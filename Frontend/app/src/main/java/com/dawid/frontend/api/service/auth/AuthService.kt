@@ -1,0 +1,10 @@
+package com.dawid.frontend.api.service.auth
+
+import com.dawid.frontend.api.responseModel.LoginResponse
+import retrofit2.http.Body
+import retrofit2.http.POST
+
+interface AuthService {
+    @POST("login/")
+    suspend fun login(@Body body: LoginRequest): LoginResponse
+}
