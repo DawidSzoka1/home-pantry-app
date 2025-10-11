@@ -1,4 +1,4 @@
-package com.dawid.frontend.presentation.globalComposable.genericTextFields
+package com.dawid.frontend.presentation.global.genericTextFields
 
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
