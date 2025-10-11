@@ -15,6 +15,7 @@ from .serializers import ProductSerializer
 
 
 class ProductViewSet(viewsets.ModelViewSet):
+    authentication_classes = []
     queryset = models.Product.objects.all()
     serializer_class = serializers.ProductSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter)

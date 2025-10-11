@@ -29,13 +29,12 @@ DEBUG = True
 ENF_FILE = os.path.join(BASE_DIR.parent / "dev-docker.env")
 env = environ.Env()
 env.read_env(str(ENF_FILE))
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 DECIMAL_PLACES = 5
 MAX_DIGITS = 12
 
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
