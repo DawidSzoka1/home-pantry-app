@@ -5,7 +5,7 @@ import jwt
 from jwcrypto import jwk
 import json
 from rest_framework import exceptions
-from users.exceptions import PasswordMismatch, UsernameTaken, EmailTaken, UserDoesNotExist
+from users.exceptions import PasswordMismatch, UsernameTaken, EmailTaken, UserDoesNotExist, UsernameEmpty, PasswordEmpty
 from .keycloak_global_objects import KEYCLOAK_ADMIN, KEYCLOAK_USER, JWKS_URL
 
 User = get_user_model()
@@ -21,7 +21,13 @@ def validate_register_data(data):
 
 
 def validate_login_data(data):
-    if User.objects.filter(username=data['username']).exists():
+    username = data.get('username')
+    password = data.get('password')
+    if not username:
+        raise UsernameEmpty()
+    if not password:
+        raise PasswordEmpty()
+    if User.objects.filter(username=username).exists():
         return
     raise UserDoesNotExist()
 

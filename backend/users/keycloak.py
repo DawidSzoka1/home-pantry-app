@@ -1,6 +1,8 @@
 import requests
 import json
 
+from users.exceptions import PasswordDoesntMatch, UnknownError
+
 
 class KeycloakSettings:
     def __init__(self,
@@ -26,7 +28,10 @@ class KeycloakSettings:
             payload['refresh_token'] = refresh_token
         response = requests.post(url, data=payload)
         if response.status_code != 200:
-            raise Exception('Failed to get user token')
+            data = response.json()
+            if data.get('error') == 'invalid_grant':
+                raise PasswordDoesntMatch()
+            raise UnknownError()
         data = response.json()
         return {
             'token': data.get('access_token'),

@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from django.conf import settings
 from . import tools
 from .authentication import UserAuthentication
+from .models import User
 from .tools import get_user_from_request, logout_user
 
 
@@ -36,7 +37,7 @@ class LoginViewSet(viewsets.ViewSet):
             token_data = tools.login_user(data)
             return Response({'message': 'User login successfully', **token_data}, status=status.HTTP_200_OK)
         except Exception as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            raise e
 
     @action(detail=False, methods=['POST'], url_path='refresh-token')
     def refresh_token(self, request):
