@@ -13,7 +13,7 @@ fun ClickableText(label: String, onClick: () -> Unit) {
         text=label,
         textDecoration = TextDecoration.Underline,
         modifier = Modifier
-            .clickable{onClick}
+            .clickable(enabled = true, onClick = onClick)
 
     )
 }
