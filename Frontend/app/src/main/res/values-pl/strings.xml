@@ -8,4 +8,9 @@
     <string name="register_submit">Zarejestruj się!</string>
     <string name="repeat_password">Powtórz hasło</string>
     <string name="create_account">Stwórz nowe konto</string>
+    <string name="login_empty">Login jest wymagany!</string>
+    <string name="password_empty">Hasło jest wymagane!</string>
+    <string name="user_does_not_exist">Błędny login</string>
+    <string name="password_does_not_match">Błędne hasło, spróbuj ponownie</string>
+    <string name="unknown_error">Nieznany błąd spróbuj powonie</string>
 </resources>

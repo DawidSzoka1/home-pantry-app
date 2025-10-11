@@ -7,4 +7,9 @@
     <string name="register_submit">Register</string>
     <string name="repeat_password">Repeat password</string>
     <string name="create_account">Create new account</string>
+    <string name="login_empty">Login is required</string>
+    <string name="password_empty">Password is required</string>
+    <string name="user_does_not_exist">User does not exist</string>
+    <string name="password_does_not_match">Invalid password, try again</string>
+    <string name="unknown_error">Unknown error try again</string>
 </resources>
