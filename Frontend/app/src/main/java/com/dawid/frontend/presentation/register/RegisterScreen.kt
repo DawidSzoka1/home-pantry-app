@@ -23,40 +23,38 @@ import com.dawid.frontend.presentation.global.genericTextFields.PasswordField
 @Composable
 fun RegisterScreen(registerViewModel: RegisterViewModel, navController: NavController) {
     val registerState by registerViewModel.registerState.collectAsState()
-    Surface {
-        Column(
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 30.dp)
-        ) {
-            LoginField(
-                value = registerState.login,
-                onChange = { registerViewModel.onChangeLogin(it) },
-                label = stringResource(R.string.login)
-            )
-            PasswordField(
-                value = registerState.password,
-                onChange = { registerViewModel.onChangePassword(it) },
-                label = stringResource(R.string.password),
-                isLast = false
-            )
-            PasswordField(
-                value = registerState.repeatPassword,
-                onChange = { registerViewModel.onChangeRepeatPassword(it) },
-                label = stringResource(R.string.repeat_password),
-                onSubmit = { registerViewModel.onSubmit() }
-            )
-            LoginButton(
-                label = stringResource(R.string.register_submit),
-                onSubmit = { registerViewModel.onSubmit() }
-            )
-            ClickableText(
-                onClick = {navController.navigate(route = Screen.Login.route)},
-                label = stringResource(R.string.login)
-            )
-        }
-    }
 
+    Column(
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 30.dp)
+    ) {
+        LoginField(
+            value = registerState.login,
+            onChange = { registerViewModel.onChangeLogin(it) },
+            label = stringResource(R.string.login)
+        )
+        PasswordField(
+            value = registerState.password,
+            onChange = { registerViewModel.onChangePassword(it) },
+            label = stringResource(R.string.password),
+            isLast = false
+        )
+        PasswordField(
+            value = registerState.repeatPassword,
+            onChange = { registerViewModel.onChangeRepeatPassword(it) },
+            label = stringResource(R.string.repeat_password),
+            onSubmit = { registerViewModel.onSubmit() }
+        )
+        LoginButton(
+            label = stringResource(R.string.register_submit),
+            onSubmit = { registerViewModel.onSubmit() }
+        )
+        ClickableText(
+            onClick = { navController.navigate(route = Screen.Login.route) },
+            label = stringResource(R.string.login)
+        )
+    }
 }
