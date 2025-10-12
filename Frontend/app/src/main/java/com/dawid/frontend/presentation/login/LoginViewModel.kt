@@ -1,6 +1,5 @@
 package com.dawid.frontend.presentation.login
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.api.ApiClient
@@ -23,7 +22,6 @@ class LoginViewModel() : ViewModel() {
 
     fun onLoginChange(newLogin: String) {
         _loginState.value = _loginState.value.copy(login = newLogin)
-
     }
 
     fun onPasswordChange(newPassword: String) {
@@ -33,6 +31,7 @@ class LoginViewModel() : ViewModel() {
     fun processLogin() {
         _loginState.value = _loginState.value.copy(passwordError = null)
         _loginState.value = _loginState.value.copy(loginError = null)
+        _loginState.value = _loginState.value.copy(error = null)
         viewModelScope.launch {
 
             val password = loginState.value.password
@@ -59,28 +58,41 @@ class LoginViewModel() : ViewModel() {
                 )
             )
             if (response.isSuccessful) {
-
+                _loginState.value = _loginState.value.copy(success = true)
             } else {
                 val errorJson = response.errorBody()?.string()
-                if (errorJson != null) {
-                    val jsonObject = JSONObject(errorJson)
-                    val errorType = jsonObject.getString("type")
-                    val errorKey = jsonObject.getString("error")
-                    if (errorType == "login") {
+                if (errorJson == null) {
+                    _loginState.value =
+                        _loginState.value.copy(error = getString(mapErrorToResId("")))
+                    return@launch
+                }
+                val jsonObject = JSONObject(errorJson)
+                val errorType = jsonObject.getString("type")
+                val errorKey = jsonObject.getString("error")
+                when (errorType) {
+                    "login" -> {
                         _loginState.value = _loginState.value.copy(
                             loginError = getString(
                                 mapErrorToResId(errorKey)
                             )
                         )
                     }
-                    if (errorType == "password") {
+
+                    "password" -> {
                         _loginState.value = _loginState.value.copy(
                             passwordError = getString(
                                 mapErrorToResId(errorKey)
                             )
                         )
                     }
+
+                    else -> {
+                        _loginState.value =
+                            _loginState.value.copy(error = getString(mapErrorToResId(errorKey)))
+                    }
                 }
+
+
             }
 
         }
