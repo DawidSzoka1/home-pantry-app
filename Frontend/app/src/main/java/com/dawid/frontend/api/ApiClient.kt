@@ -1,6 +1,7 @@
 package com.dawid.frontend.api
 
 import com.dawid.frontend.api.service.auth.AuthService
+import com.dawid.frontend.api.service.inventory.InventoryService
 import com.dawid.frontend.api.service.product.ProductService
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -39,6 +40,9 @@ object ApiClient {
                 .baseUrl(RequestConstants.InventoryApi.URL)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
+        }
+        val instance: InventoryService by lazy {
+            retrofit.create(InventoryService::class.java)
         }
     }
 }

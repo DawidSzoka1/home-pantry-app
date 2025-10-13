@@ -13,4 +13,10 @@
     <string name="user_does_not_exist">Błędny login</string>
     <string name="password_does_not_match">Błędne hasło, spróbuj ponownie</string>
     <string name="unknown_error">Nieznany błąd spróbuj powonie</string>
+    <string name="recipe">Przepisy</string>
+    <string name="settings">Ustawienia</string>
+    <string name="inventory">Magazyn</string>
+    <string name="inventory_item">Przedmioty</string>
+    <string name="stats">Statystyki</string>
+    <string name="profile">Profil</string>
 </resources>

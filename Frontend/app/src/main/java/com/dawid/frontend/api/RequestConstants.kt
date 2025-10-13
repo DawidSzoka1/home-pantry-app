@@ -4,11 +4,11 @@ object RequestConstants {
     const val BASE_URL: String = "http://10.0.2.2:8000/"
     const val AUTH_URL: String = BASE_URL + "auth/"
     object AuthApi {
-        const val URL: String = BASE_URL + "auth/"
+        const val URL: String = AUTH_URL
     }
 
     object RefreshTokenApi {
-        const val URL: String = AUTH_URL + "refresh-token/"
+        const val URL: String = AUTH_URL
     }
 
     object ProductApi{

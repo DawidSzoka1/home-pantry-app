@@ -1,4 +1,7 @@
 package com.dawid.frLoginResponseontend.presentation.inventory
 
-class InventoryState {
-}
+import com.dawid.frontend.api.responseModel.Inventory
+
+data class InventoryState(
+    val data: List<Inventory> = emptyList()
+)

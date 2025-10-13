@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.dawid.frontend.presentation.NavigationStack
+import com.dawid.frontend.presentation.index.HomeScreen
+import com.dawid.frontend.presentation.index.HomeViewModel
+import com.dawid.frontend.presentation.inventory.InventoryScreen
 import com.dawid.frontend.ui.theme.FrontendTheme
 
 class MainActivity : ComponentActivity() {
