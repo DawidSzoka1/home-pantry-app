@@ -9,15 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Liquor
 import androidx.compose.material.icons.filled.PersonPinCircle
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,7 +28,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.presentation.Screen
 import com.dawid.frontend.R
-import com.dawid.frontend.api.responseModel.Inventory
+import com.dawid.frontend.presentation.global.ScanProductButton
 
 @Composable
 fun HomeScreen(
@@ -72,11 +69,7 @@ fun HomeScreen(
 
     Scaffold(
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                text = { Text("Skanuj") },
-                icon = { Icon(Icons.Default.CameraAlt, contentDescription = "Skanuj") },
-                onClick = {}
-            )
+            ScanProductButton({})
         }
     ) { innerPadding ->
         Column(
