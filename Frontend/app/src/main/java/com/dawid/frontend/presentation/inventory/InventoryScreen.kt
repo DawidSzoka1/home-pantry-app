@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.dawid.frontend.presentation.global.BackButton
 import com.dawid.frontend.presentation.global.ScanProductButton
 import com.dawid.frontend.R
+import com.dawid.frontend.presentation.global.CustomBottomBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,21 +43,7 @@ fun InventoryScreen(
 
     Scaffold(
         bottomBar = {
-            BottomAppBar(
-                actions = {
-                    ScanProductButton(
-                        onClick = { /* TODO: skanowanie */ },
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                },
-                floatingActionButton = {
-                    ExtendedFloatingActionButton(
-                        text = { Text("Dodaj magazyn") },
-                        icon = { Icon(Icons.Default.Add, contentDescription = "") },
-                        onClick = { /* TODO: dodaj magazyn */ }
-                    )
-                }
-            )
+            CustomBottomBar("Dodaj magazyn", {}, {})
         },
         topBar = {
             BackButton({}, stringResource(R.string.inventories))
