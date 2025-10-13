@@ -16,6 +16,6 @@ object RequestConstants {
     }
 
     object InventoryApi{
-        const val URL: String = BASE_URL + "inventory/"
+        const val URL: String = BASE_URL
     }
 }

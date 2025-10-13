@@ -8,13 +8,13 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 
 interface InventoryService {
-    @GET("")
+    @GET("inventory/")
     suspend fun getInventories(): Response<List<Inventory>>
 
-    @POST("")
-    suspend fun createInventory(): Response<Inventory>
+    @POST("inventory/")
+    suspend fun createInventory(@Body body: Inventory): Response<Inventory>
 
-    @PUT("")
+    @PUT("/")
     suspend fun updateInventory(@Body body: Inventory): Response<Inventory>
 
 }

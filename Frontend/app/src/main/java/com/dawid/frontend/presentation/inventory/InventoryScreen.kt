@@ -13,36 +13,54 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.dawid.frontend.api.responseModel.Inventory
+import com.dawid.frontend.presentation.global.BackButton
+import com.dawid.frontend.presentation.global.ScanProductButton
+import com.dawid.frontend.R
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryScreen(
     inventoryViewModel: InventoryViewModel = InventoryViewModel(),
     navController: NavController = rememberNavController()
 ) {
-    val warehouses = listOf(
-        Inventory( "Kuchnia", "Parter"),
-        Inventory( "Spiżarnia", "Piwnica"),
-        Inventory( "Garaż", "Zewnętrzny budynek"),
-        Inventory( "Lodówka", "Kuchnia")
-    )
 
     val inventoryState by inventoryViewModel.inventoryState.collectAsState()
-    Scaffold(
+    LaunchedEffect(Unit) {
+        inventoryViewModel.loadData()
+    }
 
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                text = { Text("Dodaj magazyn") },
-                icon = { Icon(Icons.Default.Add, contentDescription = "Dodaj") },
-                onClick = {}
+    Scaffold(
+        bottomBar = {
+            BottomAppBar(
+                actions = {
+                    ScanProductButton(
+                        onClick = { /* TODO: skanowanie */ },
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                },
+                floatingActionButton = {
+                    ExtendedFloatingActionButton(
+                        text = { Text("Dodaj magazyn") },
+                        icon = { Icon(Icons.Default.Add, contentDescription = "") },
+                        onClick = { /* TODO: dodaj magazyn */ }
+                    )
+                }
             )
+        },
+        topBar = {
+            BackButton({}, stringResource(R.string.inventories))
+
         }
     ) { innerPadding ->
         Column(
@@ -51,14 +69,14 @@ fun InventoryScreen(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            if (warehouses.isEmpty()) {
+            if (inventoryState.data.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("Brak magazynów. Dodaj nowy za pomocą przycisku „Dodaj”.")
                 }
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(warehouses.size) { index  ->
-                        InventoryCard(inventory = warehouses[index], onClick = {})
+                    items(inventoryState.data.size) { index ->
+                        InventoryCard(inventory = inventoryState.data[index], onClick = {})
                     }
                 }
             }

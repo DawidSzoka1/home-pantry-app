@@ -14,7 +14,18 @@ class InventoryViewModel: ViewModel() {
     private val _inventoryState = MutableStateFlow(InventoryState())
     val inventoryState: StateFlow<InventoryState> = _inventoryState.asStateFlow()
 
-    init {
+    fun loadData(){
+        if(!_inventoryState.value.loaded){
+            loadInventories()
+            _inventoryState.value = _inventoryState.value.copy(loaded = true)
+        }
+    }
+
+    fun resetData() {
+        loadInventories()
+    }
+
+    private fun loadInventories() {
         viewModelScope.launch {
             val response = ApiClient.InventoryClient.instance.getInventories()
             if(!response.isSuccessful) {

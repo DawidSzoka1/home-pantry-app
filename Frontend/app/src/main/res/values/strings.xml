@@ -15,7 +15,9 @@
     <string name="recipe">Recipes</string>
     <string name="settings">Settings</string>
     <string name="inventory">Inventory</string>
+    <string name="inventories">Inventory</string>
     <string name="inventory_item">Items</string>
     <string name="stats">Stats</string>
     <string name="profile">Profile</string>
+    <string name="scan">Scan product</string>
 </resources>
