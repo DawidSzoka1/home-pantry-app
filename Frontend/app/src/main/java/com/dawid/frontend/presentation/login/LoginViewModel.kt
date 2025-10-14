@@ -26,7 +26,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             val token = credentialManager.getAccessToken()
-            _loginState.value = _loginState.value.copy(accessToken = token)
             if (token != null) {
                 // TODO: check if token is valid else try to refresh token
                 _loginState.value = _loginState.value.copy(success = true)
@@ -36,10 +35,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
 
-    fun saveToken(token: String) {
+    fun saveToken(token: String, refreshToken: String) {
         viewModelScope.launch {
             credentialManager.saveAccessToken(token)
-            _loginState.value = _loginState.value.copy(accessToken = token)
+            credentialManager.saveRefreshToken(refreshToken)
         }
     }
 
@@ -83,8 +82,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             if (response.isSuccessful) {
                 _loginState.value = _loginState.value.copy(success = true)
                 val token = response.body()?.token
-                if (token != null)
-                    saveToken(token)
+                val refreshToken = response.body()?.refreshToken
+
+                if (token != null && refreshToken != null)
+                    saveToken(token, refreshToken)
             } else {
                 val errorJson = response.errorBody()?.string()
                 if (errorJson == null) {
