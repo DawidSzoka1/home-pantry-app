@@ -1,7 +1,8 @@
 package com.dawid.frontend.presentation.inventory
 
+import android.app.Application
 import android.util.Log
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frLoginResponseontend.presentation.inventory.InventoryState
 import com.dawid.frontend.api.ApiClient
@@ -11,8 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class InventoryViewModel: ViewModel() {
+class InventoryViewModel(application: Application): AndroidViewModel(application) {
     private val _inventoryState = MutableStateFlow(InventoryState())
+    private val apiInstance = ApiClient.provideInventoryClient(application)
     val inventoryState: StateFlow<InventoryState> = _inventoryState.asStateFlow()
 
     fun loadData(){
@@ -35,7 +37,7 @@ class InventoryViewModel: ViewModel() {
 
     private fun loadInventories() {
         viewModelScope.launch {
-            val response = ApiClient.InventoryClient.instance.getInventories()
+            val response = apiInstance.getInventories()
             if(!response.isSuccessful) {
                 return@launch
             }

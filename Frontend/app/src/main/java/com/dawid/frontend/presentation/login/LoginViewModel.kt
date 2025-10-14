@@ -1,6 +1,9 @@
 package com.dawid.frontend.presentation.login
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.api.ApiClient
 import com.dawid.frontend.api.service.auth.LoginRequest
@@ -10,15 +13,35 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.global.mapErrorToResId
+import com.dawid.frontend.security.CredentialManager
 import org.json.JSONObject
 
 
-class LoginViewModel() : ViewModel() {
+class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     lateinit var getString: ((Int) -> String)
     private val _loginState = MutableStateFlow(LoginState())
+    private val credentialManager = CredentialManager(application)
+
+    init {
+        viewModelScope.launch {
+            val token = credentialManager.getAccessToken()
+            _loginState.value = _loginState.value.copy(accessToken = token)
+            if (token != null) {
+                // TODO: check if token is valid else try to refresh token
+                _loginState.value = _loginState.value.copy(success = true)
+            }
+        }
+    }
 
     val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
+
+    fun saveToken(token: String) {
+        viewModelScope.launch {
+            credentialManager.saveAccessToken(token)
+            _loginState.value = _loginState.value.copy(accessToken = token)
+        }
+    }
 
     fun onLoginChange(newLogin: String) {
         _loginState.value = _loginState.value.copy(login = newLogin)
@@ -51,7 +74,7 @@ class LoginViewModel() : ViewModel() {
                 return@launch
             }
 
-            val response = ApiClient.LoginClient.instance.login(
+            val response = ApiClient.provideLoginClient(application).login(
                 LoginRequest(
                     loginState.value.login,
                     loginState.value.password
@@ -59,6 +82,9 @@ class LoginViewModel() : ViewModel() {
             )
             if (response.isSuccessful) {
                 _loginState.value = _loginState.value.copy(success = true)
+                val token = response.body()?.token
+                if (token != null)
+                    saveToken(token)
             } else {
                 val errorJson = response.errorBody()?.string()
                 if (errorJson == null) {

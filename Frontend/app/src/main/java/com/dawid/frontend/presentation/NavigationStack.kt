@@ -1,6 +1,7 @@
 package com.dawid.frontend.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -24,29 +25,36 @@ fun NavigationStack() {
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = Screen.Login.route) {
         composable(route = Screen.Login.route) {
-            LoginScreen(Screen.Login.viewModel as LoginViewModel, navController)
+            val viewModel: LoginViewModel = viewModel()
+            LoginScreen(viewModel, navController)
         }
         composable(route = Screen.Register.route) {
-            RegisterScreen(Screen.Register.viewModel as RegisterViewModel, navController)
+            val viewModel: RegisterViewModel = viewModel()
+            RegisterScreen(viewModel, navController)
         }
         composable(route = Screen.Home.route) {
-            HomeScreen(Screen.Home.viewModel as HomeViewModel, navController)
+            val viewModel: HomeViewModel = viewModel()
+            HomeScreen(viewModel, navController)
         }
 
         composable(route = Screen.Inventory.route) {
-            InventoryScreen(Screen.Inventory.viewModel as InventoryViewModel, navController)
+            val viewModel: InventoryViewModel = viewModel()
+            InventoryScreen(viewModel, navController)
         }
         composable(route = Screen.Setting.route) {
-            SettingScreen(Screen.Setting.viewModel as SettingViewModel, navController)
+            val viewModel: SettingViewModel = viewModel()
+            SettingScreen(viewModel, navController)
         }
         composable(route = Screen.InventoryItem.route) {
+            val viewModel: InventoryItemViewModel = viewModel()
             InventoryItemScreen(
-                Screen.InventoryItem.viewModel as InventoryItemViewModel,
-                navController
+
+                viewModel, navController
             )
         }
         composable(route = Screen.Recipe.route) {
-            RecipeScreen(Screen.Recipe.viewModel as RecipeViewModel, navController)
+            val viewModel: RecipeViewModel = viewModel()
+            RecipeScreen(viewModel, navController)
         }
     }
 }
