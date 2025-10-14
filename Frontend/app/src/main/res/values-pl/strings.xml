@@ -21,4 +21,8 @@
     <string name="stats">Statystyki</string>
     <string name="profile">Profil</string>
     <string name="scan">Scanuj produkt</string>
+    <string name="inventory_empty">Brak magazynów. Dodaj nowy za pomocą przycisku „Dodaj”.</string>
+    <string name="recipe_empty">Brak przepisów. Dodaj nowy za pomocą przycisku „Dodaj”.</string>
+    <string name="recipe_add">Dodaj przepis</string>
+    <string name="inventory_add">Dodaj magazyn</string>
 </resources>

@@ -38,6 +38,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GreetingPreview() {
     FrontendTheme {
-        NavigationStack()
+        InventoryScreen()
     }
 }

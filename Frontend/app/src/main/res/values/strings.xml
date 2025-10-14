@@ -20,4 +20,8 @@
     <string name="stats">Stats</string>
     <string name="profile">Profile</string>
     <string name="scan">Scan product</string>
+    <string name="inventory_empty">No warehouses yet. Tap ‘Add’ to create one.</string>
+    <string name="recipe_empty">No recipe yet. Tap ‘Add’ to create one.</string>
+    <string name="recipe_add">Add recipe</string>
+    <string name="inventory_add">Add inventory</string>
 </resources>

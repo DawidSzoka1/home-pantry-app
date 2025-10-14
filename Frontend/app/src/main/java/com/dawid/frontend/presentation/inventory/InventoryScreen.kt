@@ -1,5 +1,6 @@
 package com.dawid.frontend.presentation.inventory
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -11,12 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.BottomAppBar
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -25,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dawid.frontend.presentation.global.BackButton
-import com.dawid.frontend.presentation.global.ScanProductButton
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.global.CustomBottomBar
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,10 +40,10 @@ fun InventoryScreen(
 
     Scaffold(
         bottomBar = {
-            CustomBottomBar("Dodaj magazyn", {}, {})
+            CustomBottomBar(stringResource(R.string.inventory_add), {}, {})
         },
         topBar = {
-            BackButton({}, stringResource(R.string.inventories))
+            BackButton({ navController.popBackStack() }, stringResource(R.string.inventories))
 
         }
     ) { innerPadding ->
@@ -58,12 +55,15 @@ fun InventoryScreen(
         ) {
             if (inventoryState.data.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Brak magazynów. Dodaj nowy za pomocą przycisku „Dodaj”.")
+                    Text(stringResource(R.string.inventory_empty))
                 }
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(inventoryState.data.size) { index ->
-                        InventoryCard(inventory = inventoryState.data[index], onClick = {})
+                    items(
+                        items = inventoryState.data,
+                        key = { it.name }
+                    ) { inventory ->
+                        InventoryCard(inventory = inventory, onClick = {})
                     }
                 }
             }

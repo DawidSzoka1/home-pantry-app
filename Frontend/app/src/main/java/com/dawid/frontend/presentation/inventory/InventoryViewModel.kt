@@ -1,5 +1,6 @@
 package com.dawid.frontend.presentation.inventory
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frLoginResponseontend.presentation.inventory.InventoryState
@@ -15,10 +16,17 @@ class InventoryViewModel: ViewModel() {
     val inventoryState: StateFlow<InventoryState> = _inventoryState.asStateFlow()
 
     fun loadData(){
+        Log.d("load-inventory", "przed sprawdzeniem flagi")
         if(!_inventoryState.value.loaded){
             loadInventories()
+            Log.d("load-inventory", "ZAŁADOWAŁO")
+            Log.d("load-inventory", _inventoryState.value.data.toString())
             _inventoryState.value = _inventoryState.value.copy(loaded = true)
         }
+    }
+
+    fun setLoaded(value: Boolean){
+        _inventoryState.value = _inventoryState.value.copy(loaded = value)
     }
 
     fun resetData() {
