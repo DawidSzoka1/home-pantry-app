@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dawid.frontend.presentation.global.BackButton
 import com.dawid.frontend.R
+import com.dawid.frontend.presentation.global.BaseScreen
 import com.dawid.frontend.presentation.global.CustomBottomBar
 
 
@@ -37,36 +38,32 @@ fun InventoryScreen(
     LaunchedEffect(Unit) {
         inventoryViewModel.loadData()
     }
-
-    Scaffold(
-        bottomBar = {
-            CustomBottomBar(stringResource(R.string.inventory_add), {}, {})
-        },
-        topBar = {
-            BackButton({ navController.popBackStack() }, stringResource(R.string.inventories))
-
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
-            if (inventoryState.data.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.inventory_empty))
-                }
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(
-                        items = inventoryState.data,
-                        key = { it.name }
-                    ) { inventory ->
-                        InventoryCard(inventory = inventory, onClick = {})
+    BaseScreen(
+        addTitle = stringResource(R.string.inventory_add),
+        addAction = {},
+        scanAction = {},
+        navController = navController,
+        topTitle = stringResource(R.string.inventories),
+    ) {modifier ->
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+            ) {
+                if (inventoryState.data.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.inventory_empty))
+                    }
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(
+                            items = inventoryState.data,
+                            key = { it.name }
+                        ) { inventory ->
+                            InventoryCard(inventory = inventory, onClick = {})
+                        }
                     }
                 }
             }
         }
-    }
 }

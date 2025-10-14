@@ -15,16 +15,17 @@ import androidx.compose.ui.unit.dp
 fun CustomBottomBar(addTitle: String, addAction: () -> Unit, scanAction: () -> Unit) {
     BottomAppBar(
         actions = {
-            ScanProductButton(
-                onClick = scanAction,
+            ExtendedFloatingActionButton(
+                text = { Text(addTitle) },
+                icon = { Icon(Icons.Default.Add, contentDescription = "") },
+                onClick = addAction,
                 modifier = Modifier.padding(start = 8.dp)
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                text = { Text(addTitle) },
-                icon = { Icon(Icons.Default.Add, contentDescription = "") },
-                onClick = addAction
+            ScanProductButton(
+                onClick = scanAction,
+                modifier = Modifier.padding(start = 8.dp)
             )
         }
     )

@@ -15,6 +15,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.global.BackButton
+import com.dawid.frontend.presentation.global.BaseScreen
 import com.dawid.frontend.presentation.global.CustomBottomBar
 
 @Composable
@@ -22,17 +23,15 @@ fun RecipeScreen(
     recipeViewModel: RecipeViewModel,
     navController: NavController = rememberNavController()
 ) {
-    Scaffold(
-        bottomBar = {
-            CustomBottomBar(stringResource(R.string.recipe_add), {}, {})
-        },
-        topBar = {
-            BackButton({ navController.popBackStack() }, stringResource(R.string.recipe))
-        }
-    ){ innerPadding ->
+    BaseScreen(
+        addTitle = stringResource(R.string.recipe_add),
+        addAction = {},
+        scanAction = {},
+        navController = navController,
+        topTitle = stringResource(R.string.recipe),
+    ) { modifier ->
         Column(
-            modifier = Modifier
-                .padding(innerPadding)
+            modifier = modifier
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
