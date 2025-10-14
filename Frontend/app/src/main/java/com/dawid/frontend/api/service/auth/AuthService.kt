@@ -8,4 +8,7 @@ import retrofit2.http.POST
 interface AuthService {
     @POST("login/")
     suspend fun login(@Body body: LoginRequest): Response<LoginResponse>
+
+    @POST("refresh-token/")
+    suspend fun refreshToken(refresh_token: String): Response<LoginResponse>
 }
