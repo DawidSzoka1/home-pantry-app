@@ -24,4 +24,6 @@
     <string name="recipe_empty">No recipe yet. Tap ‘Add’ to create one.</string>
     <string name="recipe_add">Add recipe</string>
     <string name="inventory_add">Add inventory</string>
+    <string name="inventory_item_empty">No inventory item yet. Tap ‘Add’ to create one.</string>
+    <string name="inventory_item_add">Add inventory item</string>
 </resources>

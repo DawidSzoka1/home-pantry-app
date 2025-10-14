@@ -25,4 +25,6 @@
     <string name="recipe_empty">Brak przepisów. Dodaj nowy za pomocą przycisku „Dodaj”.</string>
     <string name="recipe_add">Dodaj przepis</string>
     <string name="inventory_add">Dodaj magazyn</string>
+    <string name="inventory_item_empty">Brak przedmiotów. Dodaj nowy za pomocą przycisku „Dodaj”.</string>
+    <string name="inventory_item_add">Dodaj przedmiot.</string>
 </resources>
