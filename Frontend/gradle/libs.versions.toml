@@ -1,6 +1,8 @@
 [versions]
 agp = "8.13.0"
 converterGson = "3.0.0"
+datastoreCoreOkio = "1.1.7"
+lifecycleRuntimeKtxVersion = "2.9.4"
 navigationCompose = "2.9.5"
 retrofit = "3.0.0"
 kotlin = "2.0.21"
@@ -16,6 +18,9 @@ materialIconsExtended = "1.7.8"
 [libraries]
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-datastore-core-okio = { module = "androidx.datastore:datastore-core-okio", version.ref = "datastoreCoreOkio" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastoreCoreOkio" }
+androidx-lifecycle-runtime-ktx-v294 = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtxVersion" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
