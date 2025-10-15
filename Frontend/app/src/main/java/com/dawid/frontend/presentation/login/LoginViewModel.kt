@@ -1,8 +1,8 @@
 package com.dawid.frontend.presentation.login
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.api.ApiClient
@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.dawid.frontend.R
+import com.dawid.frontend.api.service.auth.RefreshRequest
 import com.dawid.frontend.presentation.global.mapErrorToResId
 import com.dawid.frontend.security.CredentialManager
+import com.dawid.frontend.security.isAccessTokenValid
 import org.json.JSONObject
 
 
@@ -26,21 +28,37 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             val token = credentialManager.getAccessToken()
+            val refreshToken = credentialManager.getRefreshToken()
             if (token != null) {
-                // TODO: check if token is valid else try to refresh token
-                _loginState.value = _loginState.value.copy(success = true)
+                if (isAccessTokenValid(token)) {
+                    _loginState.value = _loginState.value.copy(success = true)
+                } else {
+                    if (refreshToken != null) {
+                        try {
+                            val response = ApiClient
+                                .provideLoginClient(application)
+                                .refreshToken(RefreshRequest(refreshToken))
+                            if (response.isSuccessful) {
+                                val token = response.body()?.token
+                                val refreshToken = response.body()?.refreshToken
+                                if (token != null && refreshToken != null) {
+                                    credentialManager.saveAccessToken(token)
+                                    credentialManager.saveRefreshToken(refreshToken)
+                                    _loginState.value = _loginState.value.copy(success = true)
+                                }
+                            } else {
+                                _loginState.value = _loginState.value.copy(success = false)
+                            }
+                        }catch (e: Exception) {
+                            _loginState.value = _loginState.value.copy(success = false)
+                        }
+                    }
+                }
             }
         }
     }
 
     val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
-
-    fun saveToken(token: String, refreshToken: String) {
-        viewModelScope.launch {
-            credentialManager.saveAccessToken(token)
-            credentialManager.saveRefreshToken(refreshToken)
-        }
-    }
 
     fun onLoginChange(newLogin: String) {
         _loginState.value = _loginState.value.copy(login = newLogin)
@@ -83,9 +101,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 _loginState.value = _loginState.value.copy(success = true)
                 val token = response.body()?.token
                 val refreshToken = response.body()?.refreshToken
-
-                if (token != null && refreshToken != null)
-                    saveToken(token, refreshToken)
+                if (token != null && refreshToken != null) {
+                    credentialManager.saveAccessToken(token)
+                    credentialManager.saveRefreshToken(refreshToken)
+                }
             } else {
                 val errorJson = response.errorBody()?.string()
                 if (errorJson == null) {

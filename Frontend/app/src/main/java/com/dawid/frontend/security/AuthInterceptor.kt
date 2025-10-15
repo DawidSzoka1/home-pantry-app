@@ -11,7 +11,7 @@ class AuthInterceptor(private val credentialManager: CredentialManager) : Interc
 
         val newRequest = if (token != null) {
             originalRequest.newBuilder()
-                .addHeader("token", "Baerer $token")
+                .addHeader("token", "Bearer $token")
                 .build()
 
         } else {
