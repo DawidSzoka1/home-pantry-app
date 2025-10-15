@@ -10,5 +10,5 @@ interface AuthService {
     suspend fun login(@Body body: LoginRequest): Response<LoginResponse>
 
     @POST("refresh-token/")
-    suspend fun refreshToken(refresh_token: String): Response<LoginResponse>
+    suspend fun refreshToken(@Body body: RefreshRequest): Response<LoginResponse>
 }

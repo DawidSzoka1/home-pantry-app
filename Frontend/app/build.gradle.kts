@@ -62,4 +62,6 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.datastore.core.okio)
     implementation(libs.androidx.lifecycle.runtime.ktx.v294)
+    implementation(libs.jwtdecode)
+
 }
