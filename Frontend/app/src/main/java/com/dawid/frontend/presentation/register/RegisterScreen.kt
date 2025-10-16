@@ -1,61 +1,184 @@
 package com.dawid.frontend.presentation.register
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.dawid.frontend.ui.theme.LocalFrontendColors
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.presentation.global.genericTextFields.OutlinedPasswordField
+import com.dawid.frontend.presentation.global.genericTextFields.OutlinedTextFieldWithIcon
+import com.dawid.frontend.ui.theme.PasswordStrengthMedium
+import com.dawid.frontend.ui.theme.PasswordStrengthStrong
+import com.dawid.frontend.ui.theme.PasswordStrengthWeak
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.Screen
-import com.dawid.frontend.presentation.global.genericTextFields.ClickableText
-import com.dawid.frontend.presentation.global.genericTextFields.LoginButton
-import com.dawid.frontend.presentation.global.genericTextFields.LoginField
-import com.dawid.frontend.presentation.global.genericTextFields.PasswordField
-import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
-fun RegisterScreen(registerViewModel: RegisterViewModel, navController: NavController) {
+fun RegisterScreen(
+    registerViewModel: RegisterViewModel = viewModel(),
+    navController: NavController = rememberNavController()
+) {
     val registerState by registerViewModel.registerState.collectAsState()
     val colors = LocalFrontendColors.current
+
+    val passwordStrength = when {
+        registerState.password.length > 10 -> 1f to PasswordStrengthStrong // green
+        registerState.password.length > 6 -> 0.5f to PasswordStrengthMedium // yellow
+        registerState.password.isNotEmpty() -> 0.25f to PasswordStrengthWeak// red
+        else -> 0f to colors.borderColor
+    }
+    val passwordsMatch = registerState.password == registerState.confirmPassword
     Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 30.dp)
+            .background(colors.background)
+            .padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        LoginField(
-            value = registerState.login,
-            onChange = { registerViewModel.onChangeLogin(it) },
-            label = stringResource(R.string.login)
+        Spacer(Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = { navController.navigate(Screen.Login.route) }) {
+                Icon(
+                    imageVector = Icons.Default.ArrowBackIosNew,
+                    contentDescription = "Back",
+                    tint = colors.defaultText
+                )
+            }
+            Text(
+                stringResource(R.string.register_title),
+                color = colors.defaultText,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.width(48.dp))
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+
+        OutlinedTextFieldWithIcon(
+            value = registerState.firstName,
+            onValueChange = { registerViewModel.onFirstNameChange(it) },
+            label = stringResource(R.string.first_name),
+            placeholder = stringResource(R.string.put_firstName),
+            icon = Icons.Default.Person
         )
-        PasswordField(
-            value = registerState.password,
-            onChange = { registerViewModel.onChangePassword(it) },
+
+        OutlinedTextFieldWithIcon(
+            value = registerState.lastName,
+            onValueChange = { registerViewModel.onLastNameChange(it) },
+            label = stringResource(R.string.last_name),
+            placeholder = stringResource(R.string.put_lastName),
+            icon = Icons.Default.Person
+        )
+
+        OutlinedTextFieldWithIcon(
+            value = registerState.email,
+            onValueChange = { registerViewModel.onEmailChange(it) },
+            label = stringResource(R.string.e_mail),
+            placeholder = stringResource(R.string.put_email),
+            icon = Icons.Default.Email
+        )
+
+        OutlinedPasswordField(
             label = stringResource(R.string.password),
-            isLast = false
+            value = registerState.password,
+            onValueChange = { registerViewModel.onPasswordChange(it) },
+            isVisible = registerState.passwordVisible,
+            onVisibilityChange = { registerViewModel.onPasswordVisibleChange() },
+            placeholder = stringResource(R.string.put_password),
+            strengthPair = passwordStrength
         )
-        PasswordField(
-            value = registerState.repeatPassword,
-            onChange = { registerViewModel.onChangeRepeatPassword(it) },
-            label = stringResource(R.string.repeat_password),
-            onSubmit = { registerViewModel.onSubmit() }
+
+        OutlinedPasswordField(
+            label = stringResource(R.string.confirm_password),
+            value = registerState.confirmPassword,
+            onValueChange = { registerViewModel.onConfirmPasswordChange(it) },
+            isVisible = registerState.confirmVisible,
+            onVisibilityChange = { registerViewModel.onConfirmVisibleChange() },
+            placeholder = stringResource(R.string.put_confirm_password)
         )
-        LoginButton(
-            label = stringResource(R.string.register_submit),
-            onSubmit = { registerViewModel.onSubmit() }
+
+        if (!passwordsMatch && registerState.confirmPassword.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.password_does_not_match),
+                color = PasswordStrengthWeak,
+                fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.Start)
+            )
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        Button(
+            onClick = { registerViewModel.onSubmit() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.accent
+            ),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text(
+                stringResource(R.string.register_title),
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        HorizontalDivider(
+            thickness = DividerDefaults.Thickness,
+            color = colors.textSecondary
         )
-        ClickableText(
-            onClick = { navController.navigate(route = Screen.Login.route) },
-            label = stringResource(R.string.login)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.register_click) +
+                    " '${stringResource(R.string.register_title)}'," +
+                    " ${stringResource(R.string.register_accept)} " +
+                    "${stringResource(R.string.register_policy)} " +
+                    stringResource(R.string.and) +
+                    " ${stringResource(R.string.statute)}.",
+            color = colors.textSecondary,
+            fontSize = 12.sp,
+            lineHeight = 18.sp,
+            textAlign = TextAlign.Center,
         )
     }
 }
