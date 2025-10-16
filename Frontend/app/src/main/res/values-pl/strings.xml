@@ -6,7 +6,7 @@
     <string name="login_submit">Zalguj się</string>
     <string name="login_google">Zaloguj się za pomocą Googla</string>
     <string name="register_submit">Zarejestruj się!</string>
-    <string name="repeat_password">Powtórz hasło</string>
+    <string name="confirm_password">Powtórz hasło</string>
     <string name="create_account">Stwórz nowe konto</string>
     <string name="login_empty">Login jest wymagany!</string>
     <string name="password_empty">Hasło jest wymagane!</string>
@@ -29,4 +29,19 @@
     <string name="inventory_item_add">Dodaj przedmiot.</string>
     <string name="home">Home</string>
     <string name="add">Dodaj</string>
+    <string name="register_title">Utwórz konto</string>
+    <string name="first_name">Imię</string>
+    <string name="last_name">Nazwisko</string>
+    <string name="e_mail">E-mail</string>
+    <string name="register_click">Klikając</string>
+    <string name="register_accept">akceptujesz naszą</string>
+    <string name="register_policy">Polityke prywatności</string>
+    <string name="statute">Regulamin</string>
+    <string name="and">i</string>
+    <string name="put_firstName">Wpisz swoje imię</string>
+    <string name="put_lastName">Wpisz swoje nazwisko</string>
+    <string name="put_email">Wpisz swój aders e-mail</string>
+    <string name="put_password">Wpisz swoje hasło</string>
+    <string name="put_confirm_password">Potwierdż swoje hasło</string>
+    <string name="put_login">Wpisz swój login</string>
 </resources>
