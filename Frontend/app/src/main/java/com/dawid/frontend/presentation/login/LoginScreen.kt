@@ -1,13 +1,26 @@
 package com.dawid.frontend.presentation.login
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -17,21 +30,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.Screen
-import com.dawid.frontend.presentation.global.errorMessages.AuthErrorMessage
-import com.dawid.frontend.presentation.global.genericTextFields.ClickableText
-import com.dawid.frontend.presentation.global.genericTextFields.GoogleButton
-import com.dawid.frontend.presentation.global.genericTextFields.LoginButton
-import com.dawid.frontend.presentation.global.genericTextFields.PasswordField
-import com.dawid.frontend.presentation.global.genericTextFields.LoginField
+import com.dawid.frontend.presentation.global.genericTextFields.OutlinedPasswordField
+import com.dawid.frontend.presentation.global.genericTextFields.OutlinedTextFieldWithIcon
+import com.dawid.frontend.ui.theme.ErrorColor
+import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
 fun LoginScreen(
-    loginViewModel: LoginViewModel,
+    loginViewModel: LoginViewModel = viewModel(),
     navController: NavController = rememberNavController()
 ) {
     val context = LocalContext.current
@@ -40,57 +55,131 @@ fun LoginScreen(
     if (loginUiState.success) {
         navController.navigate(route = Screen.Home.route)
     }
-    Column(
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(vertical = 100.dp)
-    ) {
-        Text(
-            text = "Witamy w barcoder",
-        )
-        Image(
-            painter = painterResource(R.drawable.ic_launcher__1_),
-            contentDescription = "",
-
-        )
-
-    }
-    Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val colors = LocalFrontendColors.current
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 30.dp)
+            .background(colors.background)
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
     ) {
-        AuthErrorMessage(message = loginUiState.error)
-        Column {
-            LoginField(
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .background(colors.accent.copy(alpha = 0.2f), shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_launcher_round),
+                    contentDescription = "",
+                    modifier = Modifier.size(72.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Witaj z powrotem!",
+                color = colors.defaultText,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = "Zaloguj się, aby kontynuować",
+                color = colors.textSecondary,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
+            )
+            OutlinedTextFieldWithIcon(
                 value = loginUiState.login,
-                onChange = { loginViewModel.onLoginChange(it) },
-                label = stringResource(R.string.login)
+                onValueChange = { loginViewModel.onLoginChange(it) },
+                label = stringResource(R.string.login),
+                placeholder = stringResource(R.string.put_login),
+                icon = Icons.Default.Person
             )
-            AuthErrorMessage(message = loginUiState.loginError)
-        }
-        Column {
-            PasswordField(
-                value = loginUiState.password,
-                onChange = { loginViewModel.onPasswordChange(it) },
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedPasswordField(
                 label = stringResource(R.string.password),
-                onSubmit = { loginViewModel.processLogin() }
+                value = loginUiState.password,
+                onValueChange = { loginViewModel.onPasswordChange(it) },
+                isVisible = loginUiState.passwordVisible,
+                onVisibilityChange = { loginViewModel.onVisibleChange() },
+                placeholder = stringResource(R.string.put_password),
             )
-            AuthErrorMessage(message = loginUiState.passwordError)
+            Spacer(modifier = Modifier.height(8.dp))
+            AnimatedVisibility(
+                visible = loginUiState.error != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                loginUiState.error?.let {
+                    Text(
+                        text = it,
+                        color = ErrorColor,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                    )
+                }
+            }
+
+            Text(
+                text = "Zapomniałem hasła?",
+                color = colors.accent,
+                fontSize = 14.sp,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .clickable(enabled = true, onClick = {})
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = { loginViewModel.processLogin() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    stringResource(R.string.login_submit),
+                    color = colors.defaultText,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Nie masz konta? ",
+                color = colors.textSecondary,
+                fontSize = 14.sp
+            )
+            Text(
+                text = "Zarejestruj się",
+                color = colors.accent,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable(
+                    enabled = true,
+                    onClick = { navController.navigate(Screen.Register.route) }
+                )
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text(
+                text = "Wersja 1.0.0 | © 2024 Barcoders",
+                color = colors.textSecondary,
+                fontSize = 10.sp
+            )
         }
-        LoginButton(
-            label = stringResource(R.string.login_submit),
-            onSubmit = { loginViewModel.processLogin() }
-        )
-//        GoogleButton(
-//            label = stringResource(R.string.login_google),
-//            onClick = { loginViewModel.processGoogleLogin() }
-//        )
-        ClickableText(
-            onClick = { navController.navigate(route = Screen.Register.route) },
-            label = stringResource(R.string.create_account)
-        )
     }
 }

@@ -68,6 +68,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         _loginState.value = _loginState.value.copy(password = newPassword)
     }
 
+    fun onVisibleChange(){
+        _loginState.value = _loginState.value.copy(passwordVisible = !_loginState.value.passwordVisible)
+    }
+
     fun processLogin() {
         _loginState.value = _loginState.value.copy(passwordError = null)
         _loginState.value = _loginState.value.copy(loginError = null)

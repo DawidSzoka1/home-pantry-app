@@ -7,4 +7,5 @@ data class LoginState (
     val passwordError: String? = null,
     val error: String? = null,
     val success: Boolean = false,
+    val passwordVisible: Boolean = false
 )
