@@ -19,11 +19,12 @@ import com.dawid.frontend.presentation.global.genericTextFields.ClickableText
 import com.dawid.frontend.presentation.global.genericTextFields.LoginButton
 import com.dawid.frontend.presentation.global.genericTextFields.LoginField
 import com.dawid.frontend.presentation.global.genericTextFields.PasswordField
+import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
 fun RegisterScreen(registerViewModel: RegisterViewModel, navController: NavController) {
     val registerState by registerViewModel.registerState.collectAsState()
-
+    val colors = LocalFrontendColors.current
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,

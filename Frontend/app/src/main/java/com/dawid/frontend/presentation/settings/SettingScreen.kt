@@ -14,7 +14,7 @@ fun SettingScreen(
     navController: NavController = rememberNavController()
 ) {
     BaseScreen(
-        scanAction = {},
+        primaryScreenName = "",
         navController = navController,
         topTitle = stringResource(R.string.settings)
 

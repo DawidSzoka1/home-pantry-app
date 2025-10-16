@@ -1,5 +1,6 @@
 package com.dawid.frontend.presentation.global.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
 inline fun <reified T> BaseDataColumn(
@@ -20,17 +22,29 @@ inline fun <reified T> BaseDataColumn(
     modifier: Modifier,
     noinline cardCompose: @Composable (item: T, onClick: () -> Unit) -> Unit
 ) {
+    val colors = LocalFrontendColors.current
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
         if (data.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(emptyText)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.background),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(emptyText, color = colors.defaultText)
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.background)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 items(
                     items = data,
                     key = { it.hashCode() }

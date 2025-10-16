@@ -12,3 +12,12 @@ val Pink40 = Color(0xFF7D5260)
 val LightBeige = Color(0xFFf1edee)
 
 val OliveGreen = Color(0xFF9e2620)
+
+
+//dark them colors
+val backgroundDark = Color(0xFF000000)
+val cardDark = Color(0xFF1C1C1E)
+val textPrimaryDark = Color(0xFF53D22D)
+val textDark = Color(0xFFFFFFFF)
+val textSecondaryDark = Color(0xFF9CA3AF)
+val iconBgDark = Color(0x3353D22D)

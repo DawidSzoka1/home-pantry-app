@@ -21,11 +21,9 @@ fun InventoryItemScreen(
 ) {
 
     BaseScreen(
-        addTitle = stringResource(R.string.inventory_item_add),
-        addAction = {},
-        scanAction = {},
+        primaryScreenName = stringResource(R.string.inventory_item),
+        topTitle = stringResource(R.string.inventory_item_add),
         navController = navController,
-        topTitle = stringResource(R.string.inventory_item)
     ) { modifier ->
         Column(
             modifier = modifier

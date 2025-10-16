@@ -7,27 +7,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import com.dawid.frontend.presentation.global.BackButton
-import com.dawid.frontend.presentation.global.CustomBottomBar
+import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BaseScreen(
-    addTitle: String? = null,
-    addAction: () -> Unit = {},
-    scanAction: () -> Unit,
+    primaryScreenName: String,
     navController: NavController,
     topTitle: String,
     content: @Composable (Modifier) -> Unit,
 ) {
+    val colors = LocalFrontendColors.current
     Scaffold(
+        containerColor = colors.background,
         topBar = {
-            BackButton({ navController.popBackStack() }, topTitle)
+            BackButton(
+                { navController.popBackStack() },
+                topTitle,
+                colors.background,
+                colors.defaultText,
+                colors.textPrimary
+            )
         },
         bottomBar = {
-            if(addTitle != null) {
-                CustomBottomBar(addTitle, addAction, scanAction)
-            }
+            BottomNav(
+                primary = colors.textPrimary,
+                background = colors.background,
+                secondary = colors.textSecondary,
+                primaryScreenName = primaryScreenName,
+                navController = navController
+            )
         }
     ) { innerPadding ->
         content(Modifier.padding(innerPadding))

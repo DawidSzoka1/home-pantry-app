@@ -19,11 +19,13 @@
     <string name="inventory_item">Items</string>
     <string name="stats">Stats</string>
     <string name="profile">Profile</string>
-    <string name="scan">Scan product</string>
+    <string name="scan">Scan</string>
     <string name="inventory_empty">No warehouses yet. Tap ‘Add’ to create one.</string>
     <string name="recipe_empty">No recipe yet. Tap ‘Add’ to create one.</string>
     <string name="recipe_add">Add recipe</string>
     <string name="inventory_add">Add inventory</string>
     <string name="inventory_item_empty">No inventory item yet. Tap ‘Add’ to create one.</string>
     <string name="inventory_item_add">Add inventory item</string>
+    <string name="home">Home</string>
+    <string name="add">Add</string>
 </resources>

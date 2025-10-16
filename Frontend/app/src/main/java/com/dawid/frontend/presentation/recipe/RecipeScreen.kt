@@ -21,11 +21,9 @@ fun RecipeScreen(
     navController: NavController = rememberNavController()
 ) {
     BaseScreen(
-        addTitle = stringResource(R.string.recipe_add),
-        addAction = {},
-        scanAction = {},
-        navController = navController,
         topTitle = stringResource(R.string.recipe),
+        primaryScreenName = stringResource(R.string.recipe),
+        navController = navController,
     ) { modifier ->
         Column(
             modifier = modifier

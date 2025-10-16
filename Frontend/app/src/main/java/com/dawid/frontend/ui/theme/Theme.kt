@@ -1,19 +1,49 @@
 package com.dawid.frontend.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+data class CustomColorSchema (
+    val background: Color,
+    val itemCard: Color,
+    val iconBg: Color,
+    val textPrimary: Color,
+    val textSecondary: Color,
+    val defaultText: Color
+)
+
+val CustomDarkColorSchema = CustomColorSchema(
+    background = backgroundDark,
+    itemCard = cardDark,
+    iconBg = iconBgDark,
+    textPrimary = textPrimaryDark,
+    textSecondary = textSecondaryDark,
+    defaultText = textDark
+)
+val CustomLightColorSchema = CustomColorSchema(
+    background = backgroundDark,
+    itemCard = cardDark,
+    iconBg = iconBgDark,
+    textPrimary = textPrimaryDark,
+    textSecondary = textSecondaryDark,
+    defaultText = textDark
+)
+
+val LocalFrontendColors = staticCompositionLocalOf { CustomDarkColorSchema }
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
     secondary = PurpleGrey80,
-    tertiary = Pink80
+    tertiary = Pink80,
+    background = backgroundDark,
+    onBackground = cardDark,
+
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -49,10 +79,12 @@ fun FrontendTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val customColorSchema = if (darkTheme) CustomDarkColorSchema else CustomLightColorSchema
+    CompositionLocalProvider(LocalFrontendColors provides customColorSchema) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }
