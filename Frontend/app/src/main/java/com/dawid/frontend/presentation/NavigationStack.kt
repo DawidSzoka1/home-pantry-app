@@ -1,6 +1,7 @@
 package com.dawid.frontend.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,9 +22,9 @@ import com.dawid.frontend.presentation.settings.SettingScreen
 import com.dawid.frontend.presentation.settings.SettingViewModel
 
 @Composable
-fun NavigationStack() {
+fun NavigationStack(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Screen.Login.route) {
+    NavHost(navController = navController, startDestination = Screen.Login.route, modifier=modifier) {
         composable(route = Screen.Login.route) {
             val viewModel: LoginViewModel = viewModel()
             LoginScreen(viewModel, navController)
