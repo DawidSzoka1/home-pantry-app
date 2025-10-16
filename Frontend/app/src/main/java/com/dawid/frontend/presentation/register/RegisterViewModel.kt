@@ -31,7 +31,7 @@ class RegisterViewModel() : ViewModel() {
     }
 
     fun onLastNameChange(newLastName: String) {
-        _registerState.value = _registerState.value.copy(firstName = newLastName)
+        _registerState.value = _registerState.value.copy(lastName = newLastName)
     }
 
     fun onConfirmVisibleChange() {

@@ -31,14 +31,14 @@ val CustomDarkColorSchema = CustomColorSchema(
     borderColor = borderColor
 )
 val CustomLightColorSchema = CustomColorSchema(
-    background = backgroundDark,
-    itemCard = cardDark,
+    background = backgroundLight,
+    itemCard = cardLight,
     iconBg = iconBgDark,
-    textPrimary = textPrimaryDark,
-    textSecondary = textSecondaryDark,
-    defaultText = textDark,
-    accent = accentDark,
-    borderColor = borderColor
+    textPrimary = textPrimaryLight,
+    textSecondary = textSecondaryLight,
+    defaultText = textLight,
+    accent = accentLight,
+    borderColor = borderLight
 )
 
 val LocalFrontendColors = staticCompositionLocalOf { CustomDarkColorSchema }

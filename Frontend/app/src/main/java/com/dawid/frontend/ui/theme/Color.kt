@@ -13,8 +13,19 @@ val LightBeige = Color(0xFFf1edee)
 
 val OliveGreen = Color(0xFF9e2620)
 
+// light theme colors
+val backgroundLight = Color(0xFFFFFFFF)
+val cardLight = Color(0xFFF5F5F7)
+val textPrimaryLight = Color(0xFF003366)
+val textLight = Color(0xFF333333)
+val textSecondaryLight = Color(0xFF6B7280)
+val iconBgLight = Color(0x33007BFF)
+val accentLight = Color(0xFF007BFF)
+val borderLight = Color(0xFFD1D5DB)
+val errorLight = Color(0xFFEF4444)
 
-//dark them colors
+
+//dark theme colors
 val backgroundDark = Color(0xFF000000)
 val cardDark = Color(0xFF1C1C1E)
 val textPrimaryDark = Color(0xFF53D22D)
