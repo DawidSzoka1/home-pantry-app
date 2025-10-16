@@ -9,13 +9,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-data class CustomColorSchema (
+data class CustomColorSchema(
     val background: Color,
     val itemCard: Color,
     val iconBg: Color,
     val textPrimary: Color,
     val textSecondary: Color,
-    val defaultText: Color
+    val defaultText: Color,
+    val accent: Color,
+    val borderColor: Color
 )
 
 val CustomDarkColorSchema = CustomColorSchema(
@@ -24,7 +26,9 @@ val CustomDarkColorSchema = CustomColorSchema(
     iconBg = iconBgDark,
     textPrimary = textPrimaryDark,
     textSecondary = textSecondaryDark,
-    defaultText = textDark
+    defaultText = textDark,
+    accent = accentDark,
+    borderColor = borderColor
 )
 val CustomLightColorSchema = CustomColorSchema(
     background = backgroundDark,
@@ -32,7 +36,9 @@ val CustomLightColorSchema = CustomColorSchema(
     iconBg = iconBgDark,
     textPrimary = textPrimaryDark,
     textSecondary = textSecondaryDark,
-    defaultText = textDark
+    defaultText = textDark,
+    accent = accentDark,
+    borderColor = borderColor
 )
 
 val LocalFrontendColors = staticCompositionLocalOf { CustomDarkColorSchema }
@@ -44,7 +50,7 @@ private val DarkColorScheme = darkColorScheme(
     background = backgroundDark,
     onBackground = cardDark,
 
-)
+    )
 
 private val LightColorScheme = lightColorScheme(
     primary = Purple40,

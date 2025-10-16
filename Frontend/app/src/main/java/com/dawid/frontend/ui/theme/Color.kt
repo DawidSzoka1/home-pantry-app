@@ -21,3 +21,11 @@ val textPrimaryDark = Color(0xFF53D22D)
 val textDark = Color(0xFFFFFFFF)
 val textSecondaryDark = Color(0xFF9CA3AF)
 val iconBgDark = Color(0x3353D22D)
+val accentDark = Color(0xFF4299E1)
+val borderColor = Color(0xFF4B5563)
+
+// global
+val PasswordStrengthWeak = Color(0xFFF87171)
+val PasswordStrengthMedium = Color(0xFFFBBF24)   // jasnoniebieski (#60A5FA)
+val PasswordStrengthStrong = Color(0xFF34D399)   // zielony (#34D399)
+val ErrorColor = Color(0xFFFF4D4F)
