@@ -16,12 +16,13 @@ fun SettingScreen(
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
-        topTitle = stringResource(R.string.settings)
+        topTitle = stringResource(R.string.settings),
+        content = { modifier ->
+            Text(
+                text = "settings",
+                modifier = modifier
+            )
+        }
 
-    ) { modifier ->
-        Text(
-            text = "settings",
-            modifier = modifier
-        )
-    }
+    )
 }

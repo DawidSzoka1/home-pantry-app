@@ -24,23 +24,24 @@ fun RecipeScreen(
         topTitle = stringResource(R.string.recipe),
         primaryScreenName = stringResource(R.string.recipe),
         navController = navController,
-    ) { modifier ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
-            if (true) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.recipe_empty))
-                }
-            } else {
+        content = { modifier ->
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+            ) {
+                if (true) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.recipe_empty))
+                    }
+                } else {
 //                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
 //                    items(inventoryState.data.size) { index ->
 //                        InventoryCard(inventory = inventoryState.data[index], onClick = {})
 //                    }
 //                }
+                }
             }
         }
-    }
+    )
 }

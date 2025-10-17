@@ -17,23 +17,25 @@ fun BaseScreen(
     navController: NavController,
     topTitle: String,
     content: @Composable (Modifier) -> Unit,
+    topBar: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalFrontendColors.current
     Scaffold(
         containerColor = colors.background,
-        topBar = {
-            BackButton(
-                { navController.popBackStack() },
-                topTitle,
-                colors.background,
-                colors.defaultText,
-                colors.textPrimary
-            )
-        },
+        topBar = (topBar
+            ?: {
+                BackButton(
+                    { navController.popBackStack() },
+                    topTitle,
+                    colors.background,
+                    colors.defaultText,
+                    colors.textPrimary
+                )
+            }),
         bottomBar = {
             BottomNav(
                 primary = colors.textPrimary,
-                background = colors.background,
+                background = colors.itemCard,
                 secondary = colors.textSecondary,
                 primaryScreenName = primaryScreenName,
                 navController = navController

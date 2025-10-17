@@ -7,6 +7,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.res.stringResource
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.global.screen.BaseDataColumn
@@ -31,18 +32,19 @@ fun InventoryScreen(
         primaryScreenName = stringResource(R.string.inventory),
         topTitle = stringResource(R.string.inventories),
         navController = navController,
-    ) { modifier ->
-        BaseDataColumn(
-            emptyText = stringResource(R.string.inventory_empty),
-            data = inventoryState.data,
-            modifier = modifier
-        ) { inventory, onClick ->
-            InventoryCard(
-                inventory,
-                cardColor = colors.itemCard,
-                iconBg = colors.iconBg,
-                textColor = colors.defaultText,
-                subtextColor = colors.textSecondary)
+        content = { modifier ->
+            BaseDataColumn(
+                emptyText = stringResource(R.string.inventory_empty),
+                data = inventoryState.data,
+                modifier = modifier
+            ) { inventory, onClick ->
+                InventoryCard(
+                    inventory,
+                    cardColor = colors.itemCard,
+                    iconBg = colors.iconBg,
+                    textColor = colors.defaultText,
+                    subtextColor = colors.textSecondary)
+            }
         }
-    }
+    )
 }
