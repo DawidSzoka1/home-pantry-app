@@ -12,11 +12,15 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
@@ -58,127 +62,126 @@ fun RegisterScreen(
         else -> 0f to colors.borderColor
     }
     val passwordsMatch = registerState.password == registerState.confirmPassword
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.background)
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 16.dp)
+            .imePadding(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Spacer(Modifier.height(16.dp))
+        item {
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { navController.navigate(Screen.Login.route) }) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = "Back",
-                    tint = colors.defaultText
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { navController.navigate(Screen.Login.route) }) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = "Back",
+                        tint = colors.defaultText
+                    )
+                }
+                Text(
+                    stringResource(R.string.register_title),
+                    color = colors.defaultText,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.width(48.dp))
+            }
+            Spacer(Modifier.height(24.dp))
+            OutlinedTextFieldWithIcon(
+                value = registerState.firstName,
+                onValueChange = { registerViewModel.onFirstNameChange(it) },
+                label = stringResource(R.string.first_name),
+                placeholder = stringResource(R.string.put_firstName),
+                icon = Icons.Default.Person
+            )
+
+            OutlinedTextFieldWithIcon(
+                value = registerState.lastName,
+                onValueChange = { registerViewModel.onLastNameChange(it) },
+                label = stringResource(R.string.last_name),
+                placeholder = stringResource(R.string.put_lastName),
+                icon = Icons.Default.Person
+            )
+
+            OutlinedTextFieldWithIcon(
+                value = registerState.email,
+                onValueChange = { registerViewModel.onEmailChange(it) },
+                label = stringResource(R.string.e_mail),
+                placeholder = stringResource(R.string.put_email),
+                icon = Icons.Default.Email
+            )
+
+            OutlinedPasswordField(
+                label = stringResource(R.string.password),
+                value = registerState.password,
+                onValueChange = { registerViewModel.onPasswordChange(it) },
+                isVisible = registerState.passwordVisible,
+                onVisibilityChange = { registerViewModel.onPasswordVisibleChange() },
+                placeholder = stringResource(R.string.put_password),
+                strengthPair = passwordStrength
+            )
+
+            OutlinedPasswordField(
+                label = stringResource(R.string.confirm_password),
+                value = registerState.confirmPassword,
+                onValueChange = { registerViewModel.onConfirmPasswordChange(it) },
+                isVisible = registerState.confirmVisible,
+                onVisibilityChange = { registerViewModel.onConfirmVisibleChange() },
+                placeholder = stringResource(R.string.put_confirm_password)
+            )
+
+            if (!passwordsMatch && registerState.confirmPassword.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.password_does_not_match),
+                    color = PasswordStrengthWeak,
+                    fontSize = 12.sp,
                 )
             }
-            Text(
-                stringResource(R.string.register_title),
-                color = colors.defaultText,
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center
+
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = { registerViewModel.onSubmit() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.accent
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    stringResource(R.string.register_title),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(
+                thickness = DividerDefaults.Thickness,
+                color = colors.textSecondary
             )
-            Spacer(Modifier.width(48.dp))
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-
-        OutlinedTextFieldWithIcon(
-            value = registerState.firstName,
-            onValueChange = { registerViewModel.onFirstNameChange(it) },
-            label = stringResource(R.string.first_name),
-            placeholder = stringResource(R.string.put_firstName),
-            icon = Icons.Default.Person
-        )
-
-        OutlinedTextFieldWithIcon(
-            value = registerState.lastName,
-            onValueChange = { registerViewModel.onLastNameChange(it) },
-            label = stringResource(R.string.last_name),
-            placeholder = stringResource(R.string.put_lastName),
-            icon = Icons.Default.Person
-        )
-
-        OutlinedTextFieldWithIcon(
-            value = registerState.email,
-            onValueChange = { registerViewModel.onEmailChange(it) },
-            label = stringResource(R.string.e_mail),
-            placeholder = stringResource(R.string.put_email),
-            icon = Icons.Default.Email
-        )
-
-        OutlinedPasswordField(
-            label = stringResource(R.string.password),
-            value = registerState.password,
-            onValueChange = { registerViewModel.onPasswordChange(it) },
-            isVisible = registerState.passwordVisible,
-            onVisibilityChange = { registerViewModel.onPasswordVisibleChange() },
-            placeholder = stringResource(R.string.put_password),
-            strengthPair = passwordStrength
-        )
-
-        OutlinedPasswordField(
-            label = stringResource(R.string.confirm_password),
-            value = registerState.confirmPassword,
-            onValueChange = { registerViewModel.onConfirmPasswordChange(it) },
-            isVisible = registerState.confirmVisible,
-            onVisibilityChange = { registerViewModel.onConfirmVisibleChange() },
-            placeholder = stringResource(R.string.put_confirm_password)
-        )
-
-        if (!passwordsMatch && registerState.confirmPassword.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.password_does_not_match),
-                color = PasswordStrengthWeak,
+                stringResource(R.string.register_click) +
+                        " '${stringResource(R.string.register_title)}'," +
+                        " ${stringResource(R.string.register_accept)} " +
+                        "${stringResource(R.string.register_policy)} " +
+                        stringResource(R.string.and) +
+                        " ${stringResource(R.string.statute)}.",
+                color = colors.textSecondary,
                 fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.Start)
+                lineHeight = 18.sp,
+                textAlign = TextAlign.Center,
             )
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        Button(
-            onClick = { registerViewModel.onSubmit() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colors.accent
-            ),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text(
-                stringResource(R.string.register_title),
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        HorizontalDivider(
-            thickness = DividerDefaults.Thickness,
-            color = colors.textSecondary
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.register_click) +
-                    " '${stringResource(R.string.register_title)}'," +
-                    " ${stringResource(R.string.register_accept)} " +
-                    "${stringResource(R.string.register_policy)} " +
-                    stringResource(R.string.and) +
-                    " ${stringResource(R.string.statute)}.",
-            color = colors.textSecondary,
-            fontSize = 12.sp,
-            lineHeight = 18.sp,
-            textAlign = TextAlign.Center,
-        )
     }
 }
