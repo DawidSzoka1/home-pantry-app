@@ -22,7 +22,8 @@
     <string name="profile">Profil</string>
     <string name="scan">Scanuj</string>
     <string name="inventory_empty">Brak magazynów. Dodaj nowy za pomocą przycisku „Dodaj”.</string>
-    <string name="recipe_empty">Brak przepisów. Dodaj nowy za pomocą przycisku „Dodaj”.</string>
+    <string name="recipe_empty">Brak przepisów.</string>
+    <string name="recipe_empty_description">Brak przepisów spełniających kryteria. Spróbuj zmienić filtry lub uzupełnij magazyn.</string>
     <string name="recipe_add">Dodaj przepis</string>
     <string name="inventory_add">Dodaj magazyn</string>
     <string name="inventory_item_empty">Brak przedmiotów. Dodaj nowy za pomocą przycisku „Dodaj”.</string>
@@ -44,4 +45,6 @@
     <string name="put_password">Wpisz swoje hasło</string>
     <string name="put_confirm_password">Potwierdż swoje hasło</string>
     <string name="put_login">Wpisz swój login</string>
+    <string name="recipe_filter_title">Pokaż tylko możliwe do zrobienia</string>
+    <string name="recipe_filter_description">Filtruj przepisy na podstawie posiadancyh składników</string>
 </resources>
