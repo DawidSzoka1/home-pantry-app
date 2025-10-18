@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.dawid.frontend.presentation.NavigationStack
-import com.dawid.frontend.presentation.login.LoginScreen
 import com.dawid.frontend.ui.theme.FrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
@@ -41,6 +40,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GreetingPreview() {
     FrontendTheme {
-        LoginScreen()
+
     }
 }

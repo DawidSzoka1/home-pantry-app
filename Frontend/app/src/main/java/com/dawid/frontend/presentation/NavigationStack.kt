@@ -6,8 +6,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.dawid.frontend.presentation.index.HomeScreen
-import com.dawid.frontend.presentation.index.HomeViewModel
+import com.dawid.frontend.presentation.index.IndexScreen
+import com.dawid.frontend.presentation.index.IndexViewModel
 import com.dawid.frontend.presentation.inventory.InventoryScreen
 import com.dawid.frontend.presentation.inventory.InventoryViewModel
 import com.dawid.frontend.presentation.inventoryItem.InventoryItemScreen
@@ -34,8 +34,8 @@ fun NavigationStack(modifier: Modifier = Modifier) {
             RegisterScreen(viewModel, navController)
         }
         composable(route = Screen.Home.route) {
-            val viewModel: HomeViewModel = viewModel()
-            HomeScreen(viewModel, navController)
+            val viewModel: IndexViewModel = viewModel()
+            IndexScreen(viewModel, navController)
         }
 
         composable(route = Screen.Inventory.route) {
