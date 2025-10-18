@@ -12,11 +12,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.dawid.frontend.R
+import com.dawid.frontend.api.responseModel.LoginResponse
 import com.dawid.frontend.api.service.auth.RefreshRequest
 import com.dawid.frontend.presentation.global.mapErrorToResId
 import com.dawid.frontend.security.CredentialManager
 import com.dawid.frontend.security.isAccessTokenValid
+import okhttp3.Response
 import org.json.JSONObject
+import retrofit2.HttpException
+import java.io.IOException
 
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
@@ -77,30 +81,43 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         _loginState.value = _loginState.value.copy(loginError = null)
         _loginState.value = _loginState.value.copy(error = null)
         viewModelScope.launch {
-
+            Log.d("login", "ZACZYNAM")
             val password = loginState.value.password
             val login = loginState.value.login
             if (password.isEmpty()) {
                 _loginState.value =
-                    _loginState.value.copy(passwordError = getString(R.string.password_empty))
+                    _loginState.value.copy(error = getString(R.string.password_empty))
                 if (login.isEmpty()) {
                     _loginState.value =
-                        _loginState.value.copy(loginError = getString(R.string.login_empty))
+                        _loginState.value.copy(error = getString(R.string.login_empty))
                 }
                 return@launch
             }
             if (login.isEmpty()) {
                 _loginState.value =
-                    _loginState.value.copy(loginError = getString(R.string.login_empty))
+                    _loginState.value.copy(error = getString(R.string.login_empty))
                 return@launch
             }
-
-            val response = ApiClient.provideLoginClient(application).login(
-                LoginRequest(
-                    loginState.value.login,
-                    loginState.value.password
+            Log.d("login", "przed request")
+            var response: retrofit2.Response<LoginResponse>? = null
+            try {
+                 response = ApiClient.provideLoginClient(application).login(
+                    LoginRequest(
+                        login,
+                        password
+                    )
                 )
-            )
+            }catch (e: IOException) {
+                Log.e("RetrofitError", "Network error: ${e.message}")
+                return@launch
+            } catch (e: HttpException) {
+                Log.e("RetrofitError", "HTTP exception: ${e.message()}")
+                return@launch
+            } catch (e: Exception) {
+                Log.e("RetrofitError", "Unknown error: ${e.message}")
+                return@launch
+            }
+            Log.d("login", "po request")
             if (response.isSuccessful) {
                 _loginState.value = _loginState.value.copy(success = true)
                 val token = response.body()?.token
@@ -119,10 +136,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 val jsonObject = JSONObject(errorJson)
                 val errorType = jsonObject.getString("type")
                 val errorKey = jsonObject.getString("error")
+                Log.d("login", "ERROR login $errorType $errorKey")
                 when (errorType) {
                     "login" -> {
                         _loginState.value = _loginState.value.copy(
-                            loginError = getString(
+                            error = getString(
                                 mapErrorToResId(errorKey)
                             )
                         )
@@ -130,7 +148,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
                     "password" -> {
                         _loginState.value = _loginState.value.copy(
-                            passwordError = getString(
+                            error = getString(
                                 mapErrorToResId(errorKey)
                             )
                         )

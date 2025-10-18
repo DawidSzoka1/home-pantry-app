@@ -37,34 +37,22 @@ fun IndexScreen(
             subtitle = stringResource(R.string.inventory)
         ),
         IndexItem(
-            stringResource(R.string.stats),
+            stringResource(R.string.recipe),
             Icons.Default.PieChart,
-            {},
-            subtitle = stringResource(R.string.inventory)
+            {  navController.navigate(route = Screen.Recipe.route) },
+            subtitle = stringResource(R.string.recipe)
         ),
         IndexItem(
             stringResource(R.string.settings),
             Icons.Default.Settings,
             { navController.navigate(route = Screen.Setting.route) },
             subtitle = stringResource(R.string.inventory)
-        ),
-        IndexItem(
-            stringResource(R.string.profile),
-            Icons.Default.PersonPinCircle,
-            {},
-            subtitle = stringResource(R.string.inventory)
-        ),
-        IndexItem(
-            stringResource(R.string.recipe),
-            Icons.Default.Receipt,
-            { navController.navigate(route = Screen.Recipe.route) },
-            subtitle = stringResource(R.string.inventory)
         )
     )
 
     BaseScreen(
         primaryScreenName = stringResource(R.string.home),
-        navController = rememberNavController(),
+        navController = navController,
         topTitle = "",
         topBar = {
             IndexTopBar(

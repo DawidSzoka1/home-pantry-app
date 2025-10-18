@@ -31,8 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.R
-import com.dawid.frontend.RecipeItem
-import com.dawid.frontend.SearchBarView
+import com.dawid.frontend.presentation.global.searchBar.SearchBar
 import com.dawid.frontend.presentation.global.screen.BaseScreen
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
@@ -53,9 +52,14 @@ fun RecipeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Box( modifier = Modifier
-                    .fillMaxWidth(0.9f)){
-                    SearchBarView(colors.itemCard, colors.textSecondary)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                ) {
+                    SearchBar(
+                        colors.itemCard, colors.textSecondary,
+                        searchTitle = stringResource(R.string.recipe)
+                    )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(
@@ -116,7 +120,7 @@ fun RecipeScreen(
                         }
                     } else {
                         itemsIndexed(recipeUiState.data) { index, recipe ->
-                            RecipeItem(
+                            RecipeItemCard(
                                 recipe = recipe,
                                 defaultText = colors.defaultText,
                                 textSecondary = colors.textSecondary,

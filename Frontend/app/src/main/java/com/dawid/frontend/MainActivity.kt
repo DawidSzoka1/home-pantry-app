@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize(),
                     color = colors.background
                 ) {
-                    NavigationStack(modifier = Modifier.safeContentPadding())
+                    NavigationStack(modifier = Modifier)
                 }
 
             }
