@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -19,30 +20,50 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeIconCard(item: HomeItem) {
+fun IndexCard(
+    item: IndexItem,
+    modifier: Modifier = Modifier,
+    textDefault: Color,
+    cardColor: Color,
+    textSecondary: Color,
+    accent: Color
+) {
     Card(
-        modifier = Modifier
-            .fillMaxSize()
-            .aspectRatio(1f)
-            .clickable() { item.onClick() },
+        modifier = modifier
+            .aspectRatio(1f),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5EFD0))
+        colors = CardDefaults.cardColors(containerColor = cardColor),
+        elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+                .clickable(enabled = true, onClick = item.onClick),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = item.icon,
                 contentDescription = item.title,
-                modifier = Modifier.size(48.dp),
-                tint = Color(0xFF444444)
+                tint = accent,
+                modifier = Modifier.size(48.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = item.title, fontWeight = FontWeight.Medium)
+            Text(
+                text = item.title,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = textDefault
+            )
+            Text(
+                text = item.subtitle,
+                fontSize = 14.sp,
+                color = textSecondary
+            )
         }
     }
 }

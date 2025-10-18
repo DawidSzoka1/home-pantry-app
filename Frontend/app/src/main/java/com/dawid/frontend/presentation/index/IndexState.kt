@@ -1,5 +1,5 @@
 package com.dawid.frontend.presentation.index
 
-data class HomeState(
+data class IndexState(
     val error: String? = null
 )
