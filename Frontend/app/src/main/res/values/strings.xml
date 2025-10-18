@@ -21,7 +21,8 @@
     <string name="profile">Profile</string>
     <string name="scan">Scan</string>
     <string name="inventory_empty">No warehouses yet. Tap ‘Add’ to create one.</string>
-    <string name="recipe_empty">No recipe yet. Tap ‘Add’ to create one.</string>
+    <string name="recipe_empty">No recipes</string>
+    <string name="recipe_empty_description">No recipes match your criteria. Try changing your filters or restocking your inventory.</string>
     <string name="recipe_add">Add recipe</string>
     <string name="inventory_add">Add inventory</string>
     <string name="inventory_item_empty">No inventory item yet. Tap ‘Add’ to create one.</string>
@@ -43,4 +44,6 @@
     <string name="statute">Statute</string>
     <string name="and">and</string>
     <string name="put_login">Enter your login</string>
+    <string name="recipe_filter_title">Show only possible to do</string>
+    <string name="recipe_filter_description">Filter recipes based on the ingredients you have</string>
 </resources>

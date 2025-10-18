@@ -18,4 +18,8 @@ object RequestConstants {
     object InventoryApi{
         const val URL: String = BASE_URL
     }
+
+    object RecipeApi {
+        const val URL: String = BASE_URL
+    }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.dawid.frontend.api.service.auth.AuthService
 import com.dawid.frontend.api.service.inventory.InventoryService
 import com.dawid.frontend.api.service.product.ProductService
+import com.dawid.frontend.api.service.recipe.RecipeService
 import com.dawid.frontend.security.AuthInterceptor
 import com.dawid.frontend.security.CredentialManager
 import com.dawid.frontend.security.TokenAuthenticator
@@ -38,21 +39,17 @@ object ApiClient {
         ).create(ProductService::class.java)
     }
 
+    fun provideRecipeClient(context: Context): RecipeService {
+        return createRetrofit(
+            RequestConstants.RecipeApi.URL,
+            context
+        ).create(RecipeService::class.java)
+    }
+
     fun provideInventoryClient(context: Context): InventoryService {
         return createRetrofit(
             RequestConstants.InventoryApi.URL,
             context
         ).create(InventoryService::class.java)
-    }
-    object InventoryClient {
-        val retrofit: Retrofit by lazy {
-            Retrofit.Builder()
-                .baseUrl(RequestConstants.InventoryApi.URL)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build()
-        }
-        val instance: InventoryService by lazy {
-            retrofit.create(InventoryService::class.java)
-        }
     }
 }
