@@ -47,4 +47,12 @@
     <string name="put_login">Wpisz swój login</string>
     <string name="recipe_filter_title">Pokaż tylko możliwe do zrobienia</string>
     <string name="recipe_filter_description">Filtruj przepisy na podstawie posiadancyh składników</string>
+    <string name="dark_theme">Ciemny tryb</string>
+    <string name="notifications">Powiadomienia</string>
+    <string name="account">Konto</string>
+    <string name="help_and_support">Pomoc i wsparcie</string>
+    <string name="about_app">O aplikacji</string>
+    <string name="section_looks">Wygląd</string>
+    <string name="section_general">Ogólne</string>
+    <string name="section_info">Informacje</string>
 </resources>
