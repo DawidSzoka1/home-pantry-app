@@ -38,6 +38,7 @@ fun SettingScreen(
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
+        topBar = { SettingsTopBar(navController, colors.defaultText)},
         topTitle = stringResource(R.string.settings),
         bottomBar = {
             Box(
