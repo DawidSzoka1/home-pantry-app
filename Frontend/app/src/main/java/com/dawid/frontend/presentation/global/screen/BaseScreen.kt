@@ -17,7 +17,8 @@ fun BaseScreen(
     navController: NavController,
     topTitle: String,
     content: @Composable (Modifier) -> Unit,
-    topBar: (@Composable () -> Unit)? = null
+    topBar: (@Composable () -> Unit)? = null,
+    bottomBar: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalFrontendColors.current
     Scaffold(
@@ -32,15 +33,16 @@ fun BaseScreen(
                     colors.textPrimary
                 )
             }),
-        bottomBar = {
-            BottomNav(
-                primary = colors.textPrimary,
-                background = colors.itemCard,
-                secondary = colors.textSecondary,
-                primaryScreenName = primaryScreenName,
-                navController = navController
-            )
-        }
+        bottomBar = (bottomBar
+            ?: {
+                BottomNav(
+                    primary = colors.textPrimary,
+                    background = colors.itemCard,
+                    secondary = colors.textSecondary,
+                    primaryScreenName = primaryScreenName,
+                    navController = navController
+                )
+            })
     ) { innerPadding ->
         content(Modifier.padding(innerPadding))
     }
