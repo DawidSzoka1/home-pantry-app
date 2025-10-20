@@ -26,14 +26,11 @@ import com.dawid.frontend.presentation.settings.SettingsViewModelFactory
 
 @Composable
 fun NavigationStack(
-    modifier: Modifier = Modifier,
-    isDarkTheme: Boolean = isSystemInDarkTheme(),
-    onThemeToggle: () -> Unit
-) {
+    modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Screen.Setting.route,
+        startDestination = Screen.Home.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -60,9 +57,7 @@ fun NavigationStack(
             )
             SettingScreen(
                 settingViewModel = viewModel,
-                navController = navController,
-                isDarkTheme = isDarkTheme,
-                onThemeToggle = onThemeToggle
+                navController = navController
             )
         }
         composable(route = Screen.InventoryItem.route) {

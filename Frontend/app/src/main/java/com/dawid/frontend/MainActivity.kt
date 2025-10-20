@@ -49,11 +49,7 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
                 .fillMaxSize(),
             color = colors.background
         ) {
-            SettingScreen(
-                isDarkTheme = isDarkTheme,
-                onThemeToggle = { isDarkTheme = !isDarkTheme },
-                settingViewModel = viewModel
-            )
+            NavigationStack()
         }
 
     }
