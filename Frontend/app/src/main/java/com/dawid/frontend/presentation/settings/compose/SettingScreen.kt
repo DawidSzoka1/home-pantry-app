@@ -1,7 +1,6 @@
 package com.dawid.frontend.presentation.settings.compose
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,8 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,18 +33,11 @@ fun SettingScreen(
     navController: NavController = rememberNavController()
 ) {
     val colors = LocalFrontendColors.current
-    val themeMode by settingViewModel.themeMode.collectAsState()
-
-    val isDark = when (themeMode) {
-        "dark" -> true
-        "light" -> false
-        else -> isSystemInDarkTheme()
-    }
 
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
-        topBar = { SettingsTopBar(navController, colors.defaultText)},
+        topBar = { SettingsTopBar(navController) },
         topTitle = stringResource(R.string.settings),
         bottomBar = {
             Box(

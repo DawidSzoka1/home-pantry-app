@@ -8,14 +8,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.dawid.frontend.R
+import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsTopBar(navController: NavController, textColor: Color) {
+fun SettingsTopBar(navController: NavController,) {
+    val colors = LocalFrontendColors.current
     CenterAlignedTopAppBar(
         title = { Text(stringResource(R.string.settings)) },
         navigationIcon = {
@@ -23,7 +24,7 @@ fun SettingsTopBar(navController: NavController, textColor: Color) {
                 Icon(
                     imageVector = Icons.Default.ArrowBackIosNew,
                     contentDescription = "Back",
-                    tint = textColor
+                    tint = colors.defaultText
                 )
             }
         }
