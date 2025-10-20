@@ -9,17 +9,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.dawid.frontend.R
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IndexTopBar(
-    textPrimary: Color,
-    itemCard: Color,
-    settingsOnClick: () -> Unit
-){
+fun IndexTopBar(settingsOnClick: () -> Unit){
     CenterAlignedTopAppBar(
         title = { Text(stringResource(R.string.home))},
         actions = {
@@ -27,13 +23,13 @@ fun IndexTopBar(
                 Icon(
                     imageVector = Icons.Outlined.Settings,
                     contentDescription = stringResource(R.string.settings),
-                    tint = textPrimary
+                    tint = CustomFrontendTheme.colors.defaultText
                 )
             }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = itemCard,
-            titleContentColor = textPrimary
+            containerColor = CustomFrontendTheme.colors.itemCard,
+            titleContentColor = CustomFrontendTheme.colors.defaultText
         )
     )
 }

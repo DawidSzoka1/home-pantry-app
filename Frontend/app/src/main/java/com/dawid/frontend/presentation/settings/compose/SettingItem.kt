@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
@@ -29,7 +30,6 @@ fun SettingItem(
     title: String,
     onClick: (() -> Unit)? = null
 ) {
-    val colors = LocalFrontendColors.current
 
     Row(
         modifier = Modifier
@@ -42,12 +42,12 @@ fun SettingItem(
             modifier = Modifier
                 .size(40.dp)
                 .background(
-                    color = colors.accent.copy(alpha = 0.2f),
+                    color = CustomFrontendTheme.colors.accent.copy(alpha = 0.2f),
                     shape = RoundedCornerShape(8.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = colors.accent)
+            Icon(icon, contentDescription = null, tint = CustomFrontendTheme.colors.accent)
         }
 
         Spacer(Modifier.width(16.dp))
@@ -56,13 +56,13 @@ fun SettingItem(
             text = title,
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
             modifier = Modifier.weight(1f),
-            color = colors.defaultText
+            color = CustomFrontendTheme.colors.defaultText
         )
 
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
-            tint = colors.accent.copy(alpha = 0.5f)
+            tint =CustomFrontendTheme.colors.accent.copy(alpha = 0.5f)
         )
     }
 }

@@ -25,15 +25,13 @@ import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.presentation.global.screen.BaseScreen
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.settings.SettingsViewModel
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun SettingScreen(
     settingViewModel: SettingsViewModel,
     navController: NavController = rememberNavController()
 ) {
-    val colors = LocalFrontendColors.current
-
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
@@ -49,7 +47,7 @@ fun SettingScreen(
                 Text(
                     "Wersja aplikacji 1.0.0",
                     style = MaterialTheme.typography.bodySmall,
-                    color = colors.defaultText.copy(alpha = 0.6f)
+                    color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.6f)
                 )
             }
         },
@@ -57,7 +55,7 @@ fun SettingScreen(
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
-                    .background(colors.background)
+                    .background(CustomFrontendTheme.colors.background)
             ) {
                 item { SectionHeader(stringResource(R.string.section_looks)) }
 

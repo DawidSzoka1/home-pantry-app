@@ -29,20 +29,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.R
 import com.dawid.frontend.model.recipe.Recipe
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun RecipeItemCard(
     recipe: Recipe,
-    defaultText: Color,
-    textSecondary: Color,
-    background: Color
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .background(background, RoundedCornerShape(8.dp))
-            .border(1.dp, background, RoundedCornerShape(8.dp))
+            .background(CustomFrontendTheme.colors.background, RoundedCornerShape(8.dp))
+            .border(1.dp, CustomFrontendTheme.colors.background, RoundedCornerShape(8.dp))
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -63,13 +61,13 @@ fun RecipeItemCard(
             ) {
                 Text(
                     text = recipe.title,
-                    color = defaultText,
+                    color = CustomFrontendTheme.colors.defaultText,
                     fontWeight = FontWeight.Medium,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = recipe.shortDescription,
-                    color = textSecondary,
+                    color = CustomFrontendTheme.colors.textSecondary,
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                     maxLines = 3,

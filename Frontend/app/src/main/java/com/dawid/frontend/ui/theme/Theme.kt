@@ -108,3 +108,8 @@ fun FrontendTheme(
         )
     }
 }
+
+object CustomFrontendTheme {
+    val colors: CustomColorSchema
+        @Composable get() = LocalFrontendColors.current
+}

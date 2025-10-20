@@ -33,14 +33,13 @@ import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.global.searchBar.SearchBar
 import com.dawid.frontend.presentation.global.screen.BaseScreen
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun RecipeScreen(
     recipeViewModel: RecipeViewModel,
     navController: NavController = rememberNavController()
 ) {
-    val colors = LocalFrontendColors.current
     val recipeUiState by recipeViewModel.recipeState.collectAsState()
     BaseScreen(
         topTitle = stringResource(R.string.recipe),
@@ -48,7 +47,7 @@ fun RecipeScreen(
         navController = navController,
         content = { modifier ->
             Column(
-                modifier = modifier.background(colors.background),
+                modifier = modifier.background(CustomFrontendTheme.colors.background),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
@@ -57,7 +56,8 @@ fun RecipeScreen(
                         .fillMaxWidth(0.9f)
                 ) {
                     SearchBar(
-                        colors.itemCard, colors.textSecondary,
+                        CustomFrontendTheme.colors.itemCard,
+                        CustomFrontendTheme.colors.textSecondary,
                         searchTitle = stringResource(R.string.recipe)
                     )
                 }
@@ -65,7 +65,7 @@ fun RecipeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth(0.91f)
-                        .background(colors.itemCard, RoundedCornerShape(8.dp))
+                        .background(CustomFrontendTheme.colors.itemCard, RoundedCornerShape(8.dp))
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -73,12 +73,12 @@ fun RecipeScreen(
                     Column {
                         Text(
                             stringResource(R.string.recipe_filter_title),
-                            color = colors.defaultText,
+                            color = CustomFrontendTheme.colors.defaultText,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             stringResource(R.string.recipe_filter_description),
-                            color = colors.textSecondary,
+                            color = CustomFrontendTheme.colors.textSecondary,
                             fontSize = 12.sp
                         )
                     }
@@ -87,7 +87,7 @@ fun RecipeScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(colors.background, RoundedCornerShape(8.dp))
+                        .background(CustomFrontendTheme.colors.background, RoundedCornerShape(8.dp))
                 ) {
                     if (recipeUiState.data.isEmpty()) {
                         item {
@@ -101,18 +101,18 @@ fun RecipeScreen(
                                 Icon(
                                     imageVector = Icons.Default.SearchOff,
                                     contentDescription = null,
-                                    tint = colors.textSecondary,
+                                    tint = CustomFrontendTheme.colors.textSecondary,
                                     modifier = Modifier.size(64.dp)
                                 )
                                 Text(
                                     stringResource(R.string.recipe_empty),
-                                    color = colors.defaultText,
+                                    color = CustomFrontendTheme.colors.defaultText,
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     stringResource(R.string.recipe_empty_description),
-                                    color = colors.textSecondary,
+                                    color = CustomFrontendTheme.colors.textSecondary,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(top = 4.dp)
                                 )
@@ -120,12 +120,7 @@ fun RecipeScreen(
                         }
                     } else {
                         itemsIndexed(recipeUiState.data) { index, recipe ->
-                            RecipeItemCard(
-                                recipe = recipe,
-                                defaultText = colors.defaultText,
-                                textSecondary = colors.textSecondary,
-                                background = colors.itemCard
-                            )
+                            RecipeItemCard(recipe = recipe)
                         }
                     }
                 }

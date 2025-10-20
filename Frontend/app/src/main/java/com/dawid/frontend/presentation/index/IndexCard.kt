@@ -17,25 +17,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun IndexCard(
     item: IndexItem,
     modifier: Modifier = Modifier,
-    textDefault: Color,
-    cardColor: Color,
-    textSecondary: Color,
-    accent: Color
 ) {
     Card(
         modifier = modifier
             .aspectRatio(1f),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cardColor),
+        colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Column(
@@ -49,7 +45,7 @@ fun IndexCard(
             Icon(
                 imageVector = item.icon,
                 contentDescription = item.title,
-                tint = accent,
+                tint = CustomFrontendTheme.colors.accent,
                 modifier = Modifier.size(48.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -57,12 +53,12 @@ fun IndexCard(
                 text = item.title,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = textDefault
+                color = CustomFrontendTheme.colors.defaultText
             )
             Text(
                 text = item.subtitle,
                 fontSize = 14.sp,
-                color = textSecondary
+                color = CustomFrontendTheme.colors.textSecondary
             )
         }
     }

@@ -41,8 +41,8 @@ import com.dawid.frontend.R
 import com.dawid.frontend.presentation.Screen
 import com.dawid.frontend.presentation.global.genericTextFields.OutlinedPasswordField
 import com.dawid.frontend.presentation.global.genericTextFields.OutlinedTextFieldWithIcon
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.ErrorColor
-import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
 fun LoginScreen(
@@ -55,11 +55,10 @@ fun LoginScreen(
     if (loginUiState.success) {
         navController.navigate(route = Screen.Home.route)
     }
-    val colors = LocalFrontendColors.current
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
+            .background(CustomFrontendTheme.colors.background)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -71,7 +70,7 @@ fun LoginScreen(
             Box(
                 modifier = Modifier
                     .size(80.dp)
-                    .background(colors.accent.copy(alpha = 0.2f), shape = CircleShape),
+                    .background(CustomFrontendTheme.colors.accent.copy(alpha = 0.2f), shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -83,14 +82,14 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "Witaj z powrotem!",
-                color = colors.defaultText,
+                color = CustomFrontendTheme.colors.defaultText,
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = "Zaloguj się, aby kontynuować",
-                color = colors.textSecondary,
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
@@ -132,7 +131,7 @@ fun LoginScreen(
 
             Text(
                 text = "Zapomniałem hasła?",
-                color = colors.accent,
+                color = CustomFrontendTheme.colors.accent,
                 fontSize = 14.sp,
                 modifier = Modifier
                     .align(Alignment.End)
@@ -146,12 +145,12 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = colors.accent),
+                colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
                     stringResource(R.string.login_submit),
-                    color = colors.defaultText,
+                    color = CustomFrontendTheme.colors.defaultText,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -160,12 +159,12 @@ fun LoginScreen(
 
             Text(
                 text = "Nie masz konta? ",
-                color = colors.textSecondary,
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 14.sp
             )
             Text(
                 text = "Zarejestruj się",
-                color = colors.accent,
+                color = CustomFrontendTheme.colors.accent,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable(
                     enabled = true,
@@ -177,7 +176,7 @@ fun LoginScreen(
 
             Text(
                 text = "Wersja 1.0.0 | © 2024 Barcoders",
-                color = colors.textSecondary,
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 10.sp
             )
         }

@@ -8,16 +8,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun SectionHeader(title: String) {
-    val colors = LocalFrontendColors.current
+
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        color=colors.defaultText,
+        color= CustomFrontendTheme.colors.defaultText,
         fontSize = 20.sp
     )
 }

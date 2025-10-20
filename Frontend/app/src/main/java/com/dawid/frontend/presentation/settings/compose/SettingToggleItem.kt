@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dawid.frontend.presentation.settings.SettingsViewModel
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
@@ -33,7 +33,6 @@ fun SettingToggleItem(
     title: String,
     viewModel: SettingsViewModel
 ) {
-    val colors = LocalFrontendColors.current
     val themeMode by viewModel.themeMode.collectAsState()
     val isDark = when (themeMode) {
         "dark" -> true
@@ -50,12 +49,12 @@ fun SettingToggleItem(
             modifier = Modifier
                 .size(40.dp)
                 .background(
-                    color = colors.accent.copy(alpha = 0.2f),
+                    color = CustomFrontendTheme.colors.accent.copy(alpha = 0.2f),
                     shape = RoundedCornerShape(8.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = colors.accent)
+            Icon(icon, contentDescription = null, tint = CustomFrontendTheme.colors.accent)
         }
 
         Spacer(Modifier.width(16.dp))
@@ -64,7 +63,7 @@ fun SettingToggleItem(
             text = title,
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
             modifier = Modifier.weight(1f),
-            color = colors.defaultText
+            color = CustomFrontendTheme.colors.defaultText
         )
 
         Switch(
@@ -72,7 +71,7 @@ fun SettingToggleItem(
             onCheckedChange = {
                 viewModel.setThemeMode(if (it) "dark" else "light")
             },
-            colors = SwitchDefaults.colors(checkedThumbColor = colors.accent)
+            colors = SwitchDefaults.colors(checkedThumbColor = CustomFrontendTheme.colors.accent)
         )
     }
 }

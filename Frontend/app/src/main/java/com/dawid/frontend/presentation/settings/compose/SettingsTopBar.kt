@@ -12,12 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.dawid.frontend.R
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsTopBar(navController: NavController) {
-    val colors = LocalFrontendColors.current
     CenterAlignedTopAppBar(
         title = { Text(text = stringResource(R.string.settings)) },
         navigationIcon = {
@@ -25,13 +24,13 @@ fun SettingsTopBar(navController: NavController) {
                 Icon(
                     imageVector = Icons.Default.ArrowBackIosNew,
                     contentDescription = "Back",
-                    tint = colors.defaultText
+                    tint = CustomFrontendTheme.colors.defaultText
                 )
             }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = colors.itemCard,
-            titleContentColor = colors.defaultText
+            containerColor = CustomFrontendTheme.colors.itemCard,
+            titleContentColor = CustomFrontendTheme.colors.defaultText
         )
     )
 }

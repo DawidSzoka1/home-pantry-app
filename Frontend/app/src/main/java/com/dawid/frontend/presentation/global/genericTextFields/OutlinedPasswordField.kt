@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
@@ -37,15 +37,14 @@ fun OutlinedPasswordField(
     placeholder: String,
     strengthPair: Pair<Float, androidx.compose.ui.graphics.Color>? = null
 ) {
-    val colors = LocalFrontendColors.current
     Column {
-        Text(label, color = colors.defaultText, fontWeight = FontWeight.Medium)
+        Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             leadingIcon = {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = colors.accent)
+                Icon(Icons.Default.Lock, contentDescription = null, tint = CustomFrontendTheme.colors.accent)
             },
             trailingIcon = {
                 IconButton(onClick = onVisibilityChange) {
@@ -54,7 +53,7 @@ fun OutlinedPasswordField(
                             Icons.Default.Visibility
                         else Icons.Default.VisibilityOff,
                         contentDescription = null,
-                        tint = colors.accent
+                        tint = CustomFrontendTheme.colors.accent
                     )
                 }
             },
@@ -65,10 +64,10 @@ fun OutlinedPasswordField(
                 .fillMaxWidth()
                 .height(56.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colors.accent,
-                unfocusedBorderColor = colors.borderColor,
-                focusedTextColor = colors.defaultText,
-                unfocusedTextColor = colors.defaultText
+                focusedBorderColor = CustomFrontendTheme.colors.accent,
+                unfocusedBorderColor = CustomFrontendTheme.colors.borderColor,
+                focusedTextColor = CustomFrontendTheme.colors.defaultText,
+                unfocusedTextColor = CustomFrontendTheme.colors.defaultText
             )
         )
         strengthPair?.let { (strength, color) ->
@@ -77,7 +76,7 @@ fun OutlinedPasswordField(
                     .fillMaxWidth()
                     .height(4.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(colors.borderColor.copy(alpha = 0.5f))
+                    .background(CustomFrontendTheme.colors.borderColor.copy(alpha = 0.5f))
             ) {
                 Box(
                     Modifier

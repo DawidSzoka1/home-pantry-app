@@ -6,7 +6,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -19,25 +19,24 @@ fun BaseScreen(
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null
 ) {
-    val colors = LocalFrontendColors.current
     Scaffold(
-        containerColor = colors.background,
+        containerColor = CustomFrontendTheme.colors.background,
         topBar = (topBar
             ?: {
                 TopBar(
                     { navController.popBackStack() },
                     topTitle,
-                    colors.itemCard,
-                    colors.defaultText,
-                    colors.textPrimary
+                    CustomFrontendTheme.colors.itemCard,
+                    CustomFrontendTheme.colors.defaultText,
+                    CustomFrontendTheme.colors.textPrimary
                 )
             }),
         bottomBar = (bottomBar
             ?: {
                 BottomNav(
-                    primary = colors.textPrimary,
-                    background = colors.itemCard,
-                    secondary = colors.textSecondary,
+                    primary = CustomFrontendTheme.colors.textPrimary,
+                    background = CustomFrontendTheme.colors.itemCard,
+                    secondary = CustomFrontendTheme.colors.textSecondary,
                     primaryScreenName = primaryScreenName,
                     navController = navController
                 )

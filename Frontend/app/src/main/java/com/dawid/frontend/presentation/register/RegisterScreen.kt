@@ -1,6 +1,5 @@
 package com.dawid.frontend.presentation.register
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -10,10 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.dawid.frontend.ui.theme.LocalFrontendColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +43,7 @@ import com.dawid.frontend.ui.theme.PasswordStrengthStrong
 import com.dawid.frontend.ui.theme.PasswordStrengthWeak
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.Screen
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun RegisterScreen(
@@ -53,19 +51,18 @@ fun RegisterScreen(
     navController: NavController = rememberNavController()
 ) {
     val registerState by registerViewModel.registerState.collectAsState()
-    val colors = LocalFrontendColors.current
 
     val passwordStrength = when {
         registerState.password.length > 10 -> 1f to PasswordStrengthStrong // green
         registerState.password.length > 6 -> 0.5f to PasswordStrengthMedium // yellow
         registerState.password.isNotEmpty() -> 0.25f to PasswordStrengthWeak// red
-        else -> 0f to colors.borderColor
+        else -> 0f to CustomFrontendTheme.colors.borderColor
     }
     val passwordsMatch = registerState.password == registerState.confirmPassword
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
+            .background(CustomFrontendTheme.colors.background)
             .padding(horizontal = 16.dp)
             .imePadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -81,12 +78,12 @@ fun RegisterScreen(
                     Icon(
                         imageVector = Icons.Default.ArrowBackIosNew,
                         contentDescription = "Back",
-                        tint = colors.defaultText
+                        tint = CustomFrontendTheme.colors.defaultText
                     )
                 }
                 Text(
                     stringResource(R.string.register_title),
-                    color = colors.defaultText,
+                    color = CustomFrontendTheme.colors.defaultText,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
                     modifier = Modifier.weight(1f),
@@ -154,7 +151,7 @@ fun RegisterScreen(
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.accent
+                    containerColor = CustomFrontendTheme.colors.accent
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -167,7 +164,7 @@ fun RegisterScreen(
             Spacer(Modifier.height(12.dp))
             HorizontalDivider(
                 thickness = DividerDefaults.Thickness,
-                color = colors.textSecondary
+                color = CustomFrontendTheme.colors.textSecondary
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -177,7 +174,7 @@ fun RegisterScreen(
                         "${stringResource(R.string.register_policy)} " +
                         stringResource(R.string.and) +
                         " ${stringResource(R.string.statute)}.",
-                color = colors.textSecondary,
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
                 textAlign = TextAlign.Center,
