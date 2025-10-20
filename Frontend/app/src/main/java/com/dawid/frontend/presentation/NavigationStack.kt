@@ -1,7 +1,9 @@
 package com.dawid.frontend.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -18,13 +20,22 @@ import com.dawid.frontend.presentation.recipe.RecipeScreen
 import com.dawid.frontend.presentation.recipe.RecipeViewModel
 import com.dawid.frontend.presentation.register.RegisterScreen
 import com.dawid.frontend.presentation.register.RegisterViewModel
-import com.dawid.frontend.presentation.settings.SettingScreen
-import com.dawid.frontend.presentation.settings.SettingViewModel
+import com.dawid.frontend.presentation.settings.compose.SettingScreen
+import com.dawid.frontend.presentation.settings.SettingsViewModel
+import com.dawid.frontend.presentation.settings.SettingsViewModelFactory
 
 @Composable
-fun NavigationStack(modifier: Modifier = Modifier) {
+fun NavigationStack(
+    modifier: Modifier = Modifier,
+    isDarkTheme: Boolean = isSystemInDarkTheme(),
+    onThemeToggle: () -> Unit
+) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Screen.Login.route, modifier=modifier) {
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Setting.route,
+        modifier = modifier
+    ) {
         composable(route = Screen.Login.route) {
             val viewModel: LoginViewModel = viewModel()
             LoginScreen(viewModel, navController)
@@ -43,8 +54,16 @@ fun NavigationStack(modifier: Modifier = Modifier) {
             InventoryScreen(viewModel, navController)
         }
         composable(route = Screen.Setting.route) {
-            val viewModel: SettingViewModel = viewModel()
-            SettingScreen(viewModel, navController)
+            val context = LocalContext.current
+            val viewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModelFactory(context)
+            )
+            SettingScreen(
+                settingViewModel = viewModel,
+                navController = navController,
+                isDarkTheme = isDarkTheme,
+                onThemeToggle = onThemeToggle
+            )
         }
         composable(route = Screen.InventoryItem.route) {
             val viewModel: InventoryItemViewModel = viewModel()

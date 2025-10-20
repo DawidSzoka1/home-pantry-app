@@ -1,6 +1,7 @@
 package com.dawid.frontend.presentation.settings.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,25 +17,40 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.presentation.global.screen.BaseScreen
 import com.dawid.frontend.R
-import com.dawid.frontend.presentation.settings.SettingViewModel
+import com.dawid.frontend.dataStore.SettingsRepository
+import com.dawid.frontend.presentation.settings.SettingsViewModel
+import com.dawid.frontend.presentation.settings.SettingsViewModelFactory
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
 fun SettingScreen(
-    settingViewModel: SettingViewModel,
+    settingViewModel: SettingsViewModel,
     navController: NavController = rememberNavController(),
     isDarkTheme: Boolean,
     onThemeToggle: () -> Unit
 ) {
     val colors = LocalFrontendColors.current
+    val themeMode by settingViewModel.themeMode.collectAsState()
+
+    val isDark = when (themeMode) {
+        "dark" -> true
+        "light" -> false
+        else -> isSystemInDarkTheme()
+    }
+
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
@@ -66,8 +82,8 @@ fun SettingScreen(
                     SettingToggleItem(
                         icon = Icons.Outlined.DarkMode,
                         title = stringResource(R.string.dark_theme),
-                        checked = isDarkTheme,
-                        onCheckedChange = { onThemeToggle }
+                        checked = isDark,
+                        onCheckedChange = { mode -> settingViewModel.setThemeMode(mode) }
                     )
                 }
 

@@ -32,7 +32,7 @@ fun SettingToggleItem(
     icon: ImageVector,
     title: String,
     checked: Boolean,
-    onCheckedChange: () -> Unit
+    onCheckedChange: (String) -> Unit
 ) {
     val colors = LocalFrontendColors.current
     var isDarkTheme by remember { mutableStateOf(checked) }
@@ -66,7 +66,7 @@ fun SettingToggleItem(
         Switch(
             checked = isDarkTheme,
             onCheckedChange = {
-                onCheckedChange()
+                onCheckedChange(if (it) "dark" else "light")
                 isDarkTheme = !isDarkTheme
             },
             colors = SwitchDefaults.colors(checkedThumbColor = colors.accent)
