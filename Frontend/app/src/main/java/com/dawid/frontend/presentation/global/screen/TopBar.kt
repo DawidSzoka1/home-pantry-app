@@ -1,4 +1,4 @@
-package com.dawid.frontend.presentation.global
+package com.dawid.frontend.presentation.global.screen
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -26,7 +26,7 @@ fun TopBar(onClick: () -> Unit, title: String, backgroundColor: Color, textColor
             IconButton(onClick = onClick) {
                 Icon(
                     imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = "",
+                    contentDescription = "Back",
                     tint = textColor
                 )
             }

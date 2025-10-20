@@ -46,4 +46,12 @@
     <string name="put_login">Enter your login</string>
     <string name="recipe_filter_title">Show only possible to do</string>
     <string name="recipe_filter_description">Filter recipes based on the ingredients you have</string>
+    <string name="dark_theme">Dark theme</string>
+    <string name="notifications">Notifications</string>
+    <string name="account">Account</string>
+    <string name="help_and_support">Help and support</string>
+    <string name="about_app">About app</string>
+    <string name="section_looks">Looks</string>
+    <string name="section_general">General</string>
+    <string name="section_info">Information</string>
 </resources>
