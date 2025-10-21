@@ -1,7 +1,8 @@
-package com.dawid.frontend.presentation.global.screen
+package com.dawid.frontend.presentation.global.topBar
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,15 +18,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.R
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar(onClick: () -> Unit, title: String, backgroundColor: Color, textColor: Color, textPrimary: Color) {
+fun TopBarWithAdd(onClick: () -> Unit, title: String, backgroundColor: Color, textColor: Color, textPrimary: Color) {
     CenterAlignedTopAppBar(
         title = { Text(title ) },
         navigationIcon = {
             IconButton(onClick = onClick) {
                 Icon(
-                    imageVector = Icons.Default.ArrowBackIosNew,
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = "Back",
                     tint = textColor
                 )
@@ -34,7 +37,7 @@ fun TopBar(onClick: () -> Unit, title: String, backgroundColor: Color, textColor
         actions = {
             Text(
                 text = stringResource(R.string.add),
-                color = textPrimary,
+                color = CustomFrontendTheme.colors.accent,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 modifier = Modifier.padding(end = 16.dp)

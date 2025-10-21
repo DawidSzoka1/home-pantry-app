@@ -6,6 +6,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
+import com.dawid.frontend.presentation.global.topBar.TopBarWithAdd
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
@@ -23,7 +24,7 @@ fun BaseScreen(
         containerColor = CustomFrontendTheme.colors.background,
         topBar = (topBar
             ?: {
-                TopBar(
+                TopBarWithAdd(
                     { navController.popBackStack() },
                     topTitle,
                     CustomFrontendTheme.colors.itemCard,

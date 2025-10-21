@@ -15,13 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dawid.frontend.presentation.NavigationStack
 import com.dawid.frontend.presentation.settings.SettingsViewModel
 import com.dawid.frontend.presentation.settings.SettingsViewModelFactory
-import com.dawid.frontend.presentation.settings.compose.SettingScreen
 import com.dawid.frontend.ui.theme.FrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 

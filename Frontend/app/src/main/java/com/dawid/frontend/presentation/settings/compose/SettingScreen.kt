@@ -24,6 +24,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.presentation.global.screen.BaseScreen
 import com.dawid.frontend.R
+import com.dawid.frontend.presentation.Screen
 import com.dawid.frontend.presentation.settings.SettingsViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
@@ -80,7 +81,8 @@ fun SettingScreen(
 
                     SettingItem(
                         icon = Icons.Outlined.Person,
-                        title = stringResource(R.string.account)
+                        title = stringResource(R.string.account),
+                        onClick = { navController.navigate(route = Screen.Account.route) }
                     )
 
                 }

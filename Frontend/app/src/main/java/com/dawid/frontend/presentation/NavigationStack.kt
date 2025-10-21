@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.presentation.account.profilePage.AccountScreen
+import com.dawid.frontend.presentation.account.profilePage.AccountViewModel
 import com.dawid.frontend.presentation.index.IndexScreen
 import com.dawid.frontend.presentation.index.IndexViewModel
 import com.dawid.frontend.presentation.inventory.InventoryScreen
@@ -25,7 +27,8 @@ import com.dawid.frontend.presentation.settings.SettingsViewModelFactory
 
 @Composable
 fun NavigationStack(
-    modifier: Modifier = Modifier) {
+    modifier: Modifier = Modifier
+) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
@@ -69,6 +72,10 @@ fun NavigationStack(
         composable(route = Screen.Recipe.route) {
             val viewModel: RecipeViewModel = viewModel()
             RecipeScreen(viewModel, navController)
+        }
+        composable(route = Screen.Account.route) {
+            val viewModel: AccountViewModel = viewModel()
+            AccountScreen(viewModel, navController)
         }
     }
 }
