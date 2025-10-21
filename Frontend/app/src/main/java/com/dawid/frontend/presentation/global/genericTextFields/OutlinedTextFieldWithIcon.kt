@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun OutlinedTextFieldWithIcon(
@@ -23,9 +23,8 @@ fun OutlinedTextFieldWithIcon(
     placeholder: String,
     icon: ImageVector
 ) {
-    val colors = LocalFrontendColors.current
     Column {
-        Text(label, color = colors.defaultText, fontWeight = FontWeight.Medium)
+        Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = value,
@@ -33,13 +32,13 @@ fun OutlinedTextFieldWithIcon(
             leadingIcon = {
                 Icon(
                     icon, contentDescription = null,
-                    tint = colors.accent
+                    tint = CustomFrontendTheme.colors.accent
                 )
             },
             placeholder = {
                 Text(
                     placeholder,
-                    color = colors.borderColor
+                    color = CustomFrontendTheme.colors.borderColor
                 )
             },
             singleLine = true,
@@ -47,10 +46,10 @@ fun OutlinedTextFieldWithIcon(
                 .fillMaxWidth()
                 .height(56.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colors.accent,
-                unfocusedBorderColor = colors.borderColor,
-                focusedTextColor = colors.defaultText,
-                unfocusedTextColor = colors.defaultText
+                focusedBorderColor = CustomFrontendTheme.colors.accent,
+                unfocusedBorderColor = CustomFrontendTheme.colors.borderColor,
+                focusedTextColor = CustomFrontendTheme.colors.defaultText,
+                unfocusedTextColor = CustomFrontendTheme.colors.defaultText
             )
         )
     }

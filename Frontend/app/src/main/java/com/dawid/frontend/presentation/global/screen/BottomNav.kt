@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.Screen
 
@@ -23,7 +24,7 @@ fun BottomNav(
     background: Color,
     secondary: Color,
     primaryScreenName: String,
-    navController: NavController
+    navController: NavController = rememberNavController()
 ) {
     val home = stringResource(R.string.home)
     val scan = stringResource(R.string.scan)

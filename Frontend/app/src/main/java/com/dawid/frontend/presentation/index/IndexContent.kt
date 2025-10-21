@@ -21,23 +21,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
-fun IndexContent(
-    textDefault: Color,
-    cardColor: Color,
-    textSecondary: Color,
-    accent: Color,
-    indexData: List<IndexItem>,
-    modifier: Modifier = Modifier
-) {
+fun IndexContent(indexData: List<IndexItem>, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(10.dp)) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp),
-            colors = CardDefaults.cardColors(containerColor = cardColor),
+            colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
             shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(8.dp)
         ) {
@@ -47,7 +41,7 @@ fun IndexContent(
             ) {
                 Text(
                     text = "Kończące się produkty: 5",
-                    color = accent,
+                    color = CustomFrontendTheme.colors.accent,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
@@ -59,12 +53,12 @@ fun IndexContent(
                 ) {
                     Text(
                         "Sprawdź magazyn, aby uzupełnić zapasy.",
-                        color = textSecondary,
+                        color = CustomFrontendTheme.colors.textSecondary,
                         fontSize = 14.sp
                     )
                     Button(
                         onClick = { /* Zobacz */ },
-                        colors = ButtonDefaults.buttonColors(containerColor = textDefault),
+                        colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.defaultText),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text("Zobacz", color = Color.White)
@@ -86,10 +80,6 @@ fun IndexContent(
                         IndexCard(
                             item = tile,
                             modifier = Modifier.weight(1f),
-                            textSecondary = textSecondary,
-                            cardColor = cardColor,
-                            textDefault = textDefault,
-                            accent = accent
                         )
                     }
                 }

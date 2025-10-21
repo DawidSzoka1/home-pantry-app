@@ -9,4 +9,6 @@ sealed class Screen(val route: String) {
     object Setting : Screen("setting_screen")
     object InventoryItem : Screen("inventory_item_screen")
     object Recipe : Screen("recipe_screen")
+    object Account : Screen("account_screen")
+    object PasswordChange : Screen("password_change_screen")
 }

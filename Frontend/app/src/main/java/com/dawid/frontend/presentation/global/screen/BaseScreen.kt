@@ -6,8 +6,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
-import com.dawid.frontend.presentation.global.BackButton
-import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.dawid.frontend.presentation.global.topBar.TopBarWithAdd
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -17,30 +17,31 @@ fun BaseScreen(
     navController: NavController,
     topTitle: String,
     content: @Composable (Modifier) -> Unit,
-    topBar: (@Composable () -> Unit)? = null
+    topBar: (@Composable () -> Unit)? = null,
+    bottomBar: (@Composable () -> Unit)? = null
 ) {
-    val colors = LocalFrontendColors.current
     Scaffold(
-        containerColor = colors.background,
+        containerColor = CustomFrontendTheme.colors.background,
         topBar = (topBar
             ?: {
-                BackButton(
+                TopBarWithAdd(
                     { navController.popBackStack() },
                     topTitle,
-                    colors.background,
-                    colors.defaultText,
-                    colors.textPrimary
+                    CustomFrontendTheme.colors.itemCard,
+                    CustomFrontendTheme.colors.defaultText,
+                    CustomFrontendTheme.colors.textPrimary
                 )
             }),
-        bottomBar = {
-            BottomNav(
-                primary = colors.textPrimary,
-                background = colors.itemCard,
-                secondary = colors.textSecondary,
-                primaryScreenName = primaryScreenName,
-                navController = navController
-            )
-        }
+        bottomBar = (bottomBar
+            ?: {
+                BottomNav(
+                    primary = CustomFrontendTheme.colors.accent,
+                    background = CustomFrontendTheme.colors.itemCard,
+                    secondary = CustomFrontendTheme.colors.textSecondary,
+                    primaryScreenName = primaryScreenName,
+                    navController = navController
+                )
+            })
     ) { innerPadding ->
         content(Modifier.padding(innerPadding))
     }

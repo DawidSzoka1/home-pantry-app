@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
 @Composable
@@ -22,7 +23,6 @@ inline fun <reified T> BaseDataColumn(
     modifier: Modifier,
     noinline cardCompose: @Composable (item: T, onClick: () -> Unit) -> Unit
 ) {
-    val colors = LocalFrontendColors.current
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -32,16 +32,16 @@ inline fun <reified T> BaseDataColumn(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(colors.background),
+                    .background(CustomFrontendTheme.colors.background),
                 contentAlignment = Alignment.Center
             ) {
-                Text(emptyText, color = colors.defaultText)
+                Text(emptyText, color = CustomFrontendTheme.colors.defaultText)
             }
         } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(colors.background)
+                    .background(CustomFrontendTheme.colors.background)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
