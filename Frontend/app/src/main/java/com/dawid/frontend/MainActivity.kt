@@ -1,5 +1,7 @@
 package com.dawid.frontend
 
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -7,19 +9,20 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.dawid.frontend.presentation.NavigationStack
-import com.dawid.frontend.presentation.settings.SettingsViewModel
-import com.dawid.frontend.presentation.settings.SettingsViewModelFactory
 import com.dawid.frontend.ui.theme.FrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
@@ -29,22 +32,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AppContent(context=this)
+            AppContent(context = this)
         }
     }
 }
 
+@SuppressLint("ContextCastToActivity")
 @Composable
 fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
     var isDarkTheme by remember { mutableStateOf(theme) }
-    val viewModel: SettingsViewModel = viewModel(
-        factory = SettingsViewModelFactory(context)
-    )
-    FrontendTheme(darkTheme = isDarkTheme, context=context) {
+    val activity = LocalContext.current as Activity
+    val window = activity.window
+    val controller = WindowInsetsControllerCompat(window, window.decorView)
+    LaunchedEffect(Unit) {
+        controller.hide(WindowInsetsCompat.Type.navigationBars())
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    FrontendTheme(darkTheme = isDarkTheme, context = context) {
         val colors = LocalFrontendColors.current
         Surface(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize()
+                .systemBarsPadding(),
             color = colors.background
         ) {
             NavigationStack()

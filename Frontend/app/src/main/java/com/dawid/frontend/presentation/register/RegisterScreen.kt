@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -42,7 +42,6 @@ import com.dawid.frontend.ui.theme.PasswordStrengthMedium
 import com.dawid.frontend.ui.theme.PasswordStrengthStrong
 import com.dawid.frontend.ui.theme.PasswordStrengthWeak
 import com.dawid.frontend.R
-import com.dawid.frontend.presentation.Screen
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
@@ -74,9 +73,9 @@ fun RegisterScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { navController.navigate(Screen.Login.route) }) {
+                IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBackIosNew,
+                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                         contentDescription = "Back",
                         tint = CustomFrontendTheme.colors.defaultText
                     )
