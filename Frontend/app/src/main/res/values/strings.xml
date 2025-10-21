@@ -54,4 +54,13 @@
     <string name="section_looks">Looks</string>
     <string name="section_general">General</string>
     <string name="section_info">Information</string>
+    <string name="change_password">Change password</string>
+    <string name="save_changes">Save changes</string>
+    <string name="current_password">Current password</string>
+    <string name="new_password">New password</string>
+    <string name="confirm_new_password">Confirm new password</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="enter_current_password">Enter current password</string>
+    <string name="enter_new_password">Enter new password</string>
+    <string name="enter_confirm_new_password">Confirm new password</string>
 </resources>

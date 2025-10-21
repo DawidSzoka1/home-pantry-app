@@ -55,4 +55,13 @@
     <string name="section_looks">Wygląd</string>
     <string name="section_general">Ogólne</string>
     <string name="section_info">Informacje</string>
+    <string name="change_password">Zmień hasło</string>
+    <string name="save_changes">Zapisz zmiany</string>
+    <string name="current_password">Obecne hasło</string>
+    <string name="new_password">Nowe hasło</string>
+    <string name="confirm_new_password">Potwierdź nowe hasło</string>
+    <string name="forgot_password">Zapomniałem hasła?</string>
+    <string name="enter_current_password">Wprowadź obecne hasło</string>
+    <string name="enter_new_password">Wprowadź nowe hasło</string>
+    <string name="enter_confirm_new_password">Potwierdź nowe hasło</string>
 </resources>

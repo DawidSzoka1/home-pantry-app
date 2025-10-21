@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.presentation.Screen
 import com.dawid.frontend.presentation.global.screen.BaseScreen
 import com.dawid.frontend.presentation.global.topBar.SimpleTopBar
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
@@ -68,7 +69,7 @@ fun AccountScreen(
                 ) {
                     Text(
                         "Zapisz zmiany",
-                        color = Color.White,
+                        color = CustomFrontendTheme.colors.defaultText,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(8.dp)
                     )
@@ -139,13 +140,15 @@ fun AccountScreen(
                     icon = Icons.Outlined.Lock,
                     label = "Zmień hasło",
                     textColor = CustomFrontendTheme.colors.defaultText,
-                    background = CustomFrontendTheme.colors.itemCard
+                    background = CustomFrontendTheme.colors.itemCard,
+                    onClick = {navController.navigate(Screen.PasswordChange.route)}
                 )
                 AccountActionItem(
                     icon = Icons.Outlined.PrivacyTip,
                     label = "Zarządzanie prywatnością",
                     textColor = CustomFrontendTheme.colors.defaultText,
-                    background = CustomFrontendTheme.colors.itemCard
+                    background = CustomFrontendTheme.colors.itemCard,
+                    onClick = {}
                 )
 
                 Spacer(Modifier.height(32.dp))

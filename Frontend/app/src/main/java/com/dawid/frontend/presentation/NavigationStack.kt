@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.presentation.account.passwordChange.PasswordChangeScreen
+import com.dawid.frontend.presentation.account.passwordChange.PasswordChangeViewModel
 import com.dawid.frontend.presentation.account.profilePage.AccountScreen
 import com.dawid.frontend.presentation.account.profilePage.AccountViewModel
 import com.dawid.frontend.presentation.index.IndexScreen
@@ -76,6 +78,10 @@ fun NavigationStack(
         composable(route = Screen.Account.route) {
             val viewModel: AccountViewModel = viewModel()
             AccountScreen(viewModel, navController)
+        }
+        composable(route = Screen.PasswordChange.route) {
+            val viewModel: PasswordChangeViewModel = viewModel()
+            PasswordChangeScreen(viewModel, navController)
         }
     }
 }

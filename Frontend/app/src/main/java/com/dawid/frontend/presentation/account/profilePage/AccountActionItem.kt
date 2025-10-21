@@ -28,13 +28,14 @@ fun AccountActionItem(
     icon: ImageVector,
     label: String,
     textColor: Color,
-    background: Color
+    background: Color,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(background, RoundedCornerShape(12.dp))
-            .clickable { }
+            .clickable(enabled = true, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
