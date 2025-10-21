@@ -70,7 +70,10 @@ fun LoginScreen(
             Box(
                 modifier = Modifier
                     .size(80.dp)
-                    .background(CustomFrontendTheme.colors.accent.copy(alpha = 0.2f), shape = CircleShape),
+                    .background(
+                        CustomFrontendTheme.colors.accent.copy(alpha = 0.2f),
+                        shape = CircleShape
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -81,36 +84,19 @@ fun LoginScreen(
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Witaj z powrotem!",
+                text = stringResource(R.string.welcome_back),
                 color = CustomFrontendTheme.colors.defaultText,
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "Zaloguj się, aby kontynuować",
+                text = stringResource(R.string.login_to_continue),
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
             )
-            OutlinedTextFieldWithIcon(
-                value = loginUiState.login,
-                onValueChange = { loginViewModel.onLoginChange(it) },
-                label = stringResource(R.string.login),
-                placeholder = stringResource(R.string.put_login),
-                icon = Icons.Default.Person
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            OutlinedPasswordField(
-                label = stringResource(R.string.password),
-                value = loginUiState.password,
-                onValueChange = { loginViewModel.onPasswordChange(it) },
-                isVisible = loginUiState.passwordVisible,
-                onVisibilityChange = { loginViewModel.onVisibleChange() },
-                placeholder = stringResource(R.string.put_password),
-            )
-            Spacer(modifier = Modifier.height(8.dp))
             AnimatedVisibility(
                 visible = loginUiState.error != null,
                 enter = fadeIn(),
@@ -128,9 +114,26 @@ fun LoginScreen(
                     )
                 }
             }
+            OutlinedTextFieldWithIcon(
+                value = loginUiState.login,
+                onValueChange = { loginViewModel.onLoginChange(it) },
+                label = stringResource(R.string.login),
+                placeholder = stringResource(R.string.put_login),
+                icon = Icons.Default.Person
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedPasswordField(
+                label = stringResource(R.string.password),
+                value = loginUiState.password,
+                onValueChange = { loginViewModel.onPasswordChange(it) },
+                isVisible = loginUiState.passwordVisible,
+                onVisibilityChange = { loginViewModel.onVisibleChange() },
+                placeholder = stringResource(R.string.put_password),
+            )
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Zapomniałem hasła?",
+                text = stringResource(R.string.forgot_password),
                 color = CustomFrontendTheme.colors.accent,
                 fontSize = 14.sp,
                 modifier = Modifier
@@ -158,12 +161,12 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Nie masz konta? ",
+                text = stringResource(R.string.no_account),
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 14.sp
             )
             Text(
-                text = "Zarejestruj się",
+                text = stringResource(R.string.create_account),
                 color = CustomFrontendTheme.colors.accent,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable(
