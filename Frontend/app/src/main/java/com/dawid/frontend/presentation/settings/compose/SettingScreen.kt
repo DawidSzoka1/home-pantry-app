@@ -25,6 +25,7 @@ import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.presentation.global.screen.BaseScreen
 import com.dawid.frontend.R
 import com.dawid.frontend.presentation.Screen
+import com.dawid.frontend.presentation.global.topBar.SimpleTopBar
 import com.dawid.frontend.presentation.settings.SettingsViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
@@ -36,7 +37,7 @@ fun SettingScreen(
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
-        topBar = { SettingsTopBar(navController) },
+        topBar = { SimpleTopBar(navController, stringResource(R.string.settings)) },
         topTitle = stringResource(R.string.settings),
         bottomBar = {
             Box(
