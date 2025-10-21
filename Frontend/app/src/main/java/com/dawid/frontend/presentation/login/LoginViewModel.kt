@@ -5,16 +5,16 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.api.ApiClient
-import com.dawid.frontend.api.service.auth.LoginRequest
+import com.dawid.frontend.api.service.auth.request.LoginRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.dawid.frontend.R
 import com.dawid.frontend.api.Resource
-import com.dawid.frontend.api.responseModel.LoginResponse
+import com.dawid.frontend.api.service.auth.response.LoginResponse
 import com.dawid.frontend.api.safeApiCall
-import com.dawid.frontend.api.service.auth.RefreshRequest
+import com.dawid.frontend.api.service.auth.request.RefreshRequest
 import com.dawid.frontend.security.CredentialManager
 import com.dawid.frontend.security.isAccessTokenValid
 

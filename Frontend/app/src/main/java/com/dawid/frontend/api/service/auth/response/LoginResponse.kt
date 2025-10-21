@@ -1,4 +1,4 @@
-package com.dawid.frontend.api.responseModel
+package com.dawid.frontend.api.service.auth.response
 
 data class LoginResponse (
     val message: String?,
