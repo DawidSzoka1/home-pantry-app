@@ -3,6 +3,7 @@ package com.dawid.frontend.presentation.global.screen
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -35,6 +36,13 @@ fun RowScope.BottomNavItem(
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 fontSize = 12.sp
             )
-        }
+        },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = selectedColor,
+            unselectedIconColor = color.copy(alpha = 0.6f),
+            selectedTextColor = selectedColor,
+            unselectedTextColor = color.copy(alpha = 0.6f),
+            indicatorColor = selectedColor.copy(alpha = 0.1f)
+        )
     )
 }

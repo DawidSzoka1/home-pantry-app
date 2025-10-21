@@ -35,7 +35,7 @@ fun BaseScreen(
         bottomBar = (bottomBar
             ?: {
                 BottomNav(
-                    primary = CustomFrontendTheme.colors.textPrimary,
+                    primary = CustomFrontendTheme.colors.accent,
                     background = CustomFrontendTheme.colors.itemCard,
                     secondary = CustomFrontendTheme.colors.textSecondary,
                     primaryScreenName = primaryScreenName,
