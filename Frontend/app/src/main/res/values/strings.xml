@@ -63,4 +63,6 @@
     <string name="enter_current_password">Enter current password</string>
     <string name="enter_new_password">Enter new password</string>
     <string name="enter_confirm_new_password">Confirm new password</string>
+    <string name="logout">Logout</string>
+    <string name="manage_privacy">Manage privacy</string>
 </resources>

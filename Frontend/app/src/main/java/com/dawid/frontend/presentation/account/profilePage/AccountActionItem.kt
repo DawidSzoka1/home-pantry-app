@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun AccountActionItem(
@@ -44,10 +45,13 @@ fun AccountActionItem(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .background(Color(0xFF2A2A2A), RoundedCornerShape(8.dp)),
+                    .background(
+                        CustomFrontendTheme.colors.accent.copy(alpha = 0.2f),
+                        RoundedCornerShape(8.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = textColor)
+                Icon(icon, contentDescription = null, tint = CustomFrontendTheme.colors.accent)
             }
             Spacer(Modifier.width(12.dp))
             Text(label, color = textColor)

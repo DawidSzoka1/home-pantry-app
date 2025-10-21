@@ -64,4 +64,6 @@
     <string name="enter_current_password">Wprowadź obecne hasło</string>
     <string name="enter_new_password">Wprowadź nowe hasło</string>
     <string name="enter_confirm_new_password">Potwierdź nowe hasło</string>
+    <string name="logout">Wygloguj się</string>
+    <string name="manage_privacy">Zarządzanie prywatnością</string>
 </resources>

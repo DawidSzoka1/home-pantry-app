@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ import com.dawid.frontend.presentation.Screen
 import com.dawid.frontend.presentation.global.screen.BaseScreen
 import com.dawid.frontend.presentation.global.topBar.SimpleTopBar
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,11 +54,11 @@ fun AccountScreen(
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
-        topTitle = "Konto",
+        topTitle = stringResource(R.string.account),
         topBar = {
             SimpleTopBar(
                 navController = navController,
-                title = "Konto"
+                title = stringResource(R.string.account)
             )
         },
         bottomBar = {
@@ -68,7 +70,7 @@ fun AccountScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent)
                 ) {
                     Text(
-                        "Zapisz zmiany",
+                        stringResource(R.string.save_changes),
                         color = CustomFrontendTheme.colors.defaultText,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(8.dp)
@@ -79,11 +81,11 @@ fun AccountScreen(
                 TextButton(onClick = {}, modifier = Modifier.fillMaxWidth()) {
                     Icon(
                         Icons.AutoMirrored.Outlined.Logout,
-                        contentDescription = "Wyloguj",
+                        contentDescription = stringResource(R.string.logout),
                         tint = Color.Red
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Wyloguj", color = Color.Red, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.logout), color = Color.Red, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -110,7 +112,7 @@ fun AccountScreen(
 
 
                 AccountField(
-                    "Imię",
+                    stringResource(R.string.first_name),
                     firstName,
                     onValueChange = { firstName = it },
                     CustomFrontendTheme.colors.itemCard,
@@ -118,7 +120,7 @@ fun AccountScreen(
                     CustomFrontendTheme.colors.accent
                 )
                 AccountField(
-                    "Nazwisko",
+                    stringResource(R.string.last_name),
                     lastName,
                     onValueChange = { lastName = it },
                     CustomFrontendTheme.colors.itemCard,
@@ -126,7 +128,7 @@ fun AccountScreen(
                     CustomFrontendTheme.colors.accent
                 )
                 AccountField(
-                    "Adres e-mail",
+                    stringResource(R.string.e_mail),
                     email,
                     onValueChange = { email = it },
                     CustomFrontendTheme.colors.itemCard,
@@ -138,14 +140,14 @@ fun AccountScreen(
 
                 AccountActionItem(
                     icon = Icons.Outlined.Lock,
-                    label = "Zmień hasło",
+                    label = stringResource(R.string.change_password),
                     textColor = CustomFrontendTheme.colors.defaultText,
                     background = CustomFrontendTheme.colors.itemCard,
                     onClick = {navController.navigate(Screen.PasswordChange.route)}
                 )
                 AccountActionItem(
                     icon = Icons.Outlined.PrivacyTip,
-                    label = "Zarządzanie prywatnością",
+                    label = stringResource(R.string.manage_privacy),
                     textColor = CustomFrontendTheme.colors.defaultText,
                     background = CustomFrontendTheme.colors.itemCard,
                     onClick = {}
