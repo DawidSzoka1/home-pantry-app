@@ -46,7 +46,7 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun RegisterScreen(
-    registerViewModel: RegisterViewModel = viewModel(),
+    registerViewModel: RegisterViewModel,
     navController: NavController = rememberNavController()
 ) {
     val registerState by registerViewModel.registerState.collectAsState()
@@ -92,18 +92,10 @@ fun RegisterScreen(
             }
             Spacer(Modifier.height(24.dp))
             OutlinedTextFieldWithIcon(
-                value = registerState.firstName,
-                onValueChange = { registerViewModel.onFirstNameChange(it) },
-                label = stringResource(R.string.first_name),
-                placeholder = stringResource(R.string.put_firstName),
-                icon = Icons.Default.Person
-            )
-
-            OutlinedTextFieldWithIcon(
-                value = registerState.lastName,
-                onValueChange = { registerViewModel.onLastNameChange(it) },
-                label = stringResource(R.string.last_name),
-                placeholder = stringResource(R.string.put_lastName),
+                value = registerState.login,
+                onValueChange = { registerViewModel.onLoginChange(it) },
+                label = stringResource(R.string.login),
+                placeholder = stringResource(R.string.put_login),
                 icon = Icons.Default.Person
             )
 
