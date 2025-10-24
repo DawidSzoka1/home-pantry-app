@@ -1,0 +1,13 @@
+package com.dawid.frontend
+
+sealed class Screen(val route: String) {
+    object Login : Screen("login_screen")
+    object Register : Screen("register_screen")
+    object Home : Screen("home_screen")
+    object Inventory : Screen("inventory_screen")
+    object Setting : Screen("setting_screen")
+    object InventoryItem : Screen("inventory_item_screen")
+    object Recipe : Screen("recipe_screen")
+    object Account : Screen("account_screen")
+    object PasswordChange : Screen("password_change_screen")
+}
