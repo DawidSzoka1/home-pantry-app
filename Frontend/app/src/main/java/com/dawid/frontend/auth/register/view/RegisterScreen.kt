@@ -30,6 +30,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +51,8 @@ fun RegisterScreen(
     registerViewModel: RegisterViewModel = viewModel(),
     navController: NavController = rememberNavController()
 ) {
+    val context = LocalContext.current
+    registerViewModel.getString = { it -> context.getString(it) }
     val registerState by registerViewModel.registerState.collectAsState()
 
     val passwordStrength = when {

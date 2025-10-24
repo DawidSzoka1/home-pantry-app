@@ -8,6 +8,7 @@ data class RegisterState(
     val password: String = "",
     val confirmPassword: String = "",
     val error: String? = null,
+    val success: String? = null,
     val passwordVisible: Boolean = false,
     val confirmVisible: Boolean = false
 )
