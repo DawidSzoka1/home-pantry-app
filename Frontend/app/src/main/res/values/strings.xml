@@ -67,5 +67,7 @@
     <string name="manage_privacy">Manage privacy</string>
     <string name="welcome_back">Welcome back!!!</string>
     <string name="login_to_continue">Login to continue</string>
+    <string name="login_error">Make sure that login and password are correct</string>
+    <string name="network_error">Unable to connect with wifi</string>
     <string name="no_account">Don\'t have an account yet?</string>
 </resources>

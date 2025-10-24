@@ -5,12 +5,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.R
-import com.dawid.frontend.global.apiTools.Resource
-import com.dawid.frontend.global.apiTools.safeApiCall
 import com.dawid.frontend.auth.login.LoginRequest
 import com.dawid.frontend.auth.RefreshRequest
 import com.dawid.frontend.auth.login.LoginResponse
 import com.dawid.frontend.auth.AuthApiClient
+import com.dawid.frontend.global.apiTools.handleApiResponse
 import com.dawid.frontend.security.CredentialManager
 import com.dawid.frontend.security.isAccessTokenValid
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +22,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     lateinit var getString: ((Int) -> String)
     private val _loginState = MutableStateFlow(LoginState())
     private val credentialManager = CredentialManager(application)
+    val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -39,32 +39,22 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             if (refreshToken == null) {
                 return@launch
             }
-
-            val response = safeApiCall {
-                AuthApiClient
-                    .provideApiClient(application)
-                    .refreshToken(RefreshRequest(refreshToken))
-            }
-            when (response) {
-                is Resource.Error -> ""
-                is Resource.Success<LoginResponse> -> {
-                    val token = response.data.token
-                    val refreshToken = response.data.refreshToken
-                    if (token != null && refreshToken != null) {
-                        credentialManager.saveAccessToken(token)
-                        credentialManager.saveRefreshToken(refreshToken)
-                        _loginState.value = _loginState.value.copy(success = true)
-                    }
+            handleApiResponse(
+                call = {
+                    AuthApiClient
+                        .provideApiClient(application)
+                        .refreshToken(RefreshRequest(refreshToken))
+                },
+                onSuccess = { data ->
+                    handleSuccess(data, credentialManager, _loginState)
+                },
+                getString = getString,
+                onError = { message ->
+                    _loginState.value = _loginState.value.copy(error = message)
                 }
-
-                Resource.NetworkError -> ""
-                Resource.UnknownError -> ""
-            }
-
+            )
         }
     }
-
-    val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
 
     fun onLoginChange(newLogin: String) {
         _loginState.value = _loginState.value.copy(login = newLogin)
@@ -93,36 +83,41 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                     _loginState.value.copy(error = getString(R.string.password_empty))
                 return@launch
             }
-            val response = safeApiCall {
-                AuthApiClient
-                    .provideApiClient(application)
-                    .login(
-                        LoginRequest(
-                            username = _loginState.value.login,
-                            password = _loginState.value.password
+            handleApiResponse(
+                call = {
+                    AuthApiClient
+                        .provideApiClient(application)
+                        .login(
+                            LoginRequest(
+                                username = _loginState.value.login,
+                                password = _loginState.value.password
+                            )
                         )
-                    )
-            }
-            when (response) {
-                is Resource.Error -> _loginState.value =
-                    _loginState.value.copy(error = response.message)
-
-                is Resource.Success<LoginResponse> -> {
-                    val token = response.data.token
-                    val refreshToken = response.data.refreshToken
-                    if (token != null && refreshToken != null) {
-                        credentialManager.saveAccessToken(token)
-                        credentialManager.saveRefreshToken(refreshToken)
-                        _loginState.value = _loginState.value.copy(success = true)
-                    }
+                },
+                onSuccess = { data ->
+                    handleSuccess(data, credentialManager, _loginState)
+                },
+                getString = getString,
+                onError = { message ->
+                    _loginState.value = _loginState.value.copy(error = message)
                 }
-
-                Resource.NetworkError -> _loginState.value =
-                    _loginState.value.copy(error = "Nettwork error")
-
-                Resource.UnknownError -> _loginState.value =
-                    _loginState.value.copy(error = "Unknow error")
-            }
+            )
         }
+    }
+}
+
+suspend fun handleSuccess(
+    data: LoginResponse,
+    credentialManager: CredentialManager,
+    loginState: MutableStateFlow<LoginState>
+) {
+    val token = data.token
+    val refreshToken = data.refreshToken
+    if (token != null && refreshToken != null) {
+        credentialManager.saveAccessToken(token)
+        credentialManager.saveRefreshToken(refreshToken)
+        loginState.value = loginState.value.copy(success = true)
+    } else {
+        loginState.value = loginState.value.copy(success = false)
     }
 }
