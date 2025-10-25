@@ -1,5 +1,6 @@
 package com.dawid.frontend.auth.login.view
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,6 +44,8 @@ import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.genericTextFields.OutlinedPasswordField
 import com.dawid.frontend.global.views.genericTextFields.OutlinedTextFieldWithIcon
 import com.dawid.frontend.auth.login.controller.LoginViewModel
+import com.dawid.frontend.global.views.SuccessMessage
+import com.dawid.frontend.global.views.errorMessages.ErrorBanner
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.ErrorColor
 
@@ -56,6 +60,10 @@ fun LoginScreen(
     if (loginUiState.success) {
         navController.navigate(route = Screen.Home.route)
     }
+    val message = Screen.Args.REGISTER_SUCCESS
+
+
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -98,29 +106,18 @@ fun LoginScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
             )
-            AnimatedVisibility(
-                visible = loginUiState.error != null,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                loginUiState.error?.let {
-                    Text(
-                        text = it,
-                        color = ErrorColor,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                    )
-                }
+            if (!loginUiState.error.isNullOrEmpty()) {
+                ErrorBanner(message = loginUiState.error!!)
+                Spacer(modifier = Modifier.height(10.dp))
             }
             OutlinedTextFieldWithIcon(
                 value = loginUiState.login,
                 onValueChange = { loginViewModel.onLoginChange(it) },
                 label = stringResource(R.string.login),
                 placeholder = stringResource(R.string.put_login),
-                icon = Icons.Default.Person
+                icon = Icons.Default.Person,
+                isError = !loginUiState.loginError.isNullOrEmpty(),
+                errorMassage = loginUiState.loginError
             )
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedPasswordField(
@@ -130,6 +127,8 @@ fun LoginScreen(
                 isVisible = loginUiState.passwordVisible,
                 onVisibilityChange = { loginViewModel.onVisibleChange() },
                 placeholder = stringResource(R.string.put_password),
+                isError = !loginUiState.passwordError.isNullOrEmpty(),
+                errorMessage = loginUiState.passwordError
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -179,9 +178,17 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = "Wersja 1.0.0 | © 2024 Barcoders",
+                text = "Wersja 1.0.0 | © 2024 Barcoder",
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 10.sp
+            )
+        }
+        if (message != "") {
+            SuccessMessage(
+                message = message,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 16.dp)
             )
         }
     }

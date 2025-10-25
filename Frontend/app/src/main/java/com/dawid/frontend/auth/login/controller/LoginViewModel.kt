@@ -49,9 +49,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                     handleSuccess(data, credentialManager, _loginState)
                 },
                 getString = getString,
-                onError = { message ->
-                    _loginState.value = _loginState.value.copy(error = message)
-                }
+                onError = { }
             )
         }
     }
@@ -76,11 +74,26 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             val login = loginState.value.login
             if (login.isEmpty()) {
                 _loginState.value =
-                    _loginState.value.copy(error = getString(R.string.login_empty))
-                return@launch
-            } else if (password.isEmpty()) {
+                    _loginState.value.copy(
+                        error = getString(R.string.form_error),
+                        loginError = getString(R.string.login_empty)
+                    )
+            } else if (login.length <= 4) {
                 _loginState.value =
-                    _loginState.value.copy(error = getString(R.string.password_empty))
+                    _loginState.value.copy(
+                        error = getString(R.string.form_error),
+                        loginError = getString(R.string.login_to_short)
+                    )
+            }
+
+            if (password.isEmpty()) {
+                _loginState.value =
+                    _loginState.value.copy(
+                        error = getString(R.string.form_error),
+                        passwordError = getString(R.string.password_empty)
+                    )
+            }
+            if (!_loginState.value.error.isNullOrEmpty()) {
                 return@launch
             }
             handleApiResponse(

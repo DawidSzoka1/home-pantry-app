@@ -1,6 +1,9 @@
 package com.dawid.frontend
 
 sealed class Screen(val route: String) {
+    object Args {
+        var REGISTER_SUCCESS = ""
+    }
     object Login : Screen("login_screen")
     object Register : Screen("register_screen")
     object Home : Screen("home_screen")

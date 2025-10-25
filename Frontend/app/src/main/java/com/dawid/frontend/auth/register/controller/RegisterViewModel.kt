@@ -1,15 +1,14 @@
 package com.dawid.frontend.auth.register.controller
 
 import android.app.Application
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
+import com.dawid.frontend.R
 import com.dawid.frontend.auth.AuthApiClient
 import com.dawid.frontend.auth.register.RegisterRequest
-import com.dawid.frontend.auth.register.RegisterResponse
-import com.dawid.frontend.global.apiTools.Resource
 import com.dawid.frontend.global.apiTools.handleApiResponse
-import com.dawid.frontend.global.apiTools.safeApiCall
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,14 +37,6 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
         _registerState.value = _registerState.value.copy(email = newEmail)
     }
 
-    fun onFirstNameChange(newFirstName: String) {
-        _registerState.value = _registerState.value.copy(firstName = newFirstName)
-    }
-
-    fun onLastNameChange(newLastName: String) {
-        _registerState.value = _registerState.value.copy(lastName = newLastName)
-    }
-
     fun onConfirmVisibleChange() {
         _registerState.value =
             _registerState.value.copy(confirmVisible = !_registerState.value.confirmVisible)
@@ -57,6 +48,10 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun onSubmit() {
+        checkFieldsBeforeSubmit()
+        if (!_registerState.value.error.isNullOrEmpty()) {
+            return
+        }
         viewModelScope.launch {
             handleApiResponse(
                 call = {
@@ -72,7 +67,7 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
                 },
                 onSuccess = { data ->
                     _registerState.value =
-                        _registerState.value.copy(success = data.message)
+                        _registerState.value.copy(success = true)
                 },
                 getString = getString,
                 onError = { message ->
@@ -80,6 +75,66 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
                         _registerState.value.copy(error = message)
                 }
             )
+        }
+    }
+
+    fun refreshErrorMessage() {
+        _registerState.value =
+            _registerState.value.copy(
+                loginError = null,
+                emailError = null,
+                passwordError = null,
+                error = null
+            )
+    }
+
+    fun checkFieldsBeforeSubmit() {
+        refreshErrorMessage()
+        val login = _registerState.value.login
+        val email = _registerState.value.email
+        val password = _registerState.value.password
+        val confirmPassword = _registerState.value.confirmPassword
+
+        validateLogin(login)
+        validateEmail(email)
+        validatePassword(password, confirmPassword)
+        if (!_registerState.value.loginError.isNullOrEmpty() ||
+            !_registerState.value.emailError.isNullOrEmpty() ||
+            !_registerState.value.passwordError.isNullOrEmpty()
+        ) {
+            _registerState.value = _registerState.value.copy(error = getString(R.string.form_error))
+        }
+    }
+
+    fun validateLogin(login: String) {
+        if (login.isEmpty()) {
+            _registerState.value =
+                _registerState.value.copy(loginError = getString(R.string.login_empty))
+        } else if (login.length <= 4) {
+            _registerState.value =
+                _registerState.value.copy(loginError = getString(R.string.login_to_short))
+        }
+    }
+
+    fun validateEmail(email: String) {
+        if (email.isEmpty()) {
+            _registerState.value =
+                _registerState.value.copy(emailError = getString(R.string.email_empty))
+        } else if (!email.contains("@")) {
+            _registerState.value =
+                _registerState.value.copy(emailError = getString(R.string.email_invalid))
+        }
+    }
+
+    fun validatePassword(password: String, confirmPassword: String) {
+        if (password.isEmpty()) {
+            _registerState.value =
+                _registerState.value.copy(passwordError = getString(R.string.password_empty))
+        }
+
+        if (password != confirmPassword) {
+            _registerState.value =
+                _registerState.value.copy(passwordError = getString(R.string.password_does_not_match))
         }
     }
 }

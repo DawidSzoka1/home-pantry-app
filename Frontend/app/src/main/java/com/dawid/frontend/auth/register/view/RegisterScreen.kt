@@ -43,7 +43,9 @@ import com.dawid.frontend.ui.theme.PasswordStrengthMedium
 import com.dawid.frontend.ui.theme.PasswordStrengthStrong
 import com.dawid.frontend.ui.theme.PasswordStrengthWeak
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
+import com.dawid.frontend.global.views.errorMessages.ErrorBanner
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
@@ -54,7 +56,10 @@ fun RegisterScreen(
     val context = LocalContext.current
     registerViewModel.getString = { it -> context.getString(it) }
     val registerState by registerViewModel.registerState.collectAsState()
-
+    if (registerState.success) {
+        Screen.Args.REGISTER_SUCCESS = "Pomyślnie stworzono konto zaloguj sie"
+        navController.navigate(route = Screen.Login.route)
+    }
     val passwordStrength = when {
         registerState.password.length > 10 -> 1f to PasswordStrengthStrong // green
         registerState.password.length > 6 -> 0.5f to PasswordStrengthMedium // yellow
@@ -94,13 +99,20 @@ fun RegisterScreen(
                 )
                 Spacer(Modifier.width(48.dp))
             }
+
+            if (!registerState.error.isNullOrEmpty()) {
+                ErrorBanner(message = registerState.error!!)
+            }
+
             Spacer(Modifier.height(24.dp))
             OutlinedTextFieldWithIcon(
                 value = registerState.login,
                 onValueChange = { registerViewModel.onLoginChange(it) },
                 label = stringResource(R.string.login),
                 placeholder = stringResource(R.string.put_login),
-                icon = Icons.Default.Person
+                icon = Icons.Default.Person,
+                isError = !registerState.loginError.isNullOrEmpty(),
+                errorMassage = registerState.loginError
             )
 
             OutlinedTextFieldWithIcon(
@@ -108,7 +120,9 @@ fun RegisterScreen(
                 onValueChange = { registerViewModel.onEmailChange(it) },
                 label = stringResource(R.string.e_mail),
                 placeholder = stringResource(R.string.put_email),
-                icon = Icons.Default.Email
+                icon = Icons.Default.Email,
+                isError = !registerState.emailError.isNullOrEmpty(),
+                errorMassage = registerState.emailError
             )
 
             OutlinedPasswordField(
@@ -118,7 +132,9 @@ fun RegisterScreen(
                 isVisible = registerState.passwordVisible,
                 onVisibilityChange = { registerViewModel.onPasswordVisibleChange() },
                 placeholder = stringResource(R.string.put_password),
-                strengthPair = passwordStrength
+                strengthPair = passwordStrength,
+                isError = !registerState.passwordError.isNullOrEmpty(),
+                errorMessage = registerState.passwordError
             )
 
             OutlinedPasswordField(
@@ -127,7 +143,9 @@ fun RegisterScreen(
                 onValueChange = { registerViewModel.onConfirmPasswordChange(it) },
                 isVisible = registerState.confirmVisible,
                 onVisibilityChange = { registerViewModel.onConfirmVisibleChange() },
-                placeholder = stringResource(R.string.put_confirm_password)
+                placeholder = stringResource(R.string.put_confirm_password),
+                isError = !registerState.passwordError.isNullOrEmpty(),
+                errorMessage = registerState.passwordError
             )
 
 
