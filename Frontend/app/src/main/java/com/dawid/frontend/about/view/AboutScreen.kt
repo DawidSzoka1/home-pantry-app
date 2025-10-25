@@ -38,9 +38,9 @@ fun AboutScreen(navController: NavController) {
                         )
                         AboutItem(
                             iconName = "shield",
-                            title = "Polityka Prywatności",
+                            title = stringResource(R.string.privacy_policy),
                             description = null,
-                            onClick = {}
+                            onClick = { navController.navigate(Screen.PrivacyPolicy.route) }
                         )
                         AboutItem(
                             iconName = "description",
