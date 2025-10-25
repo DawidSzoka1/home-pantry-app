@@ -75,4 +75,8 @@
     <string name="email_invalid">Niepoprawny adres email</string>
     <string name="form_error">Popraw wszystkie pola</string>
     <string name="login_to_short">Za krótki login min 5 znaków</string>
+    <string name="forgot_password_desc">Wpisz adres e-mail powiązany z
+        Twoim kontem, a my wyślemy Ci link do zresetowania hasła. </string>
+    <string name="go_back_login">Wróc do logowania</string>
+    <string name="send_forgot_password">Wyślij link do resetowania</string>
 </resources>

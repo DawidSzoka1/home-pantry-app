@@ -104,7 +104,7 @@ fun OutlinedPasswordField(
             ) {
                 Icon(
                     imageVector = Icons.Filled.ErrorOutline,
-                    contentDescription = "Błąd",
+                    contentDescription = "Error",
                     tint = Color(0xFFD32F2F),
                     modifier = Modifier.size(18.dp)
                 )

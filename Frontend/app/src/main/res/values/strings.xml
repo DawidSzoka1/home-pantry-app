@@ -74,4 +74,8 @@
     <string name="email_invalid">Invalid email address</string>
     <string name="form_error">Correct all fields</string>
     <string name="login_to_short">Login too short (longer than 4)</string>
+    <string name="forgot_password_desc">Enter email address connected to your account,
+        and we will send you link to change your password. </string>
+    <string name="go_back_login">Go back to login</string>
+    <string name="send_forgot_password">Send link to reset</string>
 </resources>

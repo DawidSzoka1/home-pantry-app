@@ -4,6 +4,7 @@ sealed class Screen(val route: String) {
     object Args {
         var REGISTER_SUCCESS = ""
     }
+
     object Login : Screen("login_screen")
     object Register : Screen("register_screen")
     object Home : Screen("home_screen")
@@ -13,4 +14,5 @@ sealed class Screen(val route: String) {
     object Recipe : Screen("recipe_screen")
     object Account : Screen("account_screen")
     object PasswordChange : Screen("password_change_screen")
+    object ForgotPassword : Screen("forgot_password_screen")
 }

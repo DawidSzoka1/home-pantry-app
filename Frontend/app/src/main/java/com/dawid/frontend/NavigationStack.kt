@@ -23,6 +23,8 @@ import com.dawid.frontend.recipe.view.RecipeScreen
 import com.dawid.frontend.recipe.controller.RecipeViewModel
 import com.dawid.frontend.auth.register.view.RegisterScreen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
+import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
+import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
@@ -82,6 +84,10 @@ fun NavigationStack(
         composable(route = Screen.PasswordChange.route) {
             val viewModel: PasswordChangeViewModel = viewModel()
             PasswordChangeScreen(viewModel, navController)
+        }
+        composable(route = Screen.ForgotPassword.route) {
+            val viewModel: ForgotPasswordViewModel = viewModel()
+            ForgotPasswordScreen(viewModel, navController)
         }
     }
 }
