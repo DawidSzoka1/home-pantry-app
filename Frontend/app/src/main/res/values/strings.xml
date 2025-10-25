@@ -97,4 +97,11 @@
     <string name="support_form_title">Support Form</string>
     <string name="name">First and last name</string>
     <string name="describe_your_problem">Describe your problem…</string>
+    <string name="version">Version</string>
+    <string name="version_number">1.0.0</string>
+    <string name="created_by">Created by Barcoder</string>
+    <string name="thanks">Thanks</string>
+    <string name="thanks_description">We thank the open source community for their invaluable
+        contributions that made this app possible.
+        Your passion and commitment inspire us every day.</string>
 </resources>

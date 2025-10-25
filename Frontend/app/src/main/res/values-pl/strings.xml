@@ -104,4 +104,10 @@
     <string name="support_form_title">Formularz kontaktowy</string>
     <string name="name">Imię i nazwisko</string>
     <string name="describe_your_problem">Opisz swój problem…</string>
+    <string name="version">Wersja</string>
+    <string name="version_number">1.0.0</string>
+    <string name="created_by">Stworzone przez Barcoder</string>
+    <string name="thanks">Podziękowania</string>
+    <string name="thanks_description">Dziękujemy społeczności open source za nieoceniony wkład,
+        który umożliwił stworzenie tej aplikacji. Wasza pasja i zaangażowanie inspirują nas każdego dnia.</string>
 </resources>

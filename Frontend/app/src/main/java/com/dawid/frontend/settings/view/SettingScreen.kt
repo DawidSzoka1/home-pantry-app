@@ -93,14 +93,16 @@ fun SettingScreen(
                 item {
                     SettingItem(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
-                        title = stringResource(R.string.help_and_support)
+                        title = stringResource(R.string.help_and_support),
+                        onClick = { navController.navigate(route = Screen.Support.route) }
                     )
                 }
                 item {
                     HorizontalDivider(modifier = Modifier.padding(start = 72.dp))
                     SettingItem(
                         icon = Icons.Outlined.Info,
-                        title = stringResource(R.string.about_app)
+                        title = stringResource(R.string.about_app),
+                        onClick = { navController.navigate(route = Screen.About.route) }
                     )
                 }
             }

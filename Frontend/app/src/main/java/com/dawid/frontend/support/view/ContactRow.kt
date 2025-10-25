@@ -50,7 +50,10 @@ fun ContactRow(
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .background(CustomFrontendTheme.colors.itemCard, RoundedCornerShape(8.dp)),
+                    .background(
+                        CustomFrontendTheme.colors.accent.copy(alpha = 0.2f),
+                        RoundedCornerShape(8.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = null, tint = CustomFrontendTheme.colors.accent)
