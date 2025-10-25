@@ -26,6 +26,7 @@ import com.dawid.frontend.auth.register.view.RegisterScreen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
+import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
@@ -40,7 +41,7 @@ fun NavigationStack(
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Screen.Setting.route,
+        startDestination = Screen.PrivacyPolicy.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -102,6 +103,9 @@ fun NavigationStack(
         }
         composable(route = Screen.About.route) {
             AboutScreen(navController)
+        }
+        composable(route = Screen.PrivacyPolicy.route) {
+            PrivacyPolicyScreen(navController)
         }
     }
 }
