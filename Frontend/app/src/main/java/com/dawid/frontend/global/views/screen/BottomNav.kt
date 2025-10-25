@@ -1,0 +1,63 @@
+package com.dawid.frontend.global.views.screen
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.RestaurantMenu
+import androidx.compose.material3.NavigationBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.R
+import com.dawid.frontend.Screen
+
+fun isSelected(name: String, primaryScreenName: String): Boolean {
+    return name == primaryScreenName
+}
+
+@Composable
+fun BottomNav(
+    primary: Color,
+    background: Color,
+    secondary: Color,
+    primaryScreenName: String,
+    navController: NavController = rememberNavController()
+) {
+    val home = stringResource(R.string.home)
+    val scan = stringResource(R.string.scan)
+    val inventory = stringResource(R.string.inventory)
+    val recipe = stringResource(R.string.recipe)
+    NavigationBar(containerColor = background) {
+        BottomNavItem(
+            home,
+            Icons.Outlined.Home,
+            secondary,
+            isSelected(home, primaryScreenName),
+            primary
+        ) { navController.navigate(route = Screen.Home.route) }
+        BottomNavItem(
+            scan,
+            Icons.Outlined.QrCodeScanner,
+            secondary,
+            isSelected(scan, primaryScreenName),
+            primary
+        ) { navController.navigate(route = Screen.Home.route) }
+        BottomNavItem(
+            recipe,
+            Icons.Outlined.RestaurantMenu,
+            secondary,
+            isSelected(recipe, primaryScreenName),
+            primary
+        ) { navController.navigate(route = Screen.Recipe.route) }
+        BottomNavItem(
+            inventory,
+            Icons.Outlined.Inventory2,
+            secondary,
+            isSelected(inventory, primaryScreenName),
+            primary
+        ){ navController.navigate(route = Screen.Inventory.route) }
+    }
+}

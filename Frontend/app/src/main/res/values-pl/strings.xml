@@ -69,4 +69,10 @@
     <string name="welcome_back">Witaj z powrotem!!!</string>
     <string name="login_to_continue">Zalguje się, aby kontunować</string>
     <string name="no_account">Nie masz jeszcze konta?</string>
+    <string name="login_error">Upewnij się że login i hasło są poprawne!</string>
+    <string name="network_error">Problemy z połączeniem do serwera, upewnij się że masz internet</string>
+    <string name="email_empty">Email jest wymagany</string>
+    <string name="email_invalid">Niepoprawny adres email</string>
+    <string name="form_error">Popraw wszystkie pola</string>
+    <string name="login_to_short">Za krótki login min 5 znaków</string>
 </resources>

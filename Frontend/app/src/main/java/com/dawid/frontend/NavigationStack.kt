@@ -1,0 +1,87 @@
+package com.dawid.frontend
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.passwordChange.view.PasswordChangeScreen
+import com.dawid.frontend.passwordChange.controller.PasswordChangeViewModel
+import com.dawid.frontend.profile.view.AccountScreen
+import com.dawid.frontend.profile.controller.AccountViewModel
+import com.dawid.frontend.index.view.IndexScreen
+import com.dawid.frontend.index.controller.IndexViewModel
+import com.dawid.frontend.inventory.view.InventoryScreen
+import com.dawid.frontend.inventory.controller.InventoryViewModel
+import com.dawid.frontend.inventoryItem.view.InventoryItemScreen
+import com.dawid.frontend.inventoryItem.controller.InventoryItemViewModel
+import com.dawid.frontend.auth.login.view.LoginScreen
+import com.dawid.frontend.auth.login.controller.LoginViewModel
+import com.dawid.frontend.recipe.view.RecipeScreen
+import com.dawid.frontend.recipe.controller.RecipeViewModel
+import com.dawid.frontend.auth.register.view.RegisterScreen
+import com.dawid.frontend.auth.register.controller.RegisterViewModel
+import com.dawid.frontend.settings.view.SettingScreen
+import com.dawid.frontend.settings.controller.SettingsViewModel
+import com.dawid.frontend.settings.controller.SettingsViewModelFactory
+
+@Composable
+fun NavigationStack(
+    modifier: Modifier = Modifier
+) {
+    val navController = rememberNavController()
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Login.route,
+        modifier = modifier
+    ) {
+        composable(route = Screen.Login.route) {
+            val viewModel: LoginViewModel = viewModel()
+            LoginScreen(viewModel, navController)
+        }
+        composable(route = Screen.Register.route) {
+            val viewModel: RegisterViewModel = viewModel()
+            RegisterScreen(viewModel, navController)
+        }
+        composable(route = Screen.Home.route) {
+            val viewModel: IndexViewModel = viewModel()
+            IndexScreen(viewModel, navController)
+        }
+
+        composable(route = Screen.Inventory.route) {
+            val viewModel: InventoryViewModel = viewModel()
+            InventoryScreen(viewModel, navController)
+        }
+        composable(route = Screen.Setting.route) {
+            val context = LocalContext.current
+            val viewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModelFactory(context)
+            )
+            SettingScreen(
+                settingViewModel = viewModel,
+                navController = navController
+            )
+        }
+        composable(route = Screen.InventoryItem.route) {
+            val viewModel: InventoryItemViewModel = viewModel()
+            InventoryItemScreen(
+
+                viewModel, navController
+            )
+        }
+        composable(route = Screen.Recipe.route) {
+            val viewModel: RecipeViewModel = viewModel()
+            RecipeScreen(viewModel, navController)
+        }
+        composable(route = Screen.Account.route) {
+            val viewModel: AccountViewModel = viewModel()
+            AccountScreen(viewModel, navController)
+        }
+        composable(route = Screen.PasswordChange.route) {
+            val viewModel: PasswordChangeViewModel = viewModel()
+            PasswordChangeScreen(viewModel, navController)
+        }
+    }
+}

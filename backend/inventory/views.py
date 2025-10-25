@@ -12,6 +12,7 @@ from . import filters
 # Create your views here.
 
 class InventoryItemViewSet(viewsets.ModelViewSet):
+    authentication_classes = []
     queryset = models.InventoryItem.objects.all()
     serializer_class = serializers.InventoryItemSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter)
@@ -21,7 +22,7 @@ class InventoryItemViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = get_user_from_request(self.request)
-        return super().get_queryset().filter(user=user)
+        return super().get_queryset()
 
 
 class InventoryViewSet(viewsets.ModelViewSet):

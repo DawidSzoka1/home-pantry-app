@@ -1,3 +1,5 @@
+from shutil import RegistryError
+
 import requests
 import json
 
@@ -36,7 +38,7 @@ class KeycloakSettings:
         return {
             'token': data.get('access_token'),
             'expires_in': data.get('expires_in'),
-            'refresh_token': data.get('refresh_token'),
+            'refreshToken': data.get('refresh_token'),
             'refresh_expires_in': data.get('refresh_expires_in'),
         }
 
@@ -75,7 +77,12 @@ class KeycloakAdmin(KeycloakSettings):
                      }
         )
         if response.status_code != 201:
-            raise Exception('Failed to create user')
+            try:
+                data = response.json()
+                if data.get('errorMessage'):
+                    raise RegistryError(data.get('errorMessage'))
+            except Exception:
+                raise Exception('Failed to create user')
         user_id = response.headers['location'].split('/')[-1]
         return user_id
 

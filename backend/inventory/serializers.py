@@ -5,7 +5,8 @@ from products.serializers import ProductSerializer
 class InventorySerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Inventory
-        fields = '__all__'
+        fields = ['name', 'description', 'created_at']
+        read_only_fields = ['created_at']
 
 
 class InventoryItemSerializer(serializers.ModelSerializer):

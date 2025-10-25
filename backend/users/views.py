@@ -14,13 +14,14 @@ from .tools import get_user_from_request, logout_user
 
 class RegisterView(APIView):
     permission_classes = (permissions.AllowAny,)
+    authentication_classes = []
 
     def post(self, request):
         data = request.data
         tools.validate_register_data(data)
         try:
             user = tools.register_user(data)
-            return Response({'message': 'User created successfully', 'id': user.id}, status=status.HTTP_201_CREATED)
+            return Response({'message': 'User created successfully'}, status=status.HTTP_201_CREATED)
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
