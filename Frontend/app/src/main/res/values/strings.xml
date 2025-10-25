@@ -78,4 +78,23 @@
         and we will send you link to change your password. </string>
     <string name="go_back_login">Go back to login</string>
     <string name="send_forgot_password">Send link to reset</string>
+    <string name="term_of_use">Term of Use</string>
+    <string name="support_title">Help and support</string>
+    <string name="application_error">Application Error</string>
+    <string name="general_question">General question</string>
+    <string name="suggestion">Suggestion</string>
+    <string name="other">Other</string>
+    <string name="send">Send</string>
+    <string name="faq">FAQ</string>
+    <string name="product_faq_question">Term of Use</string>
+    <string name="product_faq_answer">Term of Use</string>
+    <string name="recipe_faq_question">Jak zeskanować nowy produkt?</string>
+    <string name="recipe_faq_answer">Jak zeskanować nowy produkt?</string>
+    <string name="login_faq_question">Jak zeskanować nowy produkt?</string>
+    <string name="login_faq_answer">Jak zeskanować nowy produkt?</string>
+    <string name="support_contact">Contact with support</string>
+    <string name="support_contact_description">Available from Monday to friday, 9:00 – 17:00</string>
+    <string name="support_form_title">Support Form</string>
+    <string name="name">First and last name</string>
+    <string name="describe_your_problem">Describe your problem…</string>
 </resources>

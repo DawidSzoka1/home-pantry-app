@@ -15,4 +15,6 @@ sealed class Screen(val route: String) {
     object Account : Screen("account_screen")
     object PasswordChange : Screen("password_change_screen")
     object ForgotPassword : Screen("forgot_password_screen")
+    object TermOfUse : Screen("term_of_use_screen")
+    object Support : Screen("support_screen")
 }

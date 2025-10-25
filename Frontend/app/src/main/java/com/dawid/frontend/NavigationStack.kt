@@ -28,6 +28,9 @@ import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
+import com.dawid.frontend.support.controller.SupportViewModel
+import com.dawid.frontend.support.view.SupportScreen
+import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
 
 @Composable
 fun NavigationStack(
@@ -36,7 +39,7 @@ fun NavigationStack(
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Screen.Login.route,
+        startDestination = Screen.Support.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -88,6 +91,13 @@ fun NavigationStack(
         composable(route = Screen.ForgotPassword.route) {
             val viewModel: ForgotPasswordViewModel = viewModel()
             ForgotPasswordScreen(viewModel, navController)
+        }
+        composable(route = Screen.TermOfUse.route) {
+            TermsOfUseScreen(navController)
+        }
+        composable(route = Screen.Support.route) {
+            val viewModel: SupportViewModel = viewModel()
+            SupportScreen(viewModel, navController)
         }
     }
 }

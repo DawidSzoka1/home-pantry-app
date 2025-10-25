@@ -1,0 +1,197 @@
+package com.dawid.frontend.support.view
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.TypeSpecimen
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.dawid.frontend.global.views.genericTextFields.OutlinedTextFieldWithIcon
+import com.dawid.frontend.global.views.screen.BaseScreen
+import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.support.controller.SupportViewModel
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.R
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SupportScreen(
+    supportViewModel: SupportViewModel,
+    navController: NavController
+) {
+    val scrollState = rememberScrollState()
+
+    val supportUiState by supportViewModel.supportState.collectAsState()
+    val defaultTopic = stringResource(R.string.application_error)
+    LaunchedEffect(Unit) {
+        supportViewModel.onTopicChange(defaultTopic)
+    }
+    val topics = listOf(
+        defaultTopic,
+        stringResource(R.string.general_question),
+        stringResource(R.string.suggestion),
+        stringResource(R.string.other)
+    )
+    BaseScreen(
+        primaryScreenName = stringResource(R.string.support_title),
+        navController = navController,
+        topTitle = stringResource(R.string.support_title),
+        content = { modifier ->
+            Column(
+                modifier = modifier
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+
+                SectionTitle("FAQ")
+
+                FaqItem(
+                    question = stringResource(R.string.product_faq_question),
+                    answer = stringResource(R.string.product_faq_answer)
+                )
+
+                FaqItem(
+                    question = stringResource(R.string.recipe_faq_question),
+                    answer = stringResource(R.string.recipe_faq_answer)
+                )
+
+                FaqItem(
+                    question = stringResource(R.string.login_faq_question),
+                    answer = stringResource(R.string.login_faq_answer)
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+                SectionTitle(stringResource(R.string.support_contact))
+
+                ContactRow(
+                    icon = Icons.Outlined.Phone,
+                    label = "+48 123 456 789",
+                    description = stringResource(R.string.support_contact_description),
+                    onActionClick = {}
+                )
+
+                ContactRow(
+                    icon = Icons.Outlined.MailOutline,
+                    label = "wsparcie@magazyn.app",
+                    description = "",
+                    onActionClick = {}
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                SectionTitle(stringResource(R.string.support_form_title))
+                OutlinedTextFieldWithIcon(
+                    value = supportUiState.name,
+                    onValueChange = { supportViewModel.onNameChange(it) },
+                    placeholder = stringResource(R.string.name),
+                    isError = false,
+                    errorMassage = "",
+                    label = "",
+                    icon = Icons.Default.Person
+                )
+                OutlinedTextFieldWithIcon(
+                    value = supportUiState.email,
+                    onValueChange = { supportViewModel.onEmailChange(it) },
+                    placeholder = stringResource(R.string.e_mail),
+                    isError = false,
+                    errorMassage = "",
+                    label = "",
+                    icon = Icons.Default.Email
+                )
+
+                var expanded by remember { mutableStateOf(false) }
+
+                Box {
+                    OutlinedTextFieldWithIcon(
+                        value = supportUiState.topic,
+                        onValueChange = { },
+                        label = "",
+                        placeholder = "",
+                        icon = Icons.Default.TypeSpecimen,
+                        trailingIcon = {
+                            IconButton(onClick = { expanded = !expanded }) {
+                                Icon(
+                                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                                    contentDescription = null,
+                                    tint = CustomFrontendTheme.colors.accent
+                                )
+                            }
+                        },
+                        isError = false,
+                        errorMassage = ""
+                    )
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                        containerColor = CustomFrontendTheme.colors.itemCard
+                    ) {
+                        topics.forEach {
+                            DropdownMenuItem(
+                                text = { Text(it, color = CustomFrontendTheme.colors.defaultText) },
+                                onClick = {
+                                    supportViewModel.onTopicChange(it)
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                OutlinedTextField(
+                    value = supportUiState.message,
+                    onValueChange = { supportViewModel.onMessageChange(it) },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.describe_your_problem),
+                            color = CustomFrontendTheme.colors.defaultText
+                        )
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = CustomFrontendTheme.colors.accent,
+                        unfocusedBorderColor = CustomFrontendTheme.colors.borderColor,
+                        focusedTextColor = CustomFrontendTheme.colors.defaultText,
+                        unfocusedTextColor = CustomFrontendTheme.colors.defaultText
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp)
+                )
+
+                Button(
+                    onClick = { supportViewModel.onSend() },
+                    colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.send),
+                        color = CustomFrontendTheme.colors.background,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(40.dp))
+            }
+        },
+        topBar = {
+            SimpleTopBar(
+                title = stringResource(R.string.support_title),
+                navController = navController
+            )
+        },
+        bottomBar = {}
+    )
+}

@@ -31,8 +31,10 @@ fun OutlinedTextFieldWithIcon(
     label: String,
     placeholder: String,
     icon: ImageVector,
+    trailingIcon: (@Composable () -> Unit)? = null,
     isError: Boolean = false,
-    errorMassage: String? = null
+    errorMassage: String? = null,
+    modifier: Modifier = Modifier
 ) {
     Column {
         Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
@@ -46,6 +48,7 @@ fun OutlinedTextFieldWithIcon(
                     tint = CustomFrontendTheme.colors.accent
                 )
             },
+            trailingIcon = trailingIcon,
             placeholder = {
                 Text(
                     placeholder,
@@ -53,7 +56,7 @@ fun OutlinedTextFieldWithIcon(
                 )
             },
             singleLine = true,
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .height(56.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -64,7 +67,7 @@ fun OutlinedTextFieldWithIcon(
             )
         )
         if (isError && !errorMassage.isNullOrEmpty()) {
-            Row (
+            Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 4.dp, start = 4.dp)
             ) {

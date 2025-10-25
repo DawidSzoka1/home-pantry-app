@@ -79,4 +79,29 @@
         Twoim kontem, a my wyślemy Ci link do zresetowania hasła. </string>
     <string name="go_back_login">Wróc do logowania</string>
     <string name="send_forgot_password">Wyślij link do resetowania</string>
+    <string name="support_title">Pomoc i wsparcie</string>
+    <string name="term_of_use">Warunki użytkownia</string>
+    <string name="application_error">Błąd aplikacji</string>
+    <string name="general_question">Pytanie ogólne</string>
+    <string name="suggestion">Sugestia</string>
+    <string name="other">Inne</string>
+    <string name="send">Wyślij</string>
+    <string name="faq">FAQ</string>
+    <string name="product_faq_question">Jak zeskanować nowy produkt?</string>
+    <string name="product_faq_answer">Aby zeskanować nowy produkt, przejdź do sekcji
+        \'Skanuj\' i użyj aparatu w telefonie, aby zeskanować kod kreskowy produktu.
+        Aplikacja automatycznie rozpozna produkt i doda go do Twojego magazynu.</string>
+    <string name="recipe_faq_question">Jak zarządzać przepisami?</string>
+    <string name="recipe_faq_answer">Przejdź do sekcji \'Przepisy\',
+        aby dodawać nowe przepisy, edytować istniejące lub usuwać te,
+        których już nie potrzebujesz. Możesz również przypisywać produkty z magazynu do składników w przepisach.</string>
+    <string name="login_faq_question">Mam problem z logowaniem. Co robić?</string>
+    <string name="login_faq_answer">Jeśli masz problem z logowaniem, upewnij się,
+        że wprowadzasz poprawny login i hasło. Jeśli problem nadal występuje,
+        skorzystaj z opcji \'Zapomniałem hasła\' lub skontaktuj się z naszym wsparciem."</string>
+    <string name="support_contact">Kontakt ze wsparicem</string>
+    <string name="support_contact_description">Dostępne od poniedziałku do piąteku, 9:00 – 17:00</string>
+    <string name="support_form_title">Formularz kontaktowy</string>
+    <string name="name">Imię i nazwisko</string>
+    <string name="describe_your_problem">Opisz swój problem…</string>
 </resources>
