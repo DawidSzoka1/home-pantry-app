@@ -97,7 +97,8 @@ fun SupportScreen(
                     isError = false,
                     errorMassage = "",
                     label = "",
-                    icon = Icons.Default.Person
+                    icon = Icons.Default.Person,
+                    spaceUp = false
                 )
                 OutlinedTextFieldWithIcon(
                     value = supportUiState.email,

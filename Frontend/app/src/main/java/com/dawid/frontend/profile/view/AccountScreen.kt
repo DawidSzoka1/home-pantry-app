@@ -40,6 +40,7 @@ import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.R
 import com.dawid.frontend.profile.controller.AccountViewModel
+import com.dawid.frontend.ui.theme.WhiteText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,7 +73,7 @@ fun AccountScreen(
                 ) {
                     Text(
                         stringResource(R.string.save_changes),
-                        color = CustomFrontendTheme.colors.defaultText,
+                        color = WhiteText,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(8.dp)
                     )
@@ -100,7 +101,7 @@ fun AccountScreen(
                     .padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
+                Spacer(Modifier.height(20.dp))
                 Text(
                     "Jan Kowalski",
                     color = CustomFrontendTheme.colors.defaultText,
@@ -109,7 +110,7 @@ fun AccountScreen(
                 )
                 Text("jan.kowalski@example.com", color = Color.Gray, fontSize = 14.sp)
 
-                Spacer(Modifier.height(32.dp))
+                Spacer(Modifier.height(16.dp))
 
 
                 AccountField(

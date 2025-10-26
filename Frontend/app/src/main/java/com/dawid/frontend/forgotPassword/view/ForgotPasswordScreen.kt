@@ -35,6 +35,7 @@ import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.genericTextFields.OutlinedTextFieldWithIcon
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.WhiteText
 
 
 @Composable
@@ -95,8 +96,8 @@ fun ForgotPasswordScreen(
                         Button(
                             onClick = { forgotPasswordViewModel.onSubmit() },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = CustomFrontendTheme.colors.defaultText,
-                                contentColor = CustomFrontendTheme.colors.background
+                                containerColor = CustomFrontendTheme.colors.accent,
+                                contentColor = WhiteText
                             ),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
@@ -124,27 +125,7 @@ fun ForgotPasswordScreen(
                 title = stringResource(R.string.forgot_password)
             )
         },
-        bottomBar = {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                TextButton(
-                    onClick = { navController.navigate(route = Screen.Login.route) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CustomFrontendTheme.colors.accent,
-                        contentColor = CustomFrontendTheme.colors.background
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.go_back_login),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-        }
+        bottomBar = {}
     )
 
 

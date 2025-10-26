@@ -41,7 +41,7 @@ fun NavigationStack(
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Screen.PrivacyPolicy.route,
+        startDestination = Screen.Home.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {

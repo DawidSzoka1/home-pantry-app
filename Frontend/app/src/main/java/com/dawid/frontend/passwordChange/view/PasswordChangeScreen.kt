@@ -3,11 +3,13 @@ package com.dawid.frontend.passwordChange.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,7 +31,9 @@ import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 import com.dawid.frontend.passwordChange.controller.PasswordChangeViewModel
+import com.dawid.frontend.ui.theme.WhiteText
 
 @Composable
 fun PasswordChangeScreen(
@@ -42,28 +46,12 @@ fun PasswordChangeScreen(
         navController = navController,
         topTitle = "",
         topBar = {
-            SimpleTopBar(navController = navController, title = stringResource(R.string.change_password))
+            SimpleTopBar(
+                navController = navController,
+                title = stringResource(R.string.change_password)
+            )
         },
-        bottomBar = {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Button(
-                    onClick = { },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    enabled = true,
-                    colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent)
-                ) {
-                    Text(stringResource(R.string.save_changes), fontWeight = FontWeight.Bold)
-                }
-            }
-        },
+        bottomBar = {},
         content = { modifier ->
             Column(
                 modifier = modifier
@@ -72,6 +60,7 @@ fun PasswordChangeScreen(
                     .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                Spacer(Modifier.width(8.dp))
                 OutlinedPasswordField(
                     label = stringResource(R.string.current_password),
                     value = passwordChangeUiState.password,
@@ -90,16 +79,6 @@ fun PasswordChangeScreen(
                     placeholder = stringResource(R.string.enter_new_password)
                 )
 
-                // Pasek siły hasła
-//                LinearProgressIndicator(
-//                    progress = passwordStrength,
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .height(6.dp)
-//                        .clip(RoundedCornerShape(8.dp)),
-//                    color = getStrengthColor(passwordStrength)
-//                )
-
                 OutlinedPasswordField(
                     label = stringResource(R.string.confirm_new_password),
                     value = passwordChangeUiState.confirmNewPassword,
@@ -116,8 +95,35 @@ fun PasswordChangeScreen(
                     style = MaterialTheme.typography.bodySmall
                 )
 
-                TextButton(onClick = {}, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(stringResource(R.string.forgot_password), color = CustomFrontendTheme.colors.accent)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Button(
+                        onClick = { },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        enabled = true,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CustomFrontendTheme.colors.accent,
+                            contentColor = WhiteText
+                        )
+                    ) {
+                        Text(stringResource(R.string.save_changes), fontWeight = FontWeight.Bold)
+                    }
+                }
+                TextButton(
+                    onClick = { navController.navigate(Screen.ForgotPassword.route) },
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        stringResource(R.string.forgot_password),
+                        color = CustomFrontendTheme.colors.accent
+                    )
                 }
             }
         }

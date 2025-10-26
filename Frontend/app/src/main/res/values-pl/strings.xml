@@ -3,7 +3,7 @@
     <string name="app_name">Frontend</string>
     <string name="login">Login</string>
     <string name="password">Hasło</string>
-    <string name="login_submit">Zalguj się</string>
+    <string name="login_submit">Zaloguj się</string>
     <string name="login_google">Zaloguj się za pomocą Googla</string>
     <string name="register_submit">Zarejestruj się!</string>
     <string name="confirm_password">Powtórz hasło</string>
@@ -67,7 +67,7 @@
     <string name="logout">Wygloguj się</string>
     <string name="manage_privacy">Zarządzanie prywatnością</string>
     <string name="welcome_back">Witaj z powrotem!!!</string>
-    <string name="login_to_continue">Zalguje się, aby kontunować</string>
+    <string name="login_to_continue">Zaloguje się, aby kontunować</string>
     <string name="no_account">Nie masz jeszcze konta?</string>
     <string name="login_error">Upewnij się że login i hasło są poprawne!</string>
     <string name="network_error">Problemy z połączeniem do serwera, upewnij się że masz internet</string>

@@ -16,7 +16,9 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +50,7 @@ fun AboutItem(iconName: String, title: String, description: String?, onClick: ()
             Icon(
                 imageVector = when (iconName) {
                     "info" -> Icons.Default.Info
-                    "shield" -> Icons.Default.Shield
+                    "shield" -> Icons.Default.PrivacyTip
                     "description" -> Icons.Default.Description
                     "code" -> Icons.Default.Code
                     else -> Icons.Default.Info

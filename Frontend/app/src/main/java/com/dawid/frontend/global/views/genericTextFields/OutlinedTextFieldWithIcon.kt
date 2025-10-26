@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.PasswordStrengthWeak
 
+
 @Composable
 fun OutlinedTextFieldWithIcon(
     value: String,
@@ -34,11 +35,16 @@ fun OutlinedTextFieldWithIcon(
     trailingIcon: (@Composable () -> Unit)? = null,
     isError: Boolean = false,
     errorMassage: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    spaceUp: Boolean = true
 ) {
     Column {
-        Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(4.dp))
+        if(!label.isEmpty()){
+            Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
+        }
+        if(spaceUp) {
+            Spacer(Modifier.height(4.dp))
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
