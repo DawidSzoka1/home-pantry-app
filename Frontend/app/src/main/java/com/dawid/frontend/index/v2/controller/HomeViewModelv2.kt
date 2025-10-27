@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
@@ -44,5 +45,17 @@ class HomeViewModelv2(private val repo: WidgetRepository) : ViewModel() {
         viewModelScope.launch {
             repo.saveConfig(widgets)
         }
+    }
+}
+
+class HomeViewModelFactory(
+    private val repo: WidgetRepository
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(HomeViewModelv2::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return HomeViewModelv2(repo) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
