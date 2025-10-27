@@ -65,8 +65,6 @@ dependencies {
     implementation(libs.androidx.datastore.core.okio)
     implementation(libs.androidx.lifecycle.runtime.ktx.v294)
     implementation(libs.jwtdecode)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.reorderable)
     implementation(libs.coil.compose)
 
 }
