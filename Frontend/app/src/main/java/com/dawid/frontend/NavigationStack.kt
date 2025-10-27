@@ -27,10 +27,6 @@ import com.dawid.frontend.auth.register.view.RegisterScreen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
-import com.dawid.frontend.index.v2.controller.HomeViewModelFactory
-import com.dawid.frontend.index.v2.controller.HomeViewModelv2
-import com.dawid.frontend.index.v2.controller.WidgetRepository
-import com.dawid.frontend.index.v2.view.HomeScreenV2
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
@@ -46,7 +42,7 @@ fun NavigationStack(
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = "test_homeV2",
+        startDestination = Screen.Home.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -111,14 +107,6 @@ fun NavigationStack(
         }
         composable(route = Screen.PrivacyPolicy.route) {
             PrivacyPolicyScreen(navController)
-        }
-        composable (route = "test_homeV2") {
-            val context = LocalContext.current
-            val repo = remember { WidgetRepository(context) } // lub inject przez DI
-            val viewModel: HomeViewModelv2 = viewModel(
-                factory = HomeViewModelFactory(repo)
-            )
-            HomeScreenV2(viewModel)
         }
     }
 }

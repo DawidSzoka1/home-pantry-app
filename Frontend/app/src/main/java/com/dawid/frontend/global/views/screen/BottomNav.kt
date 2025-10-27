@@ -1,8 +1,10 @@
 package com.dawid.frontend.global.views.screen
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material3.NavigationBar
@@ -30,6 +32,7 @@ fun BottomNav(
     val scan = stringResource(R.string.scan)
     val inventory = stringResource(R.string.inventory)
     val recipe = stringResource(R.string.recipe)
+    val menu = "Menu"
     NavigationBar(containerColor = background) {
         BottomNavItem(
             home,
@@ -47,7 +50,7 @@ fun BottomNav(
         ) { navController.navigate(route = Screen.Home.route) }
         BottomNavItem(
             recipe,
-            Icons.Outlined.RestaurantMenu,
+            Icons.AutoMirrored.Outlined.MenuBook,
             secondary,
             isSelected(recipe, primaryScreenName),
             primary
@@ -55,6 +58,13 @@ fun BottomNav(
         BottomNavItem(
             inventory,
             Icons.Outlined.Inventory2,
+            secondary,
+            isSelected(inventory, primaryScreenName),
+            primary
+        ){ navController.navigate(route = Screen.Inventory.route) }
+        BottomNavItem(
+            menu,
+            Icons.Outlined.Menu,
             secondary,
             isSelected(inventory, primaryScreenName),
             primary
