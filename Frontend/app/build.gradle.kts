@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.ui)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -64,5 +65,6 @@ dependencies {
     implementation(libs.androidx.datastore.core.okio)
     implementation(libs.androidx.lifecycle.runtime.ktx.v294)
     implementation(libs.jwtdecode)
+    implementation(libs.coil.compose)
 
 }

@@ -87,6 +87,14 @@ fun SettingScreen(
                     )
 
                 }
+//                item {
+//                    ClickableRowItem(
+//                        icon =Icons.Outlined.Person,
+//                        title = "test",
+//                        onClick = { }
+//                    )
+//                }
+
                 item { SectionHeader(stringResource(R.string.section_info)) }
 
                 item {
