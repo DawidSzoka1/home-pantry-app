@@ -25,7 +25,6 @@ import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.R
 import com.dawid.frontend.Screen
-import com.dawid.frontend.global.views.ClickableRowItem
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
