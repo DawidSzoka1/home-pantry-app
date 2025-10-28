@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,13 +39,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WhiteText
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 
 @Composable
-fun RecipesSection(recipes: List<Recipe>) {
+fun RecipesSection(recipes: List<Recipe>, navController: NavController) {
     val listState = rememberLazyListState()
     val flingBehavior = rememberSnapFlingBehavior(listState)
 
@@ -65,11 +68,17 @@ fun RecipesSection(recipes: List<Recipe>) {
                 color = CustomFrontendTheme.colors.defaultText,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             )
-            Text(
-                stringResource(R.string.see_all),
-                color = CustomFrontendTheme.colors.accent,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            TextButton(
+                onClick = {
+                    navController.navigate(route = Screen.Recipe.route)
+                },
+            ){
+                Text(
+                    text = stringResource(R.string.see_all),
+                    color = CustomFrontendTheme.colors.accent,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -137,28 +146,3 @@ data class Recipe(
     val calories: String,
     val imageUrl: String
 )
-
-@Composable
-fun MakroItem(icon: ImageVector, label: String, value: String, progress: Float, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(Color.Transparent),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.fillMaxSize(),
-            color = color,
-            strokeWidth = 4.dp,
-            trackColor = CustomFrontendTheme.colors.defaultText.copy(0.2f),
-            strokeCap = ProgressIndicatorDefaults.CircularDeterminateStrokeCap,
-            )
-            Icon(icon, contentDescription = label, tint = CustomFrontendTheme.colors.defaultText)
-        }
-        Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(value, color = CustomFrontendTheme.colors.defaultText.copy(0.7f), fontSize = 12.sp)
-    }
-}
