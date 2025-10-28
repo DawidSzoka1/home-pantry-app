@@ -34,12 +34,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WhiteText
+import com.dawid.frontend.R
 
 @Composable
 fun RecipesSection(recipes: List<Recipe>) {
@@ -59,12 +61,12 @@ fun RecipesSection(recipes: List<Recipe>) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Przepisy dla Ciebie",
+                stringResource(R.string.recipes_for_you),
                 color = CustomFrontendTheme.colors.defaultText,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             )
             Text(
-                "Zobacz wszystkie",
+                stringResource(R.string.see_all),
                 color = CustomFrontendTheme.colors.accent,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -124,7 +126,7 @@ fun RecipeCard(recipe: Recipe) {
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Zobacz przepis")
+                Text(stringResource(R.string.see_recipe))
             }
         }
     }

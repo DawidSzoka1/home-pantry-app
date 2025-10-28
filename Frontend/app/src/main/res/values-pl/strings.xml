@@ -111,4 +111,15 @@
     <string name="thanks_description">Dziękujemy społeczności open source za nieoceniony wkład,
         który umożliwił stworzenie tej aplikacji. Wasza pasja i zaangażowanie inspirują nas każdego dnia.</string>
     <string name="privacy_policy">Polityka Prywatności</string>
+    <!--   index strings -->
+    <string name="see_all">Zobacz wszystkie</string>
+    <string name="recipes_for_you">Przepisy dla ciebie</string>
+    <string name="see_recipe">Zobacz przepis</string>
+    <string name="macro_for_today">Twoje makro na dziś</string>
+    <string name="protein">Białko</string>
+    <string name="fat">Tłuszcz</string>
+    <string name="carbohydrates">Węglowodany</string>
+    <string name="set_or_edit_goals">Ustaw/Edytuj cele</string>
+    <string name="stock_status">Stan Magazynu</string>
+    <string name="add_or_scan">Dodaj/Skanuj</string>
 </resources>

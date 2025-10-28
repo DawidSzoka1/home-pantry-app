@@ -12,10 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Inventory
-import androidx.compose.material.icons.filled.Liquor
-import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Egg
 import androidx.compose.material.icons.outlined.LocalPizza
@@ -38,7 +34,6 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.Screen
 import com.dawid.frontend.R
-import com.dawid.frontend.index.controller.IndexItem
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.index.controller.IndexViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
@@ -90,7 +85,7 @@ fun IndexScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Twoje makro na dziś",
+                                stringResource(R.string.macro_for_today),
                                 color = CustomFrontendTheme.colors.defaultText,
                                 fontWeight = FontWeight.Medium
                             )
@@ -109,21 +104,21 @@ fun IndexScreen(
                         ) {
                             MakroItem(
                                 icon = Icons.Outlined.Egg,
-                                label = "Białko",
+                                label = stringResource(R.string.protein),
                                 value = "80g / 100g",
                                 progress = 0.8f,
                                 color = Color(0xFF3B82F6)
                             )
                             MakroItem(
                                 icon = Icons.Outlined.OilBarrel,
-                                label = "Tłuszcze",
+                                label = stringResource(R.string.fat),
                                 value = "50g / 70g",
                                 progress = 0.71f,
                                 color = Color(0xFFFACC15)
                             )
                             MakroItem(
                                 icon = Icons.Outlined.LocalPizza,
-                                label = "Węgle",
+                                label = stringResource(R.string.carbohydrates),
                                 value = "200g / 250g",
                                 progress = 0.8f,
                                 color = Color(0xFFEF4444)
@@ -141,7 +136,7 @@ fun IndexScreen(
                         .height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent)
                 ) {
-                    Text("Ustaw/Edytuj cele", color = WhiteText, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.set_or_edit_goals), color = WhiteText, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -154,7 +149,7 @@ fun IndexScreen(
                 ) {
                     Column(Modifier.padding(16.dp)) {
                         Text(
-                            "Stan Magazynu",
+                            stringResource(R.string.stock_status),
                             color = CustomFrontendTheme.colors.defaultText,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
@@ -171,7 +166,7 @@ fun IndexScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                         ) {
-                            Text("Dodaj/Skanuj", color = WhiteText)
+                            Text(stringResource(R.string.add_or_scan), color = WhiteText)
                         }
                     }
                 }

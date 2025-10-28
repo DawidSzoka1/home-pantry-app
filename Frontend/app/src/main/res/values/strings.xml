@@ -105,4 +105,17 @@
         contributions that made this app possible.
         Your passion and commitment inspire us every day.</string>
     <string name="privacy_policy">Privacy Policy</string>
+<!--   index strings -->
+    <string name="see_all">See all</string>
+    <string name="recipes_for_you">Recipes for you</string>
+    <string name="see_recipe">See recipe</string>
+    <string name="macro_for_today">Your macro for today</string>
+    <string name="protein">Protein</string>
+    <string name="fat">Fat</string>
+    <string name="carbohydrates">Carbohydrates</string>
+    <string name="set_or_edit_goals">Set/Edit goals</string>
+    <string name="stock_status">Stock status</string>
+    <string name="add_or_scan">Add/Scan</string>
+
+
 </resources>
