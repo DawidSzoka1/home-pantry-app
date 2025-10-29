@@ -121,5 +121,10 @@
     <string name="daily_macro">Daily Macro</string>
     <string name="macro_history">Macro History</string>
     <string name="inventory_history">Inventory History</string>
-
+    <!-- daily macro strings  -->
+    <string name="set_daily_goals">Set daily goals</string>
+    <string name="kcal_daily">Daily calories</string>
+    <string name="save_goals">Save goals</string>
+    <string name="complete_macro">Complete macro</string>
+    <string name="eaten_products_recipes">Products and recipes consumed</string>
 </resources>
