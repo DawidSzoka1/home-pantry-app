@@ -127,4 +127,10 @@
     <string name="daily_macro">Dzienne Makro</string>
     <string name="macro_history">Historia Makro</string>
     <string name="inventory_history">Historia Magazynu</string>
+    <!-- daily macro strings  -->
+    <string name="set_daily_goals">Ustaw dzienne cele</string>
+    <string name="kcal_daily">Kalorie dzienne</string>
+    <string name="save_goals">Save goals</string>
+    <string name="complete_macro">Uzupełnij makro</string>
+    <string name="eaten_products_recipes">Spożyte produkty i przepisy</string>
 </resources>
