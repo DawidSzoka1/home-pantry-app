@@ -16,7 +16,7 @@
     <string name="settings">Settings</string>
     <string name="inventory">Inventory</string>
     <string name="inventories">Inventory</string>
-    <string name="inventory_item">Items</string>
+    <string name="inventory_item">Products</string>
     <string name="stats">Stats</string>
     <string name="profile">Profile</string>
     <string name="scan">Scan</string>
@@ -74,4 +74,52 @@
     <string name="email_invalid">Invalid email address</string>
     <string name="form_error">Correct all fields</string>
     <string name="login_to_short">Login too short (longer than 4)</string>
+    <string name="forgot_password_desc">Enter email address connected to your account,
+        and we will send you link to change your password. </string>
+    <string name="go_back_login">Go back to login</string>
+    <string name="send_forgot_password">Send link to reset</string>
+    <string name="term_of_use">Term of Use</string>
+    <string name="support_title">Help and support</string>
+    <string name="application_error">Application Error</string>
+    <string name="general_question">General question</string>
+    <string name="suggestion">Suggestion</string>
+    <string name="other">Other</string>
+    <string name="send">Send</string>
+    <string name="faq">FAQ</string>
+    <string name="product_faq_question">Term of Use</string>
+    <string name="product_faq_answer">Term of Use</string>
+    <string name="recipe_faq_question">Jak zeskanować nowy produkt?</string>
+    <string name="recipe_faq_answer">Jak zeskanować nowy produkt?</string>
+    <string name="login_faq_question">Jak zeskanować nowy produkt?</string>
+    <string name="login_faq_answer">Jak zeskanować nowy produkt?</string>
+    <string name="support_contact">Contact with support</string>
+    <string name="support_contact_description">Available from Monday to friday, 9:00 – 17:00</string>
+    <string name="support_form_title">Support Form</string>
+    <string name="name">First and last name</string>
+    <string name="describe_your_problem">Describe your problem…</string>
+    <string name="version">Version</string>
+    <string name="version_number">1.0.0</string>
+    <string name="created_by">Created by Barcoder</string>
+    <string name="thanks">Thanks</string>
+    <string name="thanks_description">We thank the open source community for their invaluable
+        contributions that made this app possible.
+        Your passion and commitment inspire us every day.</string>
+    <string name="privacy_policy">Privacy Policy</string>
+<!--   index strings -->
+    <string name="see_all">See all</string>
+    <string name="recipes_for_you">Recipes for you</string>
+    <string name="see_recipe">See recipe</string>
+    <string name="macro_for_today">Your macro for today</string>
+    <string name="protein">Protein</string>
+    <string name="fat">Fat</string>
+    <string name="carbohydrates">Carbohydrates</string>
+    <string name="set_or_edit_goals">Set/Edit goals</string>
+    <string name="stock_status">Stock status</string>
+    <string name="add_or_scan">Add/Scan</string>
+    <string name="menu">Menu</string>
+    <string name="create_recipe">Creating Recipes</string>
+    <string name="daily_macro">Daily Macro</string>
+    <string name="macro_history">Macro History</string>
+    <string name="inventory_history">Inventory History</string>
+
 </resources>

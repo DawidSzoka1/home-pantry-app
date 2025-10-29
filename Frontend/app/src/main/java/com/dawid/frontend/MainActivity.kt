@@ -53,8 +53,7 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
         val colors = LocalFrontendColors.current
         Surface(
             modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding(),
+                .fillMaxSize(),
             color = colors.background
         ) {
             NavigationStack()
@@ -66,5 +65,4 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-
 }

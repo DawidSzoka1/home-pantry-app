@@ -3,7 +3,7 @@
     <string name="app_name">Frontend</string>
     <string name="login">Login</string>
     <string name="password">Hasło</string>
-    <string name="login_submit">Zalguj się</string>
+    <string name="login_submit">Zaloguj się</string>
     <string name="login_google">Zaloguj się za pomocą Googla</string>
     <string name="register_submit">Zarejestruj się!</string>
     <string name="confirm_password">Powtórz hasło</string>
@@ -17,7 +17,7 @@
     <string name="settings">Ustawienia</string>
     <string name="inventory">Magazyn</string>
     <string name="inventories">Magazyny</string>
-    <string name="inventory_item">Przedmioty</string>
+    <string name="inventory_item">Produkty</string>
     <string name="stats">Statystyki</string>
     <string name="profile">Profil</string>
     <string name="scan">Scanuj</string>
@@ -67,7 +67,7 @@
     <string name="logout">Wygloguj się</string>
     <string name="manage_privacy">Zarządzanie prywatnością</string>
     <string name="welcome_back">Witaj z powrotem!!!</string>
-    <string name="login_to_continue">Zalguje się, aby kontunować</string>
+    <string name="login_to_continue">Zaloguje się, aby kontunować</string>
     <string name="no_account">Nie masz jeszcze konta?</string>
     <string name="login_error">Upewnij się że login i hasło są poprawne!</string>
     <string name="network_error">Problemy z połączeniem do serwera, upewnij się że masz internet</string>
@@ -75,4 +75,56 @@
     <string name="email_invalid">Niepoprawny adres email</string>
     <string name="form_error">Popraw wszystkie pola</string>
     <string name="login_to_short">Za krótki login min 5 znaków</string>
+    <string name="forgot_password_desc">Wpisz adres e-mail powiązany z
+        Twoim kontem, a my wyślemy Ci link do zresetowania hasła. </string>
+    <string name="go_back_login">Wróc do logowania</string>
+    <string name="send_forgot_password">Wyślij link do resetowania</string>
+    <string name="support_title">Pomoc i wsparcie</string>
+    <string name="term_of_use">Warunki użytkownia</string>
+    <string name="application_error">Błąd aplikacji</string>
+    <string name="general_question">Pytanie ogólne</string>
+    <string name="suggestion">Sugestia</string>
+    <string name="other">Inne</string>
+    <string name="send">Wyślij</string>
+    <string name="faq">FAQ</string>
+    <string name="product_faq_question">Jak zeskanować nowy produkt?</string>
+    <string name="product_faq_answer">Aby zeskanować nowy produkt, przejdź do sekcji
+        \'Skanuj\' i użyj aparatu w telefonie, aby zeskanować kod kreskowy produktu.
+        Aplikacja automatycznie rozpozna produkt i doda go do Twojego magazynu.</string>
+    <string name="recipe_faq_question">Jak zarządzać przepisami?</string>
+    <string name="recipe_faq_answer">Przejdź do sekcji \'Przepisy\',
+        aby dodawać nowe przepisy, edytować istniejące lub usuwać te,
+        których już nie potrzebujesz. Możesz również przypisywać produkty z magazynu do składników w przepisach.</string>
+    <string name="login_faq_question">Mam problem z logowaniem. Co robić?</string>
+    <string name="login_faq_answer">Jeśli masz problem z logowaniem, upewnij się,
+        że wprowadzasz poprawny login i hasło. Jeśli problem nadal występuje,
+        skorzystaj z opcji \'Zapomniałem hasła\' lub skontaktuj się z naszym wsparciem."</string>
+    <string name="support_contact">Kontakt ze wsparicem</string>
+    <string name="support_contact_description">Dostępne od poniedziałku do piąteku, 9:00 – 17:00</string>
+    <string name="support_form_title">Formularz kontaktowy</string>
+    <string name="name">Imię i nazwisko</string>
+    <string name="describe_your_problem">Opisz swój problem…</string>
+    <string name="version">Wersja</string>
+    <string name="version_number">1.0.0</string>
+    <string name="created_by">Stworzone przez Barcoder</string>
+    <string name="thanks">Podziękowania</string>
+    <string name="thanks_description">Dziękujemy społeczności open source za nieoceniony wkład,
+        który umożliwił stworzenie tej aplikacji. Wasza pasja i zaangażowanie inspirują nas każdego dnia.</string>
+    <string name="privacy_policy">Polityka Prywatności</string>
+    <!--   index strings -->
+    <string name="see_all">Zobacz wszystkie</string>
+    <string name="recipes_for_you">Przepisy dla ciebie</string>
+    <string name="see_recipe">Zobacz przepis</string>
+    <string name="macro_for_today">Twoje makro na dziś</string>
+    <string name="protein">Białko</string>
+    <string name="fat">Tłuszcz</string>
+    <string name="carbohydrates">Węglowodany</string>
+    <string name="set_or_edit_goals">Ustaw/Edytuj cele</string>
+    <string name="stock_status">Stan Magazynu</string>
+    <string name="add_or_scan">Dodaj/Skanuj</string>
+    <string name="menu">Menu</string>
+    <string name="create_recipe">Tworzenie Przepisów</string>
+    <string name="daily_macro">Dzienne Makro</string>
+    <string name="macro_history">Historia Makro</string>
+    <string name="inventory_history">Historia Magazynu</string>
 </resources>

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.PasswordStrengthWeak
 
+
 @Composable
 fun OutlinedTextFieldWithIcon(
     value: String,
@@ -31,12 +32,19 @@ fun OutlinedTextFieldWithIcon(
     label: String,
     placeholder: String,
     icon: ImageVector,
+    trailingIcon: (@Composable () -> Unit)? = null,
     isError: Boolean = false,
-    errorMassage: String? = null
+    errorMassage: String? = null,
+    modifier: Modifier = Modifier,
+    spaceUp: Boolean = true
 ) {
     Column {
-        Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(4.dp))
+        if(!label.isEmpty()){
+            Text(label, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
+        }
+        if(spaceUp) {
+            Spacer(Modifier.height(4.dp))
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -46,6 +54,7 @@ fun OutlinedTextFieldWithIcon(
                     tint = CustomFrontendTheme.colors.accent
                 )
             },
+            trailingIcon = trailingIcon,
             placeholder = {
                 Text(
                     placeholder,
@@ -53,7 +62,7 @@ fun OutlinedTextFieldWithIcon(
                 )
             },
             singleLine = true,
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .height(56.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -64,7 +73,7 @@ fun OutlinedTextFieldWithIcon(
             )
         )
         if (isError && !errorMassage.isNullOrEmpty()) {
-            Row (
+            Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 4.dp, start = 4.dp)
             ) {

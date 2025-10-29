@@ -1,12 +1,14 @@
 package com.dawid.frontend
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.about.view.AboutScreen
 import com.dawid.frontend.passwordChange.view.PasswordChangeScreen
 import com.dawid.frontend.passwordChange.controller.PasswordChangeViewModel
 import com.dawid.frontend.profile.view.AccountScreen
@@ -23,9 +25,15 @@ import com.dawid.frontend.recipe.view.RecipeScreen
 import com.dawid.frontend.recipe.controller.RecipeViewModel
 import com.dawid.frontend.auth.register.view.RegisterScreen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
+import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
+import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
+import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
+import com.dawid.frontend.support.controller.SupportViewModel
+import com.dawid.frontend.support.view.SupportScreen
+import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
 
 @Composable
 fun NavigationStack(
@@ -34,7 +42,7 @@ fun NavigationStack(
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Screen.Login.route,
+        startDestination = Screen.Home.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -82,6 +90,23 @@ fun NavigationStack(
         composable(route = Screen.PasswordChange.route) {
             val viewModel: PasswordChangeViewModel = viewModel()
             PasswordChangeScreen(viewModel, navController)
+        }
+        composable(route = Screen.ForgotPassword.route) {
+            val viewModel: ForgotPasswordViewModel = viewModel()
+            ForgotPasswordScreen(viewModel, navController)
+        }
+        composable(route = Screen.TermOfUse.route) {
+            TermsOfUseScreen(navController)
+        }
+        composable(route = Screen.Support.route) {
+            val viewModel: SupportViewModel = viewModel()
+            SupportScreen(viewModel, navController)
+        }
+        composable(route = Screen.About.route) {
+            AboutScreen(navController)
+        }
+        composable(route = Screen.PrivacyPolicy.route) {
+            PrivacyPolicyScreen(navController)
         }
     }
 }

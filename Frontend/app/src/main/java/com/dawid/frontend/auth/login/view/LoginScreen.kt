@@ -138,7 +138,9 @@ fun LoginScreen(
                 fontSize = 14.sp,
                 modifier = Modifier
                     .align(Alignment.End)
-                    .clickable(enabled = true, onClick = {})
+                    .clickable(
+                        enabled = true,
+                        onClick = { navController.navigate(route = Screen.ForgotPassword.route) })
             )
 
             Spacer(modifier = Modifier.height(24.dp))
