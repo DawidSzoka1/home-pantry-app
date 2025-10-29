@@ -1,7 +1,5 @@
 package com.dawid.frontend.macro.daily.view
 
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -14,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.material3.HorizontalDivider
@@ -22,9 +19,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,7 +29,7 @@ import androidx.navigation.NavController
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
-import com.dawid.frontend.ui.theme.WhiteText
+import com.dawid.frontend.R
 
 @Composable
 fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: NavController) {
@@ -50,7 +47,7 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                 modifier = modifier
                     .fillMaxSize()
                     .verticalScroll(scroll)
-                    .background(Color(0xFF000000))
+                    .background(CustomFrontendTheme.colors.background)
                     .padding(16.dp)
             ) {
                 Box(
@@ -61,7 +58,7 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                 ) {
                     Canvas(modifier = Modifier.matchParentSize()) {
                         drawArc(
-                            color = gray, // szare tło
+                            color = gray,
                             startAngle = -90f,
                             sweepAngle = 360f,
                             useCenter = false,
@@ -72,7 +69,10 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                         drawArc(
                             color = accent,
                             startAngle = -90f,
-                            sweepAngle = 360f * (dailyMacroUiState.caloriesProgress.coerceIn(0f, 1f)),
+                            sweepAngle = 360f * (dailyMacroUiState.caloriesProgress.coerceIn(
+                                0f,
+                                1f
+                            )),
                             useCenter = false,
                             style = Stroke(width = 20f, cap = StrokeCap.Round)
                         )
@@ -82,163 +82,20 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                             "${dailyMacroUiState.totalCalories}",
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = CustomFrontendTheme.colors.defaultText
                         )
                         Text("/ ${dailyMacroUiState.calorieGoal} kcal", color = gray)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                "Kalorie dzienne",
-                                color = Color(0xFF8A2BE2),
-                                fontWeight = FontWeight.Medium
-                            )
-                            OutlinedTextField(
-                                value = dailyMacroUiState.calorieGoal.toString(),
-                                onValueChange = {
-                                    it.toIntOrNull()?.let { v ->
-                                        dailyMacroViewModel.updateState {
-                                            copy(
-                                                calorieGoal = v,
-                                                caloriesProgress = totalCalories.toFloat() / v
-                                            )
-                                        }
-                                    }
-                                },
-                                singleLine = true,
-                                textStyle = LocalTextStyle.current.copy(color = CustomFrontendTheme.colors.defaultText),
-                                modifier = Modifier
-                                    .padding(top = 4.dp)
-                                    .fillMaxWidth()
-                                    .background(
-                                        CustomFrontendTheme.colors.itemCard,
-                                        RoundedCornerShape(8.dp)
-                                    )
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "Ustaw dzienne cele",
-                                color = CustomFrontendTheme.colors.defaultText,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            IconButton(onClick = {}) {
-                                Icon(
-                                    Icons.Outlined.Edit,
-                                    contentDescription = "Edytuj",
-                                    tint = CustomFrontendTheme.colors.accent
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            DailyMacroGoalInput(
-                                "Białko",
-                                dailyMacroUiState.proteinGoal,
-                                Color(0xFF3B82F6)
-                            ) {
-                                it.let { v ->
-                                    dailyMacroViewModel.updateState {
-                                        copy(proteinGoal = v)
-                                    }
-                                }
-                            }
-                            DailyMacroGoalInput(
-                                "Tłuszcze",
-                                dailyMacroUiState.fatGoal,
-                                Color(0xFFFBBF24)
-                            ) {
-                                it.let { v ->
-                                    dailyMacroViewModel.updateState {
-                                        copy(fatGoal = v)
-                                    }
-                                }
-                            }
-                            DailyMacroGoalInput(
-                                "Węgle",
-                                dailyMacroUiState.carbGoal,
-                                Color(0xFF10B981)
-                            ) {
-                                it.let { v ->
-                                    dailyMacroViewModel.updateState {
-                                        copy(carbGoal = v)
-                                    }
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Button(
-                            onClick = { /* TODO: save to backend */ },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = CustomFrontendTheme.colors.itemCard,
-                                contentColor = WhiteText
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Save,
-                                contentDescription = "Save",
-                                tint = CustomFrontendTheme.colors.accent
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Zapisz cele",
-                                color = CustomFrontendTheme.colors.defaultText,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                }
+                DailyMacroSetGoalsSection(dailyMacroUiState, dailyMacroViewModel)
                 Spacer(modifier = Modifier.height(24.dp))
-                DailyMacroProgressCard(
-                    name = "Białko",
-                    color = Color(0xFF3B82F6),
-                    current = dailyMacroUiState.proteinConsumed,
-                    goal = dailyMacroUiState.proteinGoal
-                )
-
-                DailyMacroProgressCard(
-                    name = "Tłuszcze",
-                    color = Color(0xFFFBBF24),
-                    current = dailyMacroUiState.fatConsumed,
-                    goal = dailyMacroUiState.fatGoal
-                )
-
-                DailyMacroProgressCard(
-                    name = "Węglowodany",
-                    color = Color(0xFF10B981),
-                    current = dailyMacroUiState.carbConsumed,
-                    goal = dailyMacroUiState.carbGoal
-                )
-
+                DailyMacroProgressionSection(dailyMacroUiState)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 ExpandableCard(
-                    title = "Uzupełnij makro",
+                    title = stringResource(R.string.complete_macro),
                     items = listOf(
                         Triple("Szejk białkowy", "~25g białka", Icons.Outlined.AddCircle),
                         Triple(
@@ -251,7 +108,7 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                 )
 
                 ExpandableCard(
-                    title = "Spożyte produkty i przepisy",
+                    title = stringResource(R.string.eaten_products_recipes),
                     items = listOf(
                         Triple("Omlet z warzywami", "450 kcal", null),
                         Triple("Pierś z kurczaka z ryżem", "600 kcal", null),
@@ -277,24 +134,44 @@ fun DailyMacroTopBar() {
     TopAppBar(
         title = {
             Column {
-                Text("Dzienne makro", color = Color.White, fontWeight = FontWeight.Bold)
-                Text("Dzisiaj, 24 paź", fontSize = 12.sp, color = Color(0xFFA0A0A0))
+                Text(
+                    stringResource(R.string.daily_macro),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Dzisiaj, 24 paź",
+                    fontSize = 12.sp,
+                    color = CustomFrontendTheme.colors.textSecondary
+                )
             }
         },
         navigationIcon = {
             IconButton(onClick = {}) {
-                Icon(Icons.Outlined.ChevronLeft, contentDescription = "Prev", tint = Color.White)
+                Icon(
+                    Icons.Outlined.ChevronLeft,
+                    contentDescription = "Prev",
+                    tint = CustomFrontendTheme.colors.defaultText
+                )
             }
         },
         actions = {
             IconButton(onClick = {}) {
-                Icon(Icons.Outlined.ChevronRight, contentDescription = "Next", tint = Color.White)
+                Icon(
+                    Icons.Outlined.ChevronRight,
+                    contentDescription = "Next",
+                    tint = CustomFrontendTheme.colors.defaultText
+                )
             }
             IconButton(onClick = { }) {
-                Icon(Icons.Outlined.History, contentDescription = "History", tint = Color.White)
+                Icon(
+                    Icons.Outlined.History,
+                    contentDescription = "History",
+                    tint = CustomFrontendTheme.colors.defaultText
+                )
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF000000))
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = CustomFrontendTheme.colors.itemCard)
     )
 }
 
@@ -305,10 +182,11 @@ fun ExpandableCard(
     items: List<Triple<String, String, ImageVector?>>,
     detailed: Boolean = false
 ) {
-    var expanded by remember { mutableStateOf(title == "Uzupełnij makro") }
+    val completeMacro = stringResource(R.string.complete_macro)
+    var expanded by remember { mutableStateOf(title == completeMacro) }
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+        colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -321,11 +199,16 @@ fun ExpandableCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                Text(
+                    title,
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 18.sp
+                )
                 Icon(
                     imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                     contentDescription = null,
-                    tint = Color.White
+                    tint = CustomFrontendTheme.colors.defaultText
                 )
             }
 
@@ -337,7 +220,10 @@ fun ExpandableCard(
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     items.forEachIndexed { index, (name, desc, icon) ->
                         if (index > 0) {
-                            HorizontalDivider(thickness = 1.dp, color = Color(0xFF2C2C2C))
+                            HorizontalDivider(
+                                thickness = 1.dp,
+                                color = CustomFrontendTheme.colors.defaultText
+                            )
                         }
                         Row(
                             modifier = Modifier
@@ -347,8 +233,16 @@ fun ExpandableCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text(name, color = Color.White, fontWeight = FontWeight.SemiBold)
-                                Text(desc, color = Color(0xFFA0A0A0), fontSize = 12.sp)
+                                Text(
+                                    name,
+                                    color = CustomFrontendTheme.colors.defaultText,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    desc,
+                                    color = CustomFrontendTheme.colors.textSecondary,
+                                    fontSize = 12.sp
+                                )
                             }
                             if (detailed) {
                                 Column(horizontalAlignment = Alignment.End) {

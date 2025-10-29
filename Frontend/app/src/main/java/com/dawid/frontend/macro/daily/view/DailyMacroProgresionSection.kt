@@ -18,15 +18,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.R
+import com.dawid.frontend.macro.daily.controller.DailyMacroState
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
+
+@Composable
+fun DailyMacroProgressionSection(dailyMacroUiState: DailyMacroState) {
+
+    DailyMacroProgressCard(
+        name = stringResource(R.string.protein),
+        color = Color(0xFF3B82F6),
+        current = dailyMacroUiState.proteinConsumed,
+        goal = dailyMacroUiState.proteinGoal
+    )
+
+    DailyMacroProgressCard(
+        name = stringResource(R.string.fat),
+        color = Color(0xFFFBBF24),
+        current = dailyMacroUiState.fatConsumed,
+        goal = dailyMacroUiState.fatGoal
+    )
+
+    DailyMacroProgressCard(
+        name = stringResource(R.string.carbohydrates),
+        color = Color(0xFF10B981),
+        current = dailyMacroUiState.carbConsumed,
+        goal = dailyMacroUiState.carbGoal
+    )
+}
 
 @Composable
 fun DailyMacroProgressCard(name: String, color: Color, current: Int, goal: Int) {
     val progress = (current.toFloat() / goal).coerceIn(0f, 1f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+        colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -36,7 +65,7 @@ fun DailyMacroProgressCard(name: String, color: Color, current: Int, goal: Int) 
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(name, color = color, fontWeight = FontWeight.Medium)
-                Text("$current g / $goal g", color = Color.White)
+                Text("$current g / $goal g", color = CustomFrontendTheme.colors.defaultText)
             }
             Spacer(modifier = Modifier.height(8.dp))
             LinearProgressIndicator(
@@ -52,7 +81,7 @@ fun DailyMacroProgressCard(name: String, color: Color, current: Int, goal: Int) 
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 "Brakuje: ${(goal - current).coerceAtLeast(0)} g",
-                color = Color(0xFFA0A0A0),
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.End)
             )
