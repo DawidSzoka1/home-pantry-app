@@ -11,14 +11,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class InventoryViewModel(application: Application): AndroidViewModel(application) {
+class InventoryViewModel(application: Application) : AndroidViewModel(application) {
     private val _inventoryState = MutableStateFlow(InventoryState())
     private val apiInstance = InventoryApiClient.provideInventoryClient(application)
     val inventoryState: StateFlow<InventoryState> = _inventoryState.asStateFlow()
 
-    fun loadData(){
+    fun loadData() {
         Log.d("load-inventory", "przed sprawdzeniem flagi")
-        if(!_inventoryState.value.loaded){
+        if (!_inventoryState.value.loaded) {
             loadInventories()
             Log.d("load-inventory", "ZAŁADOWAŁO")
             Log.d("load-inventory", _inventoryState.value.data.toString())
@@ -26,7 +26,7 @@ class InventoryViewModel(application: Application): AndroidViewModel(application
         }
     }
 
-    fun setLoaded(value: Boolean){
+    fun setLoaded(value: Boolean) {
         _inventoryState.value = _inventoryState.value.copy(loaded = value)
     }
 
@@ -37,10 +37,12 @@ class InventoryViewModel(application: Application): AndroidViewModel(application
     private fun loadInventories() {
         viewModelScope.launch {
             val response = apiInstance.getInventories()
-            if(!response.isSuccessful) {
+            if (!response.isSuccessful) {
                 return@launch
             }
-            _inventoryState.value = _inventoryState.value.copy(data=response.body() as List<Inventory>)
+            val body = response.body() as List<Inventory>
+            _inventoryState.value = _inventoryState.value.copy(data = body)
+            _inventoryState.value = _inventoryState.value.copy(isEmpty = body.isEmpty())
         }
     }
 }
