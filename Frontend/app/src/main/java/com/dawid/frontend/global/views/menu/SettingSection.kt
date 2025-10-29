@@ -1,6 +1,7 @@
 package com.dawid.frontend.global.views.menu
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -11,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -25,7 +27,10 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 @Composable
 fun SettingsSection(currentRoute: String?, navController: NavController) {
     var expanded by remember { mutableStateOf(false) }
-
+    val bgColor =
+        if (currentRoute == Screen.Setting.route) CustomFrontendTheme.colors.accent.copy(alpha = 0.15f) else Color.Transparent
+    val textColor =
+        if (currentRoute == Screen.Setting.route) CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.defaultText
     val settingsItems = listOf(
         mapOf(
             "title" to stringResource(R.string.account),
@@ -69,7 +74,8 @@ fun SettingsSection(currentRoute: String?, navController: NavController) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .background(color = bgColor),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -87,10 +93,7 @@ fun SettingsSection(currentRoute: String?, navController: NavController) {
                 Text(
                     stringResource(R.string.settings),
                     fontWeight = FontWeight.SemiBold,
-                    color = if (currentRoute == Screen.Setting.route)
-                        CustomFrontendTheme.colors.accent
-                    else
-                        CustomFrontendTheme.colors.defaultText
+                    color = textColor
                 )
             }
             IconButton(onClick = { expanded = !expanded }) {
@@ -108,6 +111,10 @@ fun SettingsSection(currentRoute: String?, navController: NavController) {
                     val title = item["title"] as String
                     val icon = item["icon"] as ImageVector
                     val route = item["route"] as String
+                    val bgColor =
+                        if (currentRoute == route) CustomFrontendTheme.colors.accent.copy(alpha = 0.15f) else Color.Transparent
+                    val textColor =
+                        if (currentRoute == route) CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.defaultText
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -115,7 +122,8 @@ fun SettingsSection(currentRoute: String?, navController: NavController) {
                             .clickable(
                                 enabled = true,
                                 onClick = { navController.navigate(route = route) })
-                            .padding(start = 56.dp, end = 16.dp),
+                            .padding(start = 56.dp, end = 16.dp)
+                            .background(color = bgColor),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -127,7 +135,7 @@ fun SettingsSection(currentRoute: String?, navController: NavController) {
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = title,
-                            color = CustomFrontendTheme.colors.defaultText,
+                            color = textColor,
                             fontSize = 14.sp
                         )
                     }
