@@ -13,9 +13,9 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BaseScreen(
-    primaryScreenName: String,
     navController: NavController,
-    topTitle: String,
+    primaryScreenName: String = "",
+    topTitle: String = "",
     content: @Composable (Modifier) -> Unit,
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null
