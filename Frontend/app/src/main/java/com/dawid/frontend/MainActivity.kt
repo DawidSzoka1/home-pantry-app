@@ -68,5 +68,5 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    PrivacySettingsScreen(rememberNavController())
+    NotificationsScreen(rememberNavController())
 }
