@@ -2,7 +2,6 @@ package com.dawid.frontend.privacySettings.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdsClick
@@ -22,10 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
-import com.dawid.frontend.ui.theme.CustomLightColorSchema
 
 @Composable
 fun PrivacySettingsScreen(
@@ -38,6 +37,7 @@ fun PrivacySettingsScreen(
     val deleteColor = Color(0xFFFF3B30)
 
     BaseScreen(
+        primaryScreenName = "Zarzadzaj prywatnoscia",
         navController = navController,
         content = { modifier ->
             Column(
@@ -130,7 +130,7 @@ fun PrivacySettingsScreen(
                 }
                 Spacer(Modifier.height(32.dp))
                 TextButton(
-                    onClick = { /* TODO: Otwórz politykę prywatności */ },
+                    onClick = { navController.navigate(Screen.PrivacyPolicy.route) },
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text(

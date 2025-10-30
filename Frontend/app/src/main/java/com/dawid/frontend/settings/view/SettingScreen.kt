@@ -74,7 +74,8 @@ fun SettingScreen(
                 item {
                     SettingItem(
                         icon = Icons.Outlined.Notifications,
-                        title = stringResource(R.string.notifications)
+                        title = stringResource(R.string.notifications),
+                        onClick = { navController.navigate(route = Screen.Notification.route) }
                     )
                 }
                 item {

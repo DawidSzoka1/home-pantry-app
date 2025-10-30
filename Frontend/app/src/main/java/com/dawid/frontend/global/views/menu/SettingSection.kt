@@ -40,7 +40,7 @@ fun SettingsSection(currentRoute: String?, navController: NavController) {
         mapOf(
             "title" to stringResource(R.string.notifications),
             "icon" to Icons.Outlined.Notifications,
-            "route" to Screen.Account.route
+            "route" to Screen.Notification.route
         ),
         mapOf(
             "title" to stringResource(R.string.help_and_support),
@@ -56,6 +56,12 @@ fun SettingsSection(currentRoute: String?, navController: NavController) {
             "title" to stringResource(R.string.privacy_policy),
             "icon" to Icons.Outlined.PrivacyTip,
             "route" to Screen.PrivacyPolicy.route
+        ),
+        mapOf(
+            "title" to "Privacy Settings",
+            "icon" to Icons.Outlined.AdminPanelSettings,
+            "route" to Screen.PrivacySettings.route
+
         ),
         mapOf(
             "title" to stringResource(R.string.term_of_use),

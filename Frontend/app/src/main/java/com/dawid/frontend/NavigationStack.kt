@@ -29,7 +29,9 @@ import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
+import com.dawid.frontend.notifications.view.NotificationsScreen
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
+import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
@@ -114,6 +116,14 @@ fun NavigationStack(
         composable(route = Screen.DailyMacro.route) {
             val viewModel: DailyMacroViewModel = viewModel()
             DailyMacroScreen(viewModel, navController)
+        }
+
+        composable(route = Screen.Notification.route) {
+            NotificationsScreen(navController)
+        }
+
+        composable(route = Screen.PrivacySettings.route) {
+            PrivacySettingsScreen(navController)
         }
     }
 }

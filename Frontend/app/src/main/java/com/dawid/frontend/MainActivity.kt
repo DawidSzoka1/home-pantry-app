@@ -22,6 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.notifications.view.NotificationsScreen
+import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
 import com.dawid.frontend.ui.theme.FrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
@@ -65,4 +68,5 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
+    PrivacySettingsScreen(rememberNavController())
 }
