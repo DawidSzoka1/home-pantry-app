@@ -16,7 +16,7 @@
     <string name="settings">Settings</string>
     <string name="inventory">Inventory</string>
     <string name="inventories">Inventory</string>
-    <string name="inventory_item">Items</string>
+    <string name="inventory_item">Products</string>
     <string name="stats">Stats</string>
     <string name="profile">Profile</string>
     <string name="scan">Scan</string>
@@ -105,4 +105,26 @@
         contributions that made this app possible.
         Your passion and commitment inspire us every day.</string>
     <string name="privacy_policy">Privacy Policy</string>
+<!--   index strings -->
+    <string name="see_all">See all</string>
+    <string name="recipes_for_you">Recipes for you</string>
+    <string name="see_recipe">See recipe</string>
+    <string name="macro_for_today">Your macro for today</string>
+    <string name="protein">Protein</string>
+    <string name="fat">Fat</string>
+    <string name="carbohydrates">Carbohydrates</string>
+    <string name="set_or_edit_goals">Set/Edit goals</string>
+    <string name="stock_status">Stock status</string>
+    <string name="add_or_scan">Add/Scan</string>
+    <string name="menu">Menu</string>
+    <string name="create_recipe">Creating Recipes</string>
+    <string name="daily_macro">Daily Macro</string>
+    <string name="macro_history">Macro History</string>
+    <string name="inventory_history">Inventory History</string>
+    <!-- daily macro strings  -->
+    <string name="set_daily_goals">Set daily goals</string>
+    <string name="kcal_daily">Daily calories</string>
+    <string name="save_goals">Save goals</string>
+    <string name="complete_macro">Complete macro</string>
+    <string name="eaten_products_recipes">Products and recipes consumed</string>
 </resources>

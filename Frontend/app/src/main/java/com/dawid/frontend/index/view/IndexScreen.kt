@@ -1,19 +1,33 @@
 package com.dawid.frontend.index.view
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Inventory
-import androidx.compose.material.icons.filled.Liquor
-import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.Screen
 import com.dawid.frontend.R
-import com.dawid.frontend.index.controller.IndexItem
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.index.controller.IndexViewModel
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.WhiteText
 
 
 @Composable
@@ -21,31 +35,27 @@ fun IndexScreen(
     indexViewModel: IndexViewModel = IndexViewModel(),
     navController: NavController = rememberNavController()
 ) {
-    val items = listOf(
-        IndexItem(
-            stringResource(R.string.inventory),
-            Icons.Default.Inventory,
-            { navController.navigate(route = Screen.Inventory.route) },
-            subtitle = stringResource(R.string.inventory)
-
+    // later get from api
+    val recipes = listOf(
+        Recipe(
+            "Sałatka z kurczakiem", "150 kcal",
+            "https://lh3.googleusercontent.com/aida-public/AB6AXuBU2FR12IAAIpYPusjjiResMBGfmXN_AYAa-ZTbnecmYqJXO5cKzL6nlVEEBrMzktf4fZSSwJGUAE8s0Ze1ZGvniU7ngd9Jm7jCx7xbeKqxtQ9up-UkbOHOEsodS-s5XSxu7Z4rJF-fQRhlzIQVcRvk1uvgQ-UZ21f9i-B5P8cMkdWT0WYH-FWNUjby_hVIaOgKmoTO_EI5zcf1QMBl52vBgATzScGju3LTqSqId6w0d91JMXbzAfZ3YtTpER1XIhXIOxUyxtJ5zcDa"
         ),
-        IndexItem(
-            stringResource(R.string.inventory_item),
-            Icons.Default.Liquor,
-            { navController.navigate(route = Screen.InventoryItem.route) },
-            subtitle = stringResource(R.string.inventory)
+        Recipe(
+            "Pikantne curry", "450 kcal",
+            "https://lh3.googleusercontent.com/aida-public/AB6AXuA-EAQ4sBt97X8ERS99VAX2LBf4M6C-4qZg4SUHGiV8lQHvIRxS1iPTmnAj8dXtLo94uKn6msAEjqFAMj8XpQL38Jve009GJ-MDwkM_7qCd58iUkCXrqyvjDNJkvuRjYiyXKGSV3CZo-Hn_HyrfyNqRMpLPg55Oll0Hh3V4hWGbG2dbJZTIphd7m62Afa0CtilJCQqY-3qDea8rtiWB17ffJpR2Vhg5vdWcHsgV2pgpr6IcLrTIsmNkOKl0y7X2rc0agWwwI-R-oXcC"
         ),
-        IndexItem(
-            stringResource(R.string.recipe),
-            Icons.Default.PieChart,
-            { navController.navigate(route = Screen.Recipe.route) },
-            subtitle = stringResource(R.string.recipe)
+        Recipe(
+            "Owsianka z jagodami", "300 kcal",
+            "https://lh3.googleusercontent.com/aida-public/AB6AXuAQwDqQWEojZsnxi19zP2rXXt366_YF2ZH364iFUnse7WxzJQoYHIm7ffs9TBpCTtAH6TEUY1OxvpJQsw2GDQJ8UXtIX5NXNPQ7c43J2NEmdB6kxcVnYtxbsH6uLQaspJzM_usR4mk-09GAMP4hVwRczRhXdju5sqQLt_6lzdol0aT9igNvpGzDnK9tOJzBSbEtJ8ySCm3Yl86pVOQCauKoSg91skZSicbXs5uap76rjSkE-6y1LzYv14p3CiMYKIB-Zmwby_uHmPKO"
         ),
-        IndexItem(
-            stringResource(R.string.settings),
-            Icons.Default.Settings,
-            { navController.navigate(route = Screen.Setting.route) },
-            subtitle = stringResource(R.string.inventory)
+        Recipe(
+            "Tosty z awokado", "250 kcal",
+            "https://images.unsplash.com/photo-1604908176997-3b2f3b9a93d5"
+        ),
+        Recipe(
+            "Smoothie truskawkowe", "180 kcal",
+            "https://images.unsplash.com/photo-1572441710534-680b41d4b88e"
         )
     )
 
@@ -57,7 +67,51 @@ fun IndexScreen(
             IndexTopBar { navController.navigate(Screen.Setting.route) }
         },
         content = { modifier ->
-            IndexContent(indexData = items, modifier = modifier)
+            Column(
+                modifier = modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
+            ) {
+
+                MacroSection()
+
+                Spacer(Modifier.height(24.dp))
+
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            stringResource(R.string.stock_status),
+                            color = CustomFrontendTheme.colors.defaultText,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Masz 3 produkty, które wkrótce się przeterminują",
+                            color = CustomFrontendTheme.colors.defaultText.copy(0.7f),
+                            fontSize = 14.sp
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = {},
+                            colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+                        ) {
+                            Text(stringResource(R.string.add_or_scan), color = WhiteText)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(24.dp))
+
+                RecipesSection(
+                    recipes = recipes, navController = navController
+                )
+            }
         }
     )
 }
