@@ -1,7 +1,6 @@
 package com.dawid.frontend.inventoryItem.view
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.ProductionQuantityLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
