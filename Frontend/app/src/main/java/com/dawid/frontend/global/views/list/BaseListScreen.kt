@@ -22,7 +22,8 @@ inline fun <reified T> BaseListScreen(
     noinline cardCompose: @Composable (item: T, modifier: Modifier, onClick: () -> Unit) -> Unit,
     noinline onEmptyButtonClick: (() -> Unit)? = null,
     isEmpty: Boolean = true,
-    navController: NavController = rememberNavController()
+    navController: NavController = rememberNavController(),
+    noinline onAddClick: () -> Unit = {}
 ) {
 
     BaseScreen(
@@ -41,5 +42,6 @@ inline fun <reified T> BaseListScreen(
                 onButtonClick = onEmptyButtonClick
             )
         },
+        onAddClick = onAddClick
     )
 }

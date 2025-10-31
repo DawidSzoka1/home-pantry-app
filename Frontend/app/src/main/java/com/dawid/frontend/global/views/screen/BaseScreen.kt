@@ -25,7 +25,8 @@ fun BaseScreen(
     topTitle: String = "",
     content: @Composable (Modifier) -> Unit,
     topBar: (@Composable () -> Unit)? = null,
-    bottomBar: (@Composable () -> Unit)? = null
+    bottomBar: (@Composable () -> Unit)? = null,
+    onAddClick: () -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -47,7 +48,7 @@ fun BaseScreen(
                         topTitle,
                         CustomFrontendTheme.colors.itemCard,
                         CustomFrontendTheme.colors.defaultText,
-                        CustomFrontendTheme.colors.textPrimary
+                        onAddClick = onAddClick
                     )
                 }),
             bottomBar = (bottomBar
