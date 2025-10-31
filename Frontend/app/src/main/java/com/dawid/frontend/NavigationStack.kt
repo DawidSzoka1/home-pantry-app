@@ -1,7 +1,6 @@
 package com.dawid.frontend
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -27,11 +26,14 @@ import com.dawid.frontend.auth.register.view.RegisterScreen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
+import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
 import com.dawid.frontend.notifications.view.NotificationsScreen
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
+import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
+import com.dawid.frontend.recipe.add.view.RecipeAddScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
@@ -44,6 +46,7 @@ fun NavigationStack(
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
+    val context = LocalContext.current
     NavHost(
         navController = navController,
         startDestination = Screen.DailyMacro.route,
@@ -67,7 +70,6 @@ fun NavigationStack(
             InventoryScreen(viewModel, navController)
         }
         composable(route = Screen.Setting.route) {
-            val context = LocalContext.current
             val viewModel: SettingsViewModel = viewModel(
                 factory = SettingsViewModelFactory(context)
             )
@@ -124,6 +126,11 @@ fun NavigationStack(
 
         composable(route = Screen.PrivacySettings.route) {
             PrivacySettingsScreen(navController)
+        }
+
+        composable (route = Screen.RecipeAdd.route){
+            val viewModel: RecipeAddViewModel = viewModel()
+            RecipeAddScreen(viewModel, navController, PermissionDataStore(context))
         }
     }
 }

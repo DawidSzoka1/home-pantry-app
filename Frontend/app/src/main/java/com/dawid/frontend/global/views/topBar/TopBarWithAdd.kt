@@ -9,6 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,9 +23,15 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBarWithAdd(onClick: () -> Unit, title: String, backgroundColor: Color, textColor: Color, textPrimary: Color) {
+fun TopBarWithAdd(
+    onClick: () -> Unit,
+    title: String,
+    backgroundColor: Color,
+    textColor: Color,
+    onAddClick: () -> Unit = {}
+) {
     CenterAlignedTopAppBar(
-        title = { Text(title ) },
+        title = { Text(title) },
         navigationIcon = {
             IconButton(onClick = onClick) {
                 Icon(
@@ -35,13 +42,17 @@ fun TopBarWithAdd(onClick: () -> Unit, title: String, backgroundColor: Color, te
             }
         },
         actions = {
-            Text(
-                text = stringResource(R.string.add),
-                color = CustomFrontendTheme.colors.accent,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                modifier = Modifier.padding(end = 16.dp)
-            )
+            TextButton(
+                onClick = { onAddClick() }
+            ) {
+                Text(
+                    text = stringResource(R.string.add),
+                    color = CustomFrontendTheme.colors.accent,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    modifier = Modifier.padding(end = 16.dp)
+                )
+            }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = backgroundColor,

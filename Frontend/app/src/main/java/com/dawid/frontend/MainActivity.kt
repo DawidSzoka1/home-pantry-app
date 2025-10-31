@@ -9,7 +9,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,9 +21,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.navigation.compose.rememberNavController
-import com.dawid.frontend.notifications.view.NotificationsScreen
-import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
+import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.global.permission.PermissionRequester
 import com.dawid.frontend.ui.theme.FrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
@@ -51,7 +49,7 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
     }
-
+    val permissionDataStore = PermissionDataStore(LocalContext.current)
     FrontendTheme(darkTheme = isDarkTheme, context = context) {
         val colors = LocalFrontendColors.current
         Surface(
@@ -59,6 +57,7 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
                 .fillMaxSize(),
             color = colors.background
         ) {
+            PermissionRequester(permissionDataStore)
             NavigationStack()
         }
 
@@ -68,5 +67,4 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    NotificationsScreen(rememberNavController())
 }

@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.list.BaseListScreen
 import com.dawid.frontend.recipe.controller.RecipeViewModel
 
@@ -25,11 +26,12 @@ fun RecipeScreen(
         description = "Zacznij od dodania swojego pierwszego przepisu.",
         buttonText = "Dodaj pierwszy przepis",
         icon = Icons.Outlined.RestaurantMenu,
-        cardCompose = {recipe, modifier, onClick ->
+        cardCompose = { recipe, modifier, onClick ->
             RecipeItemCard(recipe)
         },
         onEmptyButtonClick = {},
         isEmpty = true,
-        navController = navController
+        navController = navController,
+        onAddClick = { navController.navigate(route = Screen.RecipeAdd.route) }
     )
 }
