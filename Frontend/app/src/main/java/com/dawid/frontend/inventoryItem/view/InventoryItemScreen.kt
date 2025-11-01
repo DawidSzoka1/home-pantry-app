@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.list.BaseListScreen
 import com.dawid.frontend.inventoryItem.controller.InventoryItemViewModel
 
@@ -30,6 +31,7 @@ fun InventoryItemScreen(
         },
         onEmptyButtonClick = {},
         isEmpty = inventoryItemState.isEmpty,
-        navController = navController
+        navController = navController,
+        onAddClick = { navController.navigate(Screen.InventoryItemAdd.route) }
     )
 }

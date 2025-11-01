@@ -1,10 +1,13 @@
 package com.dawid.frontend.global.views.addViews
 
+import android.graphics.drawable.Icon
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -22,8 +25,9 @@ fun CustomTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    modifier: Modifier,
-    singleLine: Boolean = true
+    modifier: Modifier = Modifier,
+    singleLine: Boolean = true,
+    keyboardOptions: KeyboardOptions? = null,
 ) {
     Column {
         Text(
@@ -42,6 +46,7 @@ fun CustomTextField(
                     color = CustomFrontendTheme.colors.textSecondary
                 )
             },
+            keyboardOptions = keyboardOptions ?: KeyboardOptions(),
             singleLine = singleLine,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = CustomFrontendTheme.colors.itemCard,
@@ -54,7 +59,7 @@ fun CustomTextField(
             ),
             shape = RoundedCornerShape(12.dp),
             modifier = modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         )
     }
 }

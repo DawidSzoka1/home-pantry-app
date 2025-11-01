@@ -27,6 +27,7 @@ import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.inventoryItem.add.view.InventoryItemAddScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
 import com.dawid.frontend.notifications.view.NotificationsScreen
@@ -131,6 +132,10 @@ fun NavigationStack(
         composable (route = Screen.RecipeAdd.route){
             val viewModel: RecipeAddViewModel = viewModel()
             RecipeAddScreen(viewModel, navController, PermissionDataStore(context))
+        }
+
+        composable(route = Screen.InventoryItemAdd.route) {
+            InventoryItemAddScreen(navController, PermissionDataStore(context))
         }
     }
 }

@@ -11,6 +11,7 @@ sealed class Screen(val route: String) {
     object Inventory : Screen("inventory_screen")
     object Setting : Screen("setting_screen")
     object InventoryItem : Screen("inventory_item_screen")
+    object InventoryItemAdd : Screen("inventory_item_add_screen")
     object Recipe : Screen("recipe_screen")
     object RecipeAdd : Screen("recipe_add_screen")
     object Account : Screen("account_screen")
