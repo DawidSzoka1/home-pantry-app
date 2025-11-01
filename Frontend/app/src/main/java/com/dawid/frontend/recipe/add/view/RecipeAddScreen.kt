@@ -29,6 +29,7 @@ import coil.compose.AsyncImage
 import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.global.permission.PermissionManager
 import com.dawid.frontend.global.views.addViews.AddBottomBar
+import com.dawid.frontend.global.views.addViews.AddImage
 import com.dawid.frontend.global.views.addViews.CustomTextField
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
@@ -42,14 +43,6 @@ fun RecipeAddScreen(
     permissionDataStore: PermissionDataStore
 ) {
     val recipeAddUiState by recipeAddViewModel.recipeAddState.collectAsState()
-    val context = LocalContext.current
-    val permissionGranted by permissionDataStore.imagePermissionGranted.collectAsState(initial = false)
-
-    val imagePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri ->
-        uri?.let { recipeAddViewModel.updateImage(it) }
-    }
     BaseScreen(
         navController = navController,
         primaryScreenName = "Recipe Add",
@@ -62,87 +55,11 @@ fun RecipeAddScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(
-                                2.dp,
-                                CustomFrontendTheme.colors.accent,
-                                RoundedCornerShape(12.dp)
-                            )
-                            .padding(vertical = 40.dp, horizontal = 24.dp)
-                    ) {
-                        Text(
-                            "Dodaj zdjęcie przepisu",
-                            color = CustomFrontendTheme.colors.defaultText,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            "Kliknij, aby przesłać lub zrobić zdjęcie",
-                            color = CustomFrontendTheme.colors.textSecondary,
-                            fontSize = 13.sp,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
-                        )
-                        if (recipeAddUiState.imageUri != null) {
-                            AsyncImage(
-                                model = recipeAddUiState.imageUri,
-                                contentDescription = "Podgląd zdjęcia",
-                                modifier = Modifier
-                                    .size(180.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .border(
-                                        2.dp,
-                                        CustomFrontendTheme.colors.accent.copy(alpha = 0.5f),
-                                        RoundedCornerShape(12.dp)
-                                    ),
-                                contentScale = ContentScale.Crop
-                            )
-
-                            Text(
-                                "Kliknij przycisk, aby zmienić zdjęcie",
-                                color = CustomFrontendTheme.colors.textSecondary,
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(top = 8.dp)
-                            )
-
-                            Spacer(Modifier.height(20.dp))
-                        }
-                        Button(
-                            onClick = {
-                                if (permissionGranted && PermissionManager.hasImagePermission(
-                                        context
-                                    )
-                                ) {
-                                    imagePicker.launch("image/*")
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        "Brak uprawnień do zdjęć",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.itemCard),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.height(40.dp)
-                        ) {
-                            Icon(
-                                Icons.Outlined.AddAPhoto,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                                tint = CustomFrontendTheme.colors.defaultText
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                "Dodaj zdjęcie",
-                                color = CustomFrontendTheme.colors.defaultText,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                    AddImage(
+                        recipeAddUiState.imageUri,
+                        permissionDataStore
+                    ){ uri ->
+                        recipeAddViewModel.updateImage(uri)
                     }
                 }
 
