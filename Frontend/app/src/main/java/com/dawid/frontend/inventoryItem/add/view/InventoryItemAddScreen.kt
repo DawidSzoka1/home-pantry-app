@@ -1,80 +1,43 @@
 package com.dawid.frontend.inventoryItem.add.view
 
 
-import android.Manifest
 import android.app.DatePickerDialog
-import android.net.Uri
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil.compose.rememberAsyncImagePainter
 import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.global.views.addViews.AddImage
 import com.dawid.frontend.global.views.addViews.CustomTextField
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryItemAddScreen(
+    inventoryItemAddViewModel: InventoryItemAddViewModel,
     navController: NavController,
-    permissionDataStore: PermissionDataStore
+    permissionDataStore: PermissionDataStore,
 ) {
     val context = LocalContext.current
+    val inventoryItemAddState by inventoryItemAddViewModel.inventoryItemAddState.collectAsState()
 
-    var imageUri by remember { mutableStateOf<Uri?>(null) }
-    var name by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
-    var protein by remember { mutableStateOf("") }
-    var carbs by remember { mutableStateOf("") }
-    var fats by remember { mutableStateOf("") }
-    var expiryDate by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("szt") }
-    var warehouse by remember { mutableStateOf("") }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (!granted) {
-            Toast.makeText(context, "Brak uprawnień do zdjęć", Toast.LENGTH_SHORT).show()
-        }
-    }
 
-    val imagePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri ->
-        imageUri = uri
-    }
     BaseScreen(
         navController = navController,
         primaryScreenName = "Item add",
@@ -88,17 +51,17 @@ fun InventoryItemAddScreen(
             ) {
                 item {
                     AddImage(
-                        null,
+                        inventoryItemAddState.imageUri,
                         permissionDataStore
                     ) { uri ->
-//                        recipeAddViewModel.updateImage(uri)
+                        inventoryItemAddViewModel.updateState { copy(imageUri = uri) }
                     }
                 }
 
                 item {
                     CustomTextField(
-                        value = name,
-                        onValueChange = { name = it },
+                        value = inventoryItemAddState.name,
+                        onValueChange = { inventoryItemAddViewModel.updateState { copy(name = it) } },
                         modifier = Modifier.fillMaxWidth(),
                         title = "Nazwa produktu",
                         placeholder = "Wprowadż nazwę produktu",
@@ -106,8 +69,8 @@ fun InventoryItemAddScreen(
                 }
                 item {
                     CustomTextField(
-                        value = description,
-                        onValueChange = { description = it },
+                        value = inventoryItemAddState.description,
+                        onValueChange = { inventoryItemAddViewModel.updateState { copy(description = it) } },
                         modifier = Modifier.fillMaxWidth(),
                         title = "Opis",
                         placeholder = "Wprowadż opis produktu",
@@ -124,9 +87,18 @@ fun InventoryItemAddScreen(
                     )
 
 
-                    MacroField("Białko", protein) { protein = it }
-                    MacroField("Węgle", carbs) { carbs = it }
-                    MacroField("Tłuszcze", fats) { fats = it }
+                    MacroField(
+                        "Białko",
+                        inventoryItemAddState.protein
+                    ) { inventoryItemAddViewModel.updateState { copy(protein = it) } }
+                    MacroField(
+                        "Węgle",
+                        inventoryItemAddState.carbs
+                    ) { inventoryItemAddViewModel.updateState { copy(carbs = it) } }
+                    MacroField(
+                        "Tłuszcze",
+                        inventoryItemAddState.fats
+                    ) { inventoryItemAddViewModel.updateState { copy(fats = it) } }
 
                 }
                 item {
@@ -134,7 +106,7 @@ fun InventoryItemAddScreen(
                     val datePicker = DatePickerDialog(
                         context,
                         { _, year, month, day ->
-                            expiryDate = "$day.${month + 1}.$year"
+                            inventoryItemAddViewModel.updateState { copy(expiryDate = "$day.${month + 1}.$year") }
                         },
                         calendar.get(Calendar.YEAR),
                         calendar.get(Calendar.MONTH),
@@ -148,7 +120,7 @@ fun InventoryItemAddScreen(
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
-                        value = expiryDate,
+                        value = inventoryItemAddState.expiryDate,
                         onValueChange = {},
                         modifier = Modifier
                             .fillMaxWidth()
@@ -163,22 +135,22 @@ fun InventoryItemAddScreen(
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = amount,
-                            onValueChange = { amount = it },
+                            value = inventoryItemAddState.amount,
+                            onValueChange = { inventoryItemAddViewModel.updateState { copy(amount = it) } },
                             modifier = Modifier.weight(2f),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                         )
                         OutlinedTextField(
-                            value = unit,
-                            onValueChange = { unit = it },
+                            value = inventoryItemAddState.unit,
+                            onValueChange = { inventoryItemAddViewModel.updateState { copy(unit = it) } },
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
                 item {
                     CustomTextField(
-                        value = warehouse,
-                        onValueChange = { warehouse = it },
+                        value = inventoryItemAddState.warehouse,
+                        onValueChange = { inventoryItemAddViewModel.updateState { copy(warehouse = it) }},
                         title = "Magazyn docelowy",
                         placeholder = "Wybierz magazyn",
                         modifier = Modifier
