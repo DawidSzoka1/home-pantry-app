@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.dawid.frontend.R
 import com.dawid.frontend.global.views.list.BaseListScreen
@@ -20,10 +22,13 @@ fun InventoryScreen(
     inventoryViewModel: InventoryViewModel,
     navController: NavController = rememberNavController()
 ) {
+    val context = LocalContext.current
+    inventoryViewModel.getString = { it -> context.getString(it) }
     val inventoryState by inventoryViewModel.inventoryState.collectAsState()
-//    LaunchedEffect(Unit) {
-//        inventoryViewModel.loadData()
-//    }
+    LaunchedEffect(Unit) {
+        if (inventoryState.needRefresh)
+            inventoryViewModel.loadInventories()
+    }
     BaseListScreen(
         data = inventoryState.data,
         screenTitle = stringResource(R.string.inventory),

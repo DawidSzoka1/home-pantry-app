@@ -1,5 +1,7 @@
 package com.dawid.frontend
 
+import android.annotation.SuppressLint
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,15 +45,20 @@ import com.dawid.frontend.support.controller.SupportViewModel
 import com.dawid.frontend.support.view.SupportScreen
 import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
 
+@SuppressLint("ContextCastToActivity")
 @Composable
 fun NavigationStack(
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
+    val inventoryViewModel: InventoryViewModel =
+        viewModel(LocalContext.current as ComponentActivity)
+    val recipeViewModel: RecipeViewModel =
+        viewModel(LocalContext.current as ComponentActivity)
     NavHost(
         navController = navController,
-        startDestination = Screen.DailyMacro.route,
+        startDestination = Screen.Login.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -68,8 +75,7 @@ fun NavigationStack(
         }
 
         composable(route = Screen.Inventory.route) {
-            val viewModel: InventoryViewModel = viewModel()
-            InventoryScreen(viewModel, navController)
+            InventoryScreen(inventoryViewModel, navController)
         }
         composable(route = Screen.Setting.route) {
             val viewModel: SettingsViewModel = viewModel(
@@ -82,14 +88,10 @@ fun NavigationStack(
         }
         composable(route = Screen.InventoryItem.route) {
             val viewModel: InventoryItemViewModel = viewModel()
-            InventoryItemScreen(
-
-                viewModel, navController
-            )
+            InventoryItemScreen(viewModel, navController)
         }
         composable(route = Screen.Recipe.route) {
-            val viewModel: RecipeViewModel = viewModel()
-            RecipeScreen(viewModel, navController)
+            RecipeScreen(recipeViewModel = recipeViewModel, navController)
         }
         composable(route = Screen.Account.route) {
             val viewModel: AccountViewModel = viewModel()
