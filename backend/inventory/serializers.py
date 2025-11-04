@@ -1,6 +1,8 @@
 from rest_framework import serializers
+
 from . import models
 from products.serializers import ProductSerializer
+
 
 class InventorySerializer(serializers.ModelSerializer):
     class Meta:
