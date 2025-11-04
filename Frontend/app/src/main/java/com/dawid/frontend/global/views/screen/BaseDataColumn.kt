@@ -2,7 +2,6 @@ package com.dawid.frontend.global.views.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,25 +17,20 @@ inline fun <reified T> BaseDataColumn(
     modifier: Modifier,
     noinline cardCompose: @Composable (item: T, modifier: Modifier, onClick: () -> Unit) -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(CustomFrontendTheme.colors.background)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(
-                items = data,
-                key = { it.hashCode() }
-            ) { item ->
-                cardCompose(item,  modifier) {}
-            }
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CustomFrontendTheme.colors.background)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(
+            items = data,
+            key = { it.hashCode() }
+        ) { item ->
+            cardCompose(item, modifier) {}
         }
     }
+
 }

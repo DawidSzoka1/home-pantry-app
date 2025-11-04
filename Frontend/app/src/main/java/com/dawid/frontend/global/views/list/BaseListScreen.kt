@@ -1,11 +1,10 @@
 package com.dawid.frontend.global.views.list
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.global.views.screen.BaseDataColumn
@@ -31,16 +30,22 @@ inline fun <reified T> BaseListScreen(
         navController = navController,
         topTitle = screenTitle,
         content = { modifier ->
-            SearchBarWithFilter(modifier)
-            Spacer(Modifier.height(20.dp))
-            if (!isEmpty) BaseDataColumn(data, modifier, cardCompose) else EmptyList(
-                modifier = modifier,
-                title = title,
-                description = description,
-                buttonText = buttonText,
-                icon = icon,
-                onButtonClick = onEmptyButtonClick
-            )
+            Column(verticalArrangement = Arrangement.Top, modifier = modifier) {
+                SearchBarWithFilter(Modifier)
+
+                if (!isEmpty) BaseDataColumn(
+                    data,
+                    modifier = Modifier,
+                    cardCompose = cardCompose
+                ) else EmptyList(
+                    modifier = Modifier,
+                    title = title,
+                    description = description,
+                    buttonText = buttonText,
+                    icon = icon,
+                    onButtonClick = onEmptyButtonClick
+                )
+            }
         },
         onAddClick = onAddClick
     )
