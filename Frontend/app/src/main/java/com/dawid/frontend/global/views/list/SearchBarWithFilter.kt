@@ -1,5 +1,6 @@
 package com.dawid.frontend.global.views.list
 
+
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,9 +12,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
 
+@OptIn(FlowPreview::class)
 @Composable
-fun SearchBarWithFilter(modifier: Modifier) {
+fun SearchBarWithFilter(
+    modifier: Modifier,
+    onSortClick: () -> Unit = {},
+    onFilterClick: () -> Unit = {},
+    onSearch: (String) -> Unit = {},
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    LaunchedEffect(searchQuery) {
+        snapshotFlow { searchQuery }
+            .debounce(400)
+            .collect { text ->
+                if (text.length >= 2) {
+                    onSearch(text)
+                }
+            }
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -21,7 +41,6 @@ fun SearchBarWithFilter(modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        var searchQuery by remember { mutableStateOf("") }
 
         OutlinedTextField(
             value = searchQuery,
@@ -34,11 +53,23 @@ fun SearchBarWithFilter(modifier: Modifier) {
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
         )
-
         OutlinedIconButton(
-            onClick = { /* ustawienia filtrów */ },
+            onClick = { onSortClick() },
         ) {
-            Icon(Icons.Outlined.Tune, contentDescription = "Filtruj", tint= CustomFrontendTheme.colors.accent)
+            Icon(
+                Icons.Outlined.SwapVert,
+                contentDescription = "Sort",
+                tint = CustomFrontendTheme.colors.accent
+            )
+        }
+        OutlinedIconButton(
+            onClick = { onFilterClick() },
+        ) {
+            Icon(
+                Icons.Outlined.Tune,
+                contentDescription = "Filtr",
+                tint = CustomFrontendTheme.colors.accent
+            )
         }
     }
 }

@@ -22,7 +22,10 @@ inline fun <reified T> BaseListScreen(
     noinline onEmptyButtonClick: (() -> Unit)? = null,
     isEmpty: Boolean = true,
     navController: NavController = rememberNavController(),
-    noinline onAddClick: () -> Unit = {}
+    noinline onAddClick: () -> Unit = {},
+    noinline onSortClick: () -> Unit = {},
+    noinline onFilterClick: () -> Unit = {},
+    noinline onSearch: (String) -> Unit = {},
 ) {
 
     BaseScreen(
@@ -31,7 +34,12 @@ inline fun <reified T> BaseListScreen(
         topTitle = screenTitle,
         content = { modifier ->
             Column(verticalArrangement = Arrangement.Top, modifier = modifier) {
-                SearchBarWithFilter(Modifier)
+                SearchBarWithFilter(
+                    Modifier,
+                    onSearch = onSearch,
+                    onFilterClick = onFilterClick,
+                    onSortClick = onSortClick
+                )
 
                 if (!isEmpty) BaseDataColumn(
                     data,
