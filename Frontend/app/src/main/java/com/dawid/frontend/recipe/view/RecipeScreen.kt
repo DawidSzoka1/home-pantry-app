@@ -22,9 +22,9 @@ fun RecipeScreen(
     BaseListScreen(
         data = recipeUiState.data,
         screenTitle = stringResource(R.string.recipe),
-        title = "Brak przepisów",
-        description = "Zacznij od dodania swojego pierwszego przepisu.",
-        buttonText = "Dodaj pierwszy przepis",
+        title = stringResource(R.string.empty_recipe_title),
+        description = stringResource(R.string.empty_recipe_description),
+        buttonText = stringResource(R.string.empty_recipe_button),
         icon = Icons.Outlined.RestaurantMenu,
         cardCompose = { recipe, modifier, onClick ->
             RecipeItemCard(recipe)

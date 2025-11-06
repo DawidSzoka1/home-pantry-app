@@ -34,12 +34,6 @@ class InventoryViewModel(application: Application) : AndroidViewModel(applicatio
                 onError = { message ->
                 }
             )
-//            if (!response.isSuccessful) {
-//                return@launch
-//            }
-//            val body = response.body() as List<Inventory>
-//            _inventoryState.value = _inventoryState.value.copy(data = body)
-//            _inventoryState.value = _inventoryState.value.copy(isEmpty = body.isEmpty())
         }
     }
 }

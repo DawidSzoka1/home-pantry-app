@@ -32,9 +32,9 @@ fun InventoryScreen(
     BaseListScreen(
         data = inventoryState.data,
         screenTitle = stringResource(R.string.inventory),
-        title = "Brak magazynów",
-        description = "Zacznij od dodania swojego pierwszego magazynu, aby organizować produkty.",
-        buttonText = "Dodaj pierwszy magazyn",
+        title = stringResource(R.string.empty_inventory_title),
+        description = stringResource(R.string.empty_inventory_description),
+        buttonText = stringResource(R.string.empty_inventory_button),
         icon = Icons.Outlined.Inventory2,
         cardCompose = { inventory, modifier, onClick ->
              InventoryCard(inventory, modifier)

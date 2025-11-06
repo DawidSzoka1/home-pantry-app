@@ -39,8 +39,6 @@ fun NotificationsScreen(
     var limitExceeded by remember { mutableStateOf(true) }
     var newRecipes by remember { mutableStateOf(true) }
 
-    val sectionDivider = Color(0xFF2E4328)
-
     BaseScreen(
         navController = navController,
         primaryScreenName = stringResource(R.string.notifications),
@@ -64,7 +62,6 @@ fun NotificationsScreen(
                     ),
                     dividerColor = CustomFrontendTheme.colors.itemCard,
                     trackColor = CustomFrontendTheme.colors.itemCard,
-                    primaryColor = CustomFrontendTheme.colors.accent
                 )
 
                 NotificationSection(
@@ -85,7 +82,6 @@ fun NotificationsScreen(
                     ),
                     dividerColor = CustomFrontendTheme.colors.itemCard,
                     trackColor = CustomFrontendTheme.colors.itemCard,
-                    primaryColor = CustomFrontendTheme.colors.accent
                 )
 
                 NotificationSection(
@@ -100,7 +96,6 @@ fun NotificationsScreen(
                     ),
                     dividerColor = CustomFrontendTheme.colors.itemCard,
                     trackColor = CustomFrontendTheme.colors.itemCard,
-                    primaryColor = CustomFrontendTheme.colors.accent
                 )
             }
         },
@@ -113,8 +108,7 @@ fun NotificationSection(
     title: String,
     items: List<NotificationItem>,
     dividerColor: Color,
-    trackColor: Color,
-    primaryColor: Color
+    trackColor: Color
 ) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
@@ -128,8 +122,7 @@ fun NotificationSection(
         items.forEachIndexed { index, item ->
             NotificationToggleItem(
                 item = item,
-                trackColor = trackColor,
-                primaryColor = CustomFrontendTheme.colors.accent
+                trackColor = trackColor
             )
 
             if (index < items.lastIndex) {
@@ -153,8 +146,7 @@ data class NotificationItem(
 @Composable
 fun NotificationToggleItem(
     item: NotificationItem,
-    trackColor: Color,
-    primaryColor: Color
+    trackColor: Color
 ) {
     Row(
         modifier = Modifier
