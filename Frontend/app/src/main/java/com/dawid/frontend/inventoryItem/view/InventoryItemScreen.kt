@@ -27,10 +27,10 @@ fun InventoryItemScreen(
         buttonText = "Dodaj pierwszy produkt",
         icon = Icons.Outlined.ProductionQuantityLimits,
         cardCompose = { inventoryItem, modifier, onClick ->
-            InventoryItemCard(inventoryItem, modifier)
+            InventoryItemCard(inventoryItem, modifier, onClick)
         },
         onEmptyButtonClick = {},
-        isEmpty = inventoryItemState.isEmpty,
+        isEmpty = false,
         navController = navController,
         onAddClick = { navController.navigate(Screen.InventoryItemAdd.route) }
     )
