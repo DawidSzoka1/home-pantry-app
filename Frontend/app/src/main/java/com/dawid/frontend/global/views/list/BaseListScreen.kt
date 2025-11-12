@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.screen.BaseDataColumn
 import com.dawid.frontend.global.views.screen.BaseScreen
 
@@ -18,7 +19,7 @@ inline fun <reified T> BaseListScreen(
     description: String,
     buttonText: String,
     icon: ImageVector,
-    noinline cardCompose: @Composable (item: T, modifier: Modifier, onClick: () -> Unit) -> Unit,
+    noinline cardCompose: @Composable (item: T, modifier: Modifier, onClick: (String) -> Unit) -> Unit,
     noinline onEmptyButtonClick: (() -> Unit)? = null,
     isEmpty: Boolean = true,
     navController: NavController = rememberNavController(),
@@ -26,6 +27,7 @@ inline fun <reified T> BaseListScreen(
     noinline onSortClick: () -> Unit = {},
     noinline onFilterClick: () -> Unit = {},
     noinline onSearch: (String) -> Unit = {},
+    detailsScreen: Screen = Screen.Home,
 ) {
 
     BaseScreen(
@@ -44,7 +46,9 @@ inline fun <reified T> BaseListScreen(
                 if (!isEmpty) BaseDataColumn(
                     data,
                     modifier = Modifier,
-                    cardCompose = cardCompose
+                    cardCompose = cardCompose,
+                    navController = navController,
+                    detailsScreen = detailsScreen,
                 ) else EmptyList(
                     modifier = Modifier,
                     title = title,
