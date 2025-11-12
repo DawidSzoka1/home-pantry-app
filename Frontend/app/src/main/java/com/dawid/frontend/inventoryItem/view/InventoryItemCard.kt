@@ -29,13 +29,13 @@ import com.dawid.frontend.global.views.list.ImageIconSection
 
 
 @Composable
-fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick: () -> Unit) {
+fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick: (String) -> Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = true, onClick = onClick)
+            .clickable(enabled = true, onClick = { onClick(inventoryItem.id) })
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

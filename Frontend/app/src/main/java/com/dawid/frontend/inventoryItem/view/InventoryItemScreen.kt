@@ -32,6 +32,7 @@ fun InventoryItemScreen(
         onEmptyButtonClick = {},
         isEmpty = false,
         navController = navController,
-        onAddClick = { navController.navigate(Screen.InventoryItemAdd.route) }
+        onAddClick = { navController.navigate(Screen.InventoryItemAdd.route) },
+        detailsScreen = Screen.InventoryItemDetails
     )
 }

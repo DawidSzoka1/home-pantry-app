@@ -6,9 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.dawid.frontend.about.view.AboutScreen
 import com.dawid.frontend.passwordChange.view.PasswordChangeScreen
 import com.dawid.frontend.passwordChange.controller.PasswordChangeViewModel
@@ -31,6 +33,8 @@ import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
 import com.dawid.frontend.inventoryItem.add.view.InventoryItemAddScreen
+import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
+import com.dawid.frontend.inventoryItem.view.InventoryItemDetailsScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
 import com.dawid.frontend.notifications.view.NotificationsScreen
@@ -140,6 +144,20 @@ fun NavigationStack(
         composable(route = Screen.InventoryItemAdd.route) {
             val viewModel: InventoryItemAddViewModel = viewModel()
             InventoryItemAddScreen(viewModel, navController, PermissionDataStore(context))
+        }
+
+        composable(
+            route = Screen.InventoryItemDetails.route + "/{productId}",
+            arguments = listOf(navArgument("productId") {
+                type = NavType.StringType
+            })
+        ) { backStackEntry ->
+            val viewModel: InventoryItemDetailsViewModel = viewModel()
+            InventoryItemDetailsScreen(
+                backStackEntry.arguments?.getString("productId")!!,
+                viewModel,
+                navController
+            )
         }
     }
 }
