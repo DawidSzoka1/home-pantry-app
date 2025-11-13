@@ -19,6 +19,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     fun onSortChanged(selected: String) {
         _recipeState.value = _recipeState.value.copy(selectedSort = selected)
     }
+
     suspend fun getData() {
         handleApiResponse(
             call = {
@@ -39,7 +40,16 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
-    fun getRecipe(id: String){
-
+    suspend fun getRecipe(id: String) {
+        handleApiResponse(
+            call = { _apiInstance.getRecipeById(recipeId = id) },
+            onSuccess = { data ->
+                _recipeState.value = _recipeState.value.copy(
+                    recipeDetails = data
+                )
+            },
+            getString = getString,
+            onError = {}
+        )
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.recipe.controller.RecipeViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
@@ -47,7 +48,7 @@ fun RecipeDetailsScreen(recipeId: String, navController: NavController, viewMode
             "Świeżo mielony pieprz" to "do smaku"
         )
     }
-
+    val recipeDetails: Recipe = recipeUiState.recipeDetails!!
     BaseScreen(
         navController = navController,
         content = { modifier ->
@@ -59,7 +60,7 @@ fun RecipeDetailsScreen(recipeId: String, navController: NavController, viewMode
                 item {
                     Image(
                         painter = rememberAsyncImagePainter(
-                            "https://lh3.googleusercontent.com/aida-public/AB6AXuAos2NAx_o_McpRgM3acH1MvRNwuGTSEJR-aRx1DBD2JVVdnuLUlqPB6c24lbHToQ2qf0L5zRQy8okX6_CAnokbNdBaYxzLnvm0xbGoSXZkmHdh3tenKn1RK-tCwSqpjFZMS_ZyyE1FQAHjP2JxcWOAuLh74AdJpTyf9EcRam4wg5t6O3Zg9sybjTwI61uamOGmoFJD-WpeTg8HcZJQbPmcQbFIqO27irUOgx5yfiiXM_WlwECmqcXBpChGDt0cmtU2ifLDTIOTiEuY"
+                            recipeDetails.imageUrl
                         ),
                         contentDescription = "Spaghetti Carbonara",
                         modifier = Modifier
@@ -71,20 +72,21 @@ fun RecipeDetailsScreen(recipeId: String, navController: NavController, viewMode
                     )
 
                     Text(
-                        text = "Spaghetti Carbonara",
+                        text = recipeDetails.name,
                         color = CustomFrontendTheme.colors.defaultText,
                         fontWeight = FontWeight.Bold,
                         fontSize = MaterialTheme.typography.headlineMedium.fontSize,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
 
-                    Text(
-                        text = "Klasyczny włoski makaron z kremowym sosem na bazie jajek, boczku i sera Pecorino. " +
-                                "Szybkie i niezwykle smaczne danie prosto z Rzymu. Idealny na szybki obiad lub kolację.",
-                        color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f),
-                        fontSize = MaterialTheme.typography.bodyLarge.fontSize,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
+                    recipeDetails.description?.let {
+                        Text(
+                            text = it,
+                            color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f),
+                            fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
 
                     Text(
                         text = "Składniki",

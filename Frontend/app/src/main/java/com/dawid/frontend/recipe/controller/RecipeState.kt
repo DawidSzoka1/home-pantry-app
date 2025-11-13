@@ -7,4 +7,5 @@ data class RecipeState(
     val needRefresh: Boolean = true,
     val isEmpty: Boolean = true,
     val selectedSort: String = "",
+    val recipeDetails: Recipe? = null,
 )

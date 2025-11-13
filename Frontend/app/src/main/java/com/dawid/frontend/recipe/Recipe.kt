@@ -14,3 +14,9 @@ data class Recipe(
     val last_used_at: Date?,
     val ingredients: List<Int>?,
 )
+
+
+data class RecipeDetails(
+    val recipe: Recipe,
+    //TODO add all needed fields
+)
