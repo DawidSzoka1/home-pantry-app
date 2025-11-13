@@ -25,4 +25,5 @@ sealed class Screen(val route: String) {
     object PrivacySettings : Screen("privacy_settings_screen")
     object DailyMacro : Screen("daily_macro_screen")
     object InventoryItemDetails : Screen("inventory_item_details_screen")
+    object RecipeDetails : Screen("recipe_details_screen")
 }

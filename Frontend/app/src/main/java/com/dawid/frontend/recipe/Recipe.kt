@@ -3,6 +3,7 @@ package com.dawid.frontend.recipe
 import java.util.Date
 
 data class Recipe(
+    val id: String,
     val name: String,
     val description: String?,
     val imageUrl: String?,
