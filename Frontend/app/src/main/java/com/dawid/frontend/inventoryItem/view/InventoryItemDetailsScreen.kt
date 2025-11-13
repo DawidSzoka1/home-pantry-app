@@ -2,6 +2,7 @@ package com.dawid.frontend.inventoryItem.view
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -65,22 +66,18 @@ fun InventoryItemDetailsScreen(
                 Spacer(Modifier.height(16.dp))
 
                 DetailRow(icon = Icons.Outlined.Inventory2, label = "Ilośc", value = "15 szt.")
-                DetailRow(
-                    icon = Icons.Outlined.Place,
-                    label = "Lokalizacja",
-                    value = "Regał A, Półka 3"
-                )
 
-
-                DetailRow(
-                    icon = Icons.Outlined.CalendarMonth,
-                    label = "Data ważności",
-                    value = "20.08.2025"
-                )
                 DetailRow(
                     icon = Icons.Outlined.Description,
                     label = "Opis",
                     value = "Pyszny baton oblany czekoladą, idealny jako przekąska po treningu."
+                )
+
+                BatchSection(primary = CustomFrontendTheme.colors.accent, onAddBatch = {})
+                DetailRow(
+                    icon = Icons.Outlined.CalendarMonth,
+                    label = "Data ważności",
+                    value = "20.08.2025"
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -232,6 +229,95 @@ fun BottomActionBar(primaryColor: Color, darkBackground: Color) {
                 Spacer(Modifier.width(6.dp))
                 Text("Wykorzystaj", fontWeight = FontWeight.Bold)
             }
+        }
+    }
+}
+@Composable
+fun BatchSection(primary: Color, onAddBatch: () -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Partie i lokalizacje",
+                color = Color.White.copy(alpha = 0.5f),
+                fontSize = MaterialTheme.typography.labelLarge.fontSize,
+                fontWeight = FontWeight.Bold
+            )
+            Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = null, tint = Color.White.copy(alpha = 0.7f))
+        }
+
+        Spacer(Modifier.height(8.dp))
+        BatchCard("Magazyn Główny", "8 szt.", "20.08.2025", "01.06.2024", primary, Icons.Outlined.Warehouse)
+        BatchCard("Spiżarnia", "7 szt.", "15.12.2024", "10.11.2023", primary, Icons.Outlined.Kitchen, warning = true)
+
+        OutlinedButton(
+            onClick = onAddBatch,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = primary
+            ),
+            border = ButtonDefaults.outlinedButtonBorder.copy(width = 1.dp, brush = SolidColor(primary.copy(alpha = 0.5f))),
+            shape = CircleShape
+        ) {
+            Icon(Icons.Outlined.AddCircle, null)
+            Spacer(Modifier.width(8.dp))
+            Text("Dodaj nową partię")
+        }
+    }
+}
+
+@Composable
+fun BatchCard(
+    location: String,
+    amount: String,
+    expiry: String,
+    added: String,
+    primary: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    warning: Boolean = false
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(CustomFrontendTheme.colors.background.copy(alpha = 0.7f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(CustomFrontendTheme.colors.background)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = primary.copy(alpha = 0.8f))
+                Spacer(Modifier.width(8.dp))
+                Text(location, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Medium)
+            }
+            Icon(Icons.Outlined.KeyboardArrowDown, null, tint = CustomFrontendTheme.colors.accent.copy(alpha = 0.7f))
+        }
+
+        Column(Modifier.padding(16.dp)) {
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text(amount, color = CustomFrontendTheme.colors.defaultText, fontWeight = FontWeight.Bold, fontSize = MaterialTheme.typography.titleMedium.fontSize)
+                if (warning) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Warning, null, tint = Color(0xFFFF9800), modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(expiry, color = Color(0xFFFF9800), fontSize = MaterialTheme.typography.bodySmall.fontSize)
+                    }
+                } else {
+                    Text(expiry, color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f), fontSize = MaterialTheme.typography.bodySmall.fontSize)
+                }
+            }
+            Text("Dodano: $added", color = CustomFrontendTheme.colors.textSecondary, fontSize = MaterialTheme.typography.labelSmall.fontSize)
         }
     }
 }
