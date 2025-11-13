@@ -38,4 +38,8 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
             }
         )
     }
+
+    fun getRecipe(id: String){
+
+    }
 }

@@ -9,4 +9,6 @@ interface RecipeService {
     @GET("recipes/")
     suspend fun getAllRecipes(): Response<List<Recipe>>
 
+    @GET("recipes/{recipeId}")
+    suspend fun getRecipe(): Response<Recipe>
 }

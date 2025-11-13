@@ -169,7 +169,8 @@ fun NavigationStack(
         ) { backStackEntry ->
             RecipeDetailsScreen(
                 recipeId = backStackEntry.arguments!!.getString("recipeId")!!,
-                navController = navController
+                navController = navController,
+                viewModel = recipeViewModel
             )
 
         }

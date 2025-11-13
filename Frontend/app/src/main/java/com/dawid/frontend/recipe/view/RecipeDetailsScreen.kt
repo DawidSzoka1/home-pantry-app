@@ -12,21 +12,32 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.*
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.recipe.controller.RecipeViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
-fun RecipeDetailsScreen(recipeId: String, navController: NavController) {
+fun RecipeDetailsScreen(recipeId: String, navController: NavController, viewModel: RecipeViewModel) {
+    val context = LocalContext.current
+    viewModel.getString = { it -> context.getString(it) }
+    val recipeUiState by viewModel.recipeState.collectAsState()
+    LaunchedEffect(recipeId) {
+        viewModel.getRecipe(recipeId)
+    }
     val ingredients = remember {
         listOf(
             "Makaron spaghetti" to "400 g",
