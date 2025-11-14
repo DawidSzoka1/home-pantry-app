@@ -42,6 +42,7 @@ import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
 import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import com.dawid.frontend.recipe.add.view.RecipeAddScreen
+import com.dawid.frontend.recipe.view.RecipeDetailsScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
@@ -62,7 +63,7 @@ fun NavigationStack(
         viewModel(LocalContext.current as ComponentActivity)
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = Screen.Login.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -158,6 +159,20 @@ fun NavigationStack(
                 viewModel,
                 navController
             )
+        }
+        composable(
+            route = Screen.RecipeDetails.route + "/{recipeId}",
+            arguments = listOf(
+                navArgument("recipeId") {
+                    type = NavType.StringType
+                })
+        ) { backStackEntry ->
+            RecipeDetailsScreen(
+                recipeId = backStackEntry.arguments!!.getString("recipeId")!!,
+                navController = navController,
+                viewModel = recipeViewModel
+            )
+
         }
     }
 }

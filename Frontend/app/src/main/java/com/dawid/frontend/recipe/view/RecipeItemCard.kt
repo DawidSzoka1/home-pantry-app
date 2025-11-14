@@ -22,22 +22,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dawid.frontend.global.views.list.ImageIconSection
+import com.dawid.frontend.global.views.list.ImageItemCard
 import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
 fun RecipeItemCard(
     recipe: Recipe,
+    onClick: (String) -> Unit
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(enabled = true) { }
+            .clickable(enabled = true) { onClick(recipe.id) }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ImageIconSection(Icons.Default.RamenDining, recipe.imageUrl)
+        ImageItemCard(Icons.Default.RamenDining, recipe.imageUrl)
 
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

@@ -20,6 +20,7 @@ inline fun <reified T> BaseListScreen(
     buttonText: String,
     icon: ImageVector,
     noinline cardCompose: @Composable (item: T, modifier: Modifier, onClick: (String) -> Unit) -> Unit,
+    detailsScreen: Screen,
     noinline onEmptyButtonClick: (() -> Unit)? = null,
     isEmpty: Boolean = true,
     navController: NavController = rememberNavController(),
@@ -27,7 +28,6 @@ inline fun <reified T> BaseListScreen(
     noinline onSortClick: () -> Unit = {},
     noinline onFilterClick: () -> Unit = {},
     noinline onSearch: (String) -> Unit = {},
-    detailsScreen: Screen = Screen.Home,
 ) {
 
     BaseScreen(

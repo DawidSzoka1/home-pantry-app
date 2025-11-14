@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.inventoryItem.controller.InventoryItem
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
-import com.dawid.frontend.global.views.list.ImageIconSection
+import com.dawid.frontend.global.views.list.ImageItemCard
 
 
 @Composable
@@ -39,8 +39,7 @@ fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick:
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ImageIconSection(Icons.Default.Inventory2, inventoryItem.image)
-
+        ImageItemCard(Icons.Default.Inventory2, inventoryItem.image)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
