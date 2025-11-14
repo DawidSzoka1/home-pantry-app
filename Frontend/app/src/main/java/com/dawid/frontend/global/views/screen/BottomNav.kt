@@ -39,6 +39,8 @@ fun BottomNav(
     val inventory = stringResource(R.string.inventory)
     val recipe = stringResource(R.string.recipe)
     val menu = "Menu"
+    val isMenuOnlyInMenu =
+        home != primaryScreenName && scan != primaryScreenName && inventory != primaryScreenName && recipe != primaryScreenName
     NavigationBar(containerColor = background) {
         BottomNavItem(
             home,
@@ -67,13 +69,13 @@ fun BottomNav(
             secondary,
             isSelected(inventory, primaryScreenName),
             primary
-        ){ navController.navigate(route = Screen.Inventory.route) }
+        ) { navController.navigate(route = Screen.Inventory.route) }
         BottomNavItem(
             menu,
             Icons.Outlined.Menu,
             secondary,
-            isSelected(inventory, primaryScreenName),
+            isMenuOnlyInMenu,
             primary
-        ){ scope.launch { drawerState.open() } }
+        ) { scope.launch { drawerState.open() } }
     }
 }

@@ -1,13 +1,16 @@
 package com.dawid.frontend
 
+import android.annotation.SuppressLint
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.dawid.frontend.about.view.AboutScreen
 import com.dawid.frontend.passwordChange.view.PasswordChangeScreen
 import com.dawid.frontend.passwordChange.controller.PasswordChangeViewModel
@@ -27,7 +30,19 @@ import com.dawid.frontend.auth.register.view.RegisterScreen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
+import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
+import com.dawid.frontend.inventoryItem.add.view.InventoryItemAddScreen
+import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
+import com.dawid.frontend.inventoryItem.view.InventoryItemDetailsScreen
+import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
+import com.dawid.frontend.macro.daily.view.DailyMacroScreen
+import com.dawid.frontend.notifications.view.NotificationsScreen
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
+import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
+import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
+import com.dawid.frontend.recipe.add.view.RecipeAddScreen
+import com.dawid.frontend.recipe.view.RecipeDetailsScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
@@ -35,14 +50,20 @@ import com.dawid.frontend.support.controller.SupportViewModel
 import com.dawid.frontend.support.view.SupportScreen
 import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
 
+@SuppressLint("ContextCastToActivity")
 @Composable
 fun NavigationStack(
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val inventoryViewModel: InventoryViewModel =
+        viewModel(LocalContext.current as ComponentActivity)
+    val recipeViewModel: RecipeViewModel =
+        viewModel(LocalContext.current as ComponentActivity)
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = Screen.Login.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -59,11 +80,9 @@ fun NavigationStack(
         }
 
         composable(route = Screen.Inventory.route) {
-            val viewModel: InventoryViewModel = viewModel()
-            InventoryScreen(viewModel, navController)
+            InventoryScreen(inventoryViewModel, navController)
         }
         composable(route = Screen.Setting.route) {
-            val context = LocalContext.current
             val viewModel: SettingsViewModel = viewModel(
                 factory = SettingsViewModelFactory(context)
             )
@@ -74,14 +93,10 @@ fun NavigationStack(
         }
         composable(route = Screen.InventoryItem.route) {
             val viewModel: InventoryItemViewModel = viewModel()
-            InventoryItemScreen(
-
-                viewModel, navController
-            )
+            InventoryItemScreen(viewModel, navController)
         }
         composable(route = Screen.Recipe.route) {
-            val viewModel: RecipeViewModel = viewModel()
-            RecipeScreen(viewModel, navController)
+            RecipeScreen(recipeViewModel = recipeViewModel, navController)
         }
         composable(route = Screen.Account.route) {
             val viewModel: AccountViewModel = viewModel()
@@ -107,6 +122,57 @@ fun NavigationStack(
         }
         composable(route = Screen.PrivacyPolicy.route) {
             PrivacyPolicyScreen(navController)
+        }
+
+        composable(route = Screen.DailyMacro.route) {
+            val viewModel: DailyMacroViewModel = viewModel()
+            DailyMacroScreen(viewModel, navController)
+        }
+
+        composable(route = Screen.Notification.route) {
+            NotificationsScreen(navController)
+        }
+
+        composable(route = Screen.PrivacySettings.route) {
+            PrivacySettingsScreen(navController)
+        }
+
+        composable(route = Screen.RecipeAdd.route) {
+            val viewModel: RecipeAddViewModel = viewModel()
+            RecipeAddScreen(viewModel, navController, PermissionDataStore(context))
+        }
+
+        composable(route = Screen.InventoryItemAdd.route) {
+            val viewModel: InventoryItemAddViewModel = viewModel()
+            InventoryItemAddScreen(viewModel, navController, PermissionDataStore(context))
+        }
+
+        composable(
+            route = Screen.InventoryItemDetails.route + "/{productId}",
+            arguments = listOf(navArgument("productId") {
+                type = NavType.StringType
+            })
+        ) { backStackEntry ->
+            val viewModel: InventoryItemDetailsViewModel = viewModel()
+            InventoryItemDetailsScreen(
+                backStackEntry.arguments?.getString("productId")!!,
+                viewModel,
+                navController
+            )
+        }
+        composable(
+            route = Screen.RecipeDetails.route + "/{recipeId}",
+            arguments = listOf(
+                navArgument("recipeId") {
+                    type = NavType.StringType
+                })
+        ) { backStackEntry ->
+            RecipeDetailsScreen(
+                recipeId = backStackEntry.arguments!!.getString("recipeId")!!,
+                navController = navController,
+                viewModel = recipeViewModel
+            )
+
         }
     }
 }

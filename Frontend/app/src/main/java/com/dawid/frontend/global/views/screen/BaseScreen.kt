@@ -20,12 +20,13 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BaseScreen(
-    primaryScreenName: String,
     navController: NavController,
-    topTitle: String,
+    primaryScreenName: String = "",
+    topTitle: String = "",
     content: @Composable (Modifier) -> Unit,
     topBar: (@Composable () -> Unit)? = null,
-    bottomBar: (@Composable () -> Unit)? = null
+    bottomBar: (@Composable () -> Unit)? = null,
+    onAddClick: () -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -47,7 +48,7 @@ fun BaseScreen(
                         topTitle,
                         CustomFrontendTheme.colors.itemCard,
                         CustomFrontendTheme.colors.defaultText,
-                        CustomFrontendTheme.colors.textPrimary
+                        onAddClick = onAddClick
                     )
                 }),
             bottomBar = (bottomBar

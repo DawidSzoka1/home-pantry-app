@@ -90,7 +90,9 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
         )
         MenuItem(
             icon = Icons.Outlined.PieChart,
-            label = stringResource(R.string.daily_macro)
+            label = stringResource(R.string.daily_macro),
+            selected = currentRoute == Screen.DailyMacro.route,
+            onClick = { navController.navigate(route = Screen.DailyMacro.route) }
         )
         MenuItem(
             icon = Icons.Outlined.BarChart,

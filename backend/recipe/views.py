@@ -20,7 +20,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = get_user_from_request(self.request)
-        return super().get_queryset().filter(Q(is_public=True) | Q(user=user))
+        return super().get_queryset().filter(Q(is_published=True) | Q(created_by=user))
 
 
 class IngredientViewSet(viewsets.ModelViewSet):

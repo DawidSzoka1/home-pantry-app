@@ -5,6 +5,12 @@ from . import tools
 
 class UserAuthentication(authentication.TokenAuthentication):
     def authenticate(self, request):
-        user = tools.get_user_from_request(request)
+        token = tools.get_token_from_request(request)
+        if not token:
+            return None
 
-        return user or None
+        user = tools.get_user_from_request(request)
+        if not user:
+            return None
+
+        return user, token

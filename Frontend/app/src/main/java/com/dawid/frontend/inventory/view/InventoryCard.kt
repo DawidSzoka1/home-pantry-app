@@ -28,9 +28,9 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
-fun InventoryCard(inventory: Inventory) {
+fun InventoryCard(inventory: Inventory, modifier: Modifier) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(CustomFrontendTheme.colors.itemCard, shape = MaterialTheme.shapes.medium)
             .padding(16.dp)

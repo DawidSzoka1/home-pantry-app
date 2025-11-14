@@ -1,19 +1,16 @@
 package com.dawid.frontend.inventoryItem.view
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ProductionQuantityLimits
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
+import com.dawid.frontend.global.views.list.BaseListScreen
 import com.dawid.frontend.inventoryItem.controller.InventoryItemViewModel
 
 @Composable
@@ -21,30 +18,21 @@ fun InventoryItemScreen(
     inventoryItemViewModel: InventoryItemViewModel,
     navController: NavController = rememberNavController()
 ) {
-
-    BaseScreen(
-        primaryScreenName = stringResource(R.string.inventory_item),
-        topTitle = stringResource(R.string.inventory_item_add),
+    val inventoryItemState by inventoryItemViewModel.inventoryItemState.collectAsState()
+    BaseListScreen(
+        data = inventoryItemState.data,
+        screenTitle = stringResource(R.string.inventory_item),
+        title = "Brak produktow",
+        description = "Zacznij od dodania swojego pierwszego produktu.",
+        buttonText = "Dodaj pierwszy produkt",
+        icon = Icons.Outlined.ProductionQuantityLimits,
+        cardCompose = { inventoryItem, modifier, onClick ->
+            InventoryItemCard(inventoryItem, modifier, onClick)
+        },
+        onEmptyButtonClick = {},
+        isEmpty = false,
         navController = navController,
-        content = { modifier ->
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                if (true) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.inventory_item_empty))
-                    }
-                } else {
-//                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-//                    items(inventoryState.data.size) { index ->
-//                        InventoryCard(inventory = inventoryState.data[index], onClick = {})
-//                    }
-//                }
-                }
-            }
-
-        }
+        onAddClick = { navController.navigate(Screen.InventoryItemAdd.route) },
+        detailsScreen = Screen.InventoryItemDetails
     )
 }
