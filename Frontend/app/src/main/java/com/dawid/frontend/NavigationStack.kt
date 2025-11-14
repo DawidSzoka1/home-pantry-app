@@ -63,7 +63,7 @@ fun NavigationStack(
         viewModel(LocalContext.current as ComponentActivity)
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = Screen.Login.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {

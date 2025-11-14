@@ -21,10 +21,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.global.permission.PermissionRequester
-import com.dawid.frontend.recipe.view.RecipeDetailsScreen
 import com.dawid.frontend.ui.theme.FrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
 
@@ -69,5 +67,4 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    RecipeDetailsScreen("1", rememberNavController())
 }
