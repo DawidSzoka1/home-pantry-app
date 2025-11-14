@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.list.BaseListScreen
 import com.dawid.frontend.inventory.controller.InventoryViewModel
 
@@ -41,6 +42,7 @@ fun InventoryScreen(
                       },
         onEmptyButtonClick = {},
         isEmpty = inventoryState.isEmpty,
-        navController = navController
+        navController = navController,
+        detailsScreen = Screen.Inventory
     )
 }
