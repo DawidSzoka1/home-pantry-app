@@ -50,13 +50,14 @@ fun RecipeScreen(
         buttonText = stringResource(R.string.empty_recipe_button),
         icon = Icons.Outlined.RestaurantMenu,
         cardCompose = { recipe, modifier, onClick ->
-            RecipeItemCard(recipe)
+            RecipeItemCard(recipe, onClick)
         },
         onEmptyButtonClick = {},
         isEmpty = recipeUiState.isEmpty,
         navController = navController,
         onAddClick = { navController.navigate(route = Screen.RecipeAdd.route) },
-        onSortClick = { showSortSheet = true}
+        onSortClick = { showSortSheet = true},
+        detailsScreen = Screen.RecipeDetails
     )
     if (showSortSheet) {
         SortBar(
