@@ -31,6 +31,7 @@ import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.inventory.view.InventoryAddScreen
 import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
 import com.dawid.frontend.inventoryItem.add.view.InventoryItemAddScreen
 import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
@@ -173,6 +174,12 @@ fun NavigationStack(
                 viewModel = recipeViewModel
             )
 
+        }
+
+        composable(
+            route = Screen.InventoryAdd.route
+        ) {
+            InventoryAddScreen(navController = navController)
         }
     }
 }
