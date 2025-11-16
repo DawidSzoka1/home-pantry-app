@@ -38,12 +38,11 @@ fun InventoryScreen(
         buttonText = stringResource(R.string.empty_inventory_button),
         icon = Icons.Outlined.Inventory2,
         cardCompose = { inventory, modifier, onClick ->
-            InventoryCard(inventory, modifier)
-        },
+             InventoryCard(inventory, modifier, onClick)
+                      },
         onEmptyButtonClick = {},
         isEmpty = inventoryState.isEmpty,
         navController = navController,
-        detailsScreen = Screen.Inventory,
-        onAddClick = { navController.navigate(route = Screen.InventoryAdd.route) }
+        detailsScreen = Screen.InventoryDetails
     )
 }

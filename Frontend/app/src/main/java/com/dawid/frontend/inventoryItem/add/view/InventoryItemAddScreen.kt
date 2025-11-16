@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.global.views.addViews.AddBottomBar
 import com.dawid.frontend.global.views.addViews.AddImage
 import com.dawid.frontend.global.views.addViews.CustomTextField
 import com.dawid.frontend.global.views.screen.BaseScreen
@@ -150,7 +151,7 @@ fun InventoryItemAddScreen(
                 item {
                     CustomTextField(
                         value = inventoryItemAddState.warehouse,
-                        onValueChange = { inventoryItemAddViewModel.updateState { copy(warehouse = it) }},
+                        onValueChange = { inventoryItemAddViewModel.updateState { copy(warehouse = it) } },
                         title = "Magazyn docelowy",
                         placeholder = "Wybierz magazyn",
                         modifier = Modifier
@@ -160,6 +161,7 @@ fun InventoryItemAddScreen(
 
         },
         topBar = { SimpleTopBar(navController = navController, title = "Item add") },
+        bottomBar = { AddBottomBar(title = "Dodaj przedmiot") { } }
     )
 }
 
