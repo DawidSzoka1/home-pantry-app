@@ -1,9 +1,19 @@
 package com.dawid.frontend.inventoryItem.view
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Kitchen
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.ui.*
@@ -11,6 +21,10 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -19,6 +33,7 @@ import coil.compose.AsyncImage
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
+import com.dawid.frontend.ui.theme.CustomDarkColorSchema
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,20 +78,6 @@ fun InventoryItemDetailsScreen(
                 )
 
                 Spacer(Modifier.height(16.dp))
-
-                DetailRow(icon = Icons.Outlined.Inventory2, label = "Ilośc", value = "15 szt.")
-                DetailRow(
-                    icon = Icons.Outlined.Place,
-                    label = "Lokalizacja",
-                    value = "Regał A, Półka 3"
-                )
-
-
-                DetailRow(
-                    icon = Icons.Outlined.CalendarMonth,
-                    label = "Data ważności",
-                    value = "20.08.2025"
-                )
                 DetailRow(
                     icon = Icons.Outlined.Description,
                     label = "Opis",
@@ -84,7 +85,8 @@ fun InventoryItemDetailsScreen(
                 )
 
                 Spacer(Modifier.height(16.dp))
-
+                ProductBatchesSection()
+                
                 Text(
                     text = "Makroskładniki",
                     color = Color(0x80FFFFFF),
@@ -171,6 +173,179 @@ fun DetailRow(icon: ImageVector, label: String, value: String) {
         }
     }
 }
+
+@Composable
+fun ProductBatchesSection() {
+    var expanded by remember { mutableStateOf(true) }
+    Column(Modifier.padding(16.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable(enabled = true) { expanded = !expanded },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Partie i lokalizacje",
+                color = CustomFrontendTheme.colors.textSecondary,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
+                contentDescription = if (expanded) "Zwiń" else "Rozwiń",
+                tint = CustomFrontendTheme.colors.accent.copy(alpha = 0.7f),
+                modifier = Modifier.size(28.dp)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                WarehouseItem(
+                    icon = Icons.Default.Inventory2,
+                    name = "Magazyn Główny (8 szt.)",
+                    qty = "8 szt.",
+                    expiry = "20.08.2025",
+                    added = "01.06.2024",
+                    warning = false
+                )
+                WarehouseItem(
+                    icon = Icons.Default.Kitchen,
+                    name = "Spiżarnia (7 szt.)",
+                    qty = "7 szt.",
+                    expiry = "15.12.2024",
+                    added = "10.11.2023",
+                    warning = true
+                )
+            }
+        }
+
+    }
+}
+
+@Composable
+fun WarehouseItem(
+    icon: ImageVector,
+    name: String,
+    qty: String,
+    expiry: String,
+    added: String,
+    modifier: Modifier = Modifier,
+    warning: Boolean = false
+) {
+    var expanded by remember { mutableStateOf(true) }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(CustomFrontendTheme.colors.itemCard)
+    ) {
+        // header (przycisk rozwijający)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(CustomFrontendTheme.colors.background)
+                .clickable(enabled = true) { expanded = !expanded }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(CustomFrontendTheme.colors.accent.copy(alpha = 0.3f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = CustomFrontendTheme.colors.accent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Text(
+                    text = name,
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp
+                )
+            }
+
+            Icon(
+                imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
+                contentDescription = if (expanded) "Zwiń" else "Rozwiń",
+                tint = CustomFrontendTheme.colors.accent.copy(alpha = 0.7f),
+                modifier = Modifier.size(28.dp)
+            )
+        }
+
+        // zawartość rozwijalna
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .background(Color.Transparent)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        qty,
+                        color = CustomFrontendTheme.colors.defaultText,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    )
+
+                    if (warning) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Warning,
+                                contentDescription = "Uwaga",
+                                tint = Color(0xFFFF9800),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(expiry, color = Color(0xFFFF9800), fontSize = 14.sp)
+                        }
+                    } else {
+                        Text(
+                            expiry,
+                            color = CustomFrontendTheme.colors.textSecondary,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    "Dodano: $added",
+                    color = CustomFrontendTheme.colors.textSecondary,
+                    fontSize = 12.sp
+                )
+            }
+        }
+    }
+}
+
 
 @Composable
 fun MacroItem(value: String, label: String, color: Color, modifier: Modifier) {
