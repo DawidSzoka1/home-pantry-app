@@ -68,7 +68,7 @@ fun NutritionChart(
                     color = lineColor.copy(alpha = 0.3f),
                     start = Offset(marginLeft, yPos),
                     end = Offset(chartWidth - marginRight, yPos),
-                    strokeWidth = 1f
+                    strokeWidth = 2f
                 )
                 drawContext.canvas.nativeCanvas.apply {
                     drawText(
