@@ -162,4 +162,12 @@
     <string name="empty_inventory_title">Brak magazynów</string>
     <string name="empty_inventory_description">Zacznij od dodania swojego pierwszego magazynu, aby organizować produkty.</string>
     <string name="empty_inventory_button">Dodaj pierwszy magazyn</string>
+
+    <string name="day_mon">Pon</string>
+    <string name="day_tue">Wt</string>
+    <string name="day_wed">Śr</string>
+    <string name="day_thu">Czw</string>
+    <string name="day_fri">Pt</string>
+    <string name="day_sat">Sob</string>
+    <string name="day_sun">Niedz</string>
 </resources>

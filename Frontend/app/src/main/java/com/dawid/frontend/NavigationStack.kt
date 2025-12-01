@@ -39,6 +39,8 @@ import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
 import com.dawid.frontend.inventoryItem.view.InventoryItemDetailsScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
+import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
+import com.dawid.frontend.macro.history.view.MacroHistoryScreen
 import com.dawid.frontend.notifications.view.NotificationsScreen
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
@@ -65,7 +67,7 @@ fun NavigationStack(
         viewModel(LocalContext.current as ComponentActivity)
     NavHost(
         navController = navController,
-        startDestination = Screen.Login.route,
+        startDestination = Screen.Home.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -176,6 +178,11 @@ fun NavigationStack(
             )
 
         }
+        composable(
+            route = Screen.MacroHistory.route
+        ) {
+            val viewModel: MacroHistoryViewModel = viewModel()
+            MacroHistoryScreen(viewModel = viewModel,navController = navController)
 
         composable(
             route = Screen.InventoryAdd.route

@@ -25,11 +25,13 @@ import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.global.permission.PermissionRequester
 import com.dawid.frontend.ui.theme.FrontendTheme
 import com.dawid.frontend.ui.theme.LocalFrontendColors
+import com.jakewharton.threetenabp.AndroidThreeTen
 
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AndroidThreeTen.init(this)
         enableEdgeToEdge()
         setContent {
             AppContent(context = this)
