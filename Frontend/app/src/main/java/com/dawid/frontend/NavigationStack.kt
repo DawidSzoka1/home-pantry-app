@@ -182,12 +182,13 @@ fun NavigationStack(
             route = Screen.MacroHistory.route
         ) {
             val viewModel: MacroHistoryViewModel = viewModel()
-            MacroHistoryScreen(viewModel = viewModel,navController = navController)
-
+            MacroHistoryScreen(viewModel = viewModel, navController = navController)
+        }
         composable(
             route = Screen.InventoryAdd.route
         ) {
             InventoryAddScreen(navController = navController)
+        }
         composable(
             route = Screen.InventoryDetails.route + "/{inventoryId}",
             arguments = listOf(
@@ -196,7 +197,8 @@ fun NavigationStack(
                 }
             )
         ) { backStackEntry ->
-            InventoryDetailsScreen(navController=navController)
+            InventoryDetailsScreen(navController = navController)
         }
     }
+
 }
