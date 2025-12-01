@@ -46,7 +46,8 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
         MenuItem(
             icon = Icons.Outlined.QrCodeScanner,
             label = stringResource(R.string.scan),
-//            selected = currentRoute == Screen.Home.route
+            selected = currentRoute == Screen.Scanner.route,
+            onClick = { navController.navigate(route = Screen.Scanner.route) }
         )
 
         HorizontalDivider(

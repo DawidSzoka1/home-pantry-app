@@ -60,7 +60,7 @@ fun AppContent(context: Context, theme: Boolean = isSystemInDarkTheme()) {
             color = colors.background
         ) {
             PermissionRequester(permissionDataStore)
-            NavigationStack()
+            NavigationStack(permissionDataStore=permissionDataStore)
         }
 
     }
