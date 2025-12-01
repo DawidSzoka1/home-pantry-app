@@ -1,5 +1,5 @@
-import android.os.Build
-import androidx.annotation.RequiresApi
+package com.dawid.frontend.global.calendar
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,19 +12,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import java.time.YearMonth
-import java.util.*
+import org.threeten.bp.LocalDate
+import org.threeten.bp.YearMonth
+import org.threeten.bp.format.TextStyle
 import com.dawid.frontend.R
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import java.util.Locale
 
-@RequiresApi(Build.VERSION_CODES.O)
+
 @Composable
 fun CalendarRangePicker(
     modifier: Modifier = Modifier,
     initialStart: LocalDate? = null,
     initialEnd: LocalDate? = null,
-    onTempRangeSelected: (start: LocalDate?, end: LocalDate?) -> Unit
+    onTempRangeSelected: (LocalDate, LocalDate) -> Unit
 ) {
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
     var startDate by remember { mutableStateOf(initialStart) }
@@ -67,7 +68,7 @@ fun CalendarRangePicker(
                 Text(
                     text = "${
                         currentMonth.month.getDisplayName(
-                            java.time.format.TextStyle.FULL,
+                            TextStyle.FULL,
                             Locale.getDefault()
                         )
                     } ${currentMonth.year}",
@@ -139,7 +140,7 @@ fun CalendarRangePicker(
                                             else endDate = date
                                         }
                                         if (startDate != null && endDate != null)
-                                            onTempRangeSelected(startDate, endDate)
+                                            onTempRangeSelected(startDate!!, endDate!!)
                                     },
                                 contentAlignment = Alignment.Center
                             ) {

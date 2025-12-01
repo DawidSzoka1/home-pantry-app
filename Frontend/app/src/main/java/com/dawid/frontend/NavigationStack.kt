@@ -37,6 +37,7 @@ import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
 import com.dawid.frontend.inventoryItem.view.InventoryItemDetailsScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
+import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
 import com.dawid.frontend.macro.history.view.MacroHistoryScreen
 import com.dawid.frontend.notifications.view.NotificationsScreen
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
@@ -178,7 +179,8 @@ fun NavigationStack(
         composable(
             route = Screen.MacroHistory.route
         ) {
-            MacroHistoryScreen(navController = navController)
+            val viewModel: MacroHistoryViewModel = viewModel()
+            MacroHistoryScreen(viewModel = viewModel,navController = navController)
         }
     }
 }

@@ -17,6 +17,7 @@ composeBom = "2024.09.00"
 materialIconsExtended = "1.7.8"
 lifecycleViewmodelKtx = "2.9.4"
 animation = "1.9.4"
+threetenabp = "1.4.9"
 ui = "1.9.4"
 
 [libraries]
@@ -45,6 +46,7 @@ retrofit2 = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofi
 androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycleViewmodelKtx" }
 androidx-compose-animation = { group = "androidx.compose.animation", name = "animation", version.ref = "animation" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui", version.ref = "ui" }
+threetenabp = { module = "com.jakewharton.threetenabp:threetenabp", version.ref = "threetenabp" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

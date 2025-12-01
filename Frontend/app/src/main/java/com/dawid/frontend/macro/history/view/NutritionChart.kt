@@ -1,11 +1,9 @@
 package com.dawid.frontend.macro.history.view
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import java.time.LocalDate
+import org.threeten.bp.LocalDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,10 +23,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
-import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
+import org.threeten.bp.format.TextStyle
+import org.threeten.bp.temporal.ChronoUnit
 
-@RequiresApi(Build.VERSION_CODES.O)
+
 @Composable
 fun NutritionChart(
     modifier: Modifier = Modifier,

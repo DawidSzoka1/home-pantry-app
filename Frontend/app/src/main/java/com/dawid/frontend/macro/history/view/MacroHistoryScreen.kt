@@ -1,6 +1,6 @@
 package com.dawid.frontend.macro.history.view
 
-import CalendarRangePicker
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,25 +35,20 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
-import android.os.Build
-import androidx.annotation.RequiresApi
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import com.dawid.frontend.global.calendar.CalendarRangePicker
+import com.dawid.frontend.global.calendar.TimeFormat
+import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
 
 
-@RequiresApi(Build.VERSION_CODES.O)
+
 @Composable
-fun MacroHistoryScreen(navController: NavController) {
-    var startDate by remember { mutableStateOf(LocalDate.now().minusDays(7)) }
-    var endDate by remember { mutableStateOf(LocalDate.now()) }
-    var showCalendarDialog by remember { mutableStateOf(false) }
-    val dayMonthFormat = DateTimeFormatter.ofPattern("dd, MMM")
-    val fullDateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy")
-    var selectedTab by remember { mutableStateOf("list") } // "list" lub "chart"
+fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavController) {
+    val uiState by viewModel.state.collectAsState()
     BaseScreen(
         navController = navController,
         content = { modifier ->
@@ -87,7 +82,7 @@ fun MacroHistoryScreen(navController: NavController) {
                             color = CustomFrontendTheme.colors.defaultText
                         )
                         Text(
-                            "${startDate.format(fullDateFormat)}",
+                            "${uiState.start.format(TimeFormat.fullDateFormat)}",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = CustomFrontendTheme.colors.defaultText
@@ -116,7 +111,7 @@ fun MacroHistoryScreen(navController: NavController) {
                             color = CustomFrontendTheme.colors.defaultText
                         )
                         Text(
-                            "${endDate.format(fullDateFormat)}",
+                            "${uiState.end.format(TimeFormat.fullDateFormat)}",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = CustomFrontendTheme.colors.defaultText
@@ -125,7 +120,7 @@ fun MacroHistoryScreen(navController: NavController) {
 
                     IconButton(
                         onClick = {
-                            showCalendarDialog = true
+                            viewModel.onToggleCalendar(true)
                         },
                         modifier = Modifier
                             .padding(start = 8.dp)
@@ -142,11 +137,11 @@ fun MacroHistoryScreen(navController: NavController) {
                         )
                     }
                 }
-                if (showCalendarDialog) { // Tymczasowe daty dla podglądu w kalendarzu
-                    var tempStart by remember { mutableStateOf(startDate) }
-                    var tempEnd by remember { mutableStateOf(endDate) }
+                if (uiState.showCalendarDialog) { // Tymczasowe daty dla podglądu w kalendarzu
+                    var tempStart by remember { mutableStateOf(uiState.start) }
+                    var tempEnd by remember { mutableStateOf(uiState.end) }
                     AlertDialog(
-                        onDismissRequest = { showCalendarDialog = false },
+                        onDismissRequest = { viewModel.onToggleCalendar(false) },
                         title = {
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text(
@@ -158,7 +153,7 @@ fun MacroHistoryScreen(navController: NavController) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = tempStart?.toString() ?: "--",
+                                        text = tempStart.toString(),
                                         color = CustomFrontendTheme.colors.textSecondary,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium
@@ -170,7 +165,7 @@ fun MacroHistoryScreen(navController: NavController) {
                                         fontWeight = FontWeight.Normal
                                     )
                                     Text(
-                                        text = tempEnd?.toString() ?: "--",
+                                        text = tempEnd.toString(),
                                         color = CustomFrontendTheme.colors.textSecondary,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium
@@ -180,7 +175,7 @@ fun MacroHistoryScreen(navController: NavController) {
                         },
                         containerColor = CustomFrontendTheme.colors.itemCard,
                         text = {
-                            CalendarRangePicker(
+                            CalendarRangePicker (
                                 initialStart = tempStart,
                                 initialEnd = tempEnd,
                                 onTempRangeSelected = { s, e ->
@@ -191,14 +186,13 @@ fun MacroHistoryScreen(navController: NavController) {
                         },
                         confirmButton = {
                             TextButton(onClick = {
-                                startDate = tempStart
-                                endDate = tempEnd
-                                showCalendarDialog = false
+                                viewModel.onDateRangeSelected(start=tempStart, end=tempEnd)
+                                viewModel.onToggleCalendar(false)
                             }) { Text("OK", color = CustomFrontendTheme.colors.accent) }
                         },
                         dismissButton = {
                             TextButton(onClick = {
-                                showCalendarDialog = false
+                                viewModel.onToggleCalendar(false)
                             }) { Text("Anuluj", color = CustomFrontendTheme.colors.accent) }
                         }
                     )
@@ -230,9 +224,9 @@ fun MacroHistoryScreen(navController: NavController) {
                                 color = CustomFrontendTheme.colors.defaultText
                             )
                             Text(
-                                "${startDate.format(dayMonthFormat)} - ${
-                                    endDate.format(
-                                        dayMonthFormat
+                                "${uiState.start.format(TimeFormat.dayMonthFormat)} - ${
+                                    uiState.end.format(
+                                        TimeFormat.dayMonthFormat
                                     )
                                 }",
                                 fontSize = 14.sp,
@@ -252,16 +246,16 @@ fun MacroHistoryScreen(navController: NavController) {
                             Icon(
                                 Icons.AutoMirrored.Filled.List,
                                 contentDescription = "List view",
-                                tint = if (selectedTab == "list") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
+                                tint = if (uiState.selectedTab == "list") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
                                 modifier = Modifier
                                     .size(24.dp)
                                     .background(
-                                        if (selectedTab == "list") CustomFrontendTheme.colors.accent.copy(
+                                        if (uiState.selectedTab == "list") CustomFrontendTheme.colors.accent.copy(
                                             alpha = 0.3f
                                         ) else Color.Transparent,
                                         RoundedCornerShape(100)
                                     )
-                                    .clickable { selectedTab = "list" }
+                                    .clickable { viewModel.selectTab("list") }
                                     .padding(4.dp)
                             )
 
@@ -270,23 +264,23 @@ fun MacroHistoryScreen(navController: NavController) {
                             Icon(
                                 Icons.Default.BarChart,
                                 contentDescription = "Chart view",
-                                tint = if (selectedTab == "chart") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
+                                tint = if (uiState.selectedTab == "chart") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
                                 modifier = Modifier
                                     .size(24.dp)
                                     .background(
-                                        if (selectedTab == "chart") CustomFrontendTheme.colors.accent.copy(
+                                        if (uiState.selectedTab == "chart") CustomFrontendTheme.colors.accent.copy(
                                             alpha = 0.3f
                                         ) else Color.Transparent,
                                         RoundedCornerShape(100)
                                     )
-                                    .clickable { selectedTab = "chart" }
+                                    .clickable { viewModel.selectTab("chart") }
                                     .padding(4.dp)
                             )
 
                         }
                     }
                     Spacer(Modifier.height(16.dp))
-                    when (selectedTab) {
+                    when (uiState.selectedTab) {
                         "list" ->
                             ListChart()
 
@@ -295,8 +289,8 @@ fun MacroHistoryScreen(navController: NavController) {
                                 proteinData = listOf(125f, 110f, 140f, 130f, 120f),
                                 fatData = listOf(70f, 60f, 80f, 75f, 65f),
                                 carbsData = listOf(200f, 180f, 210f, 190f, 220f),
-                                startDate = startDate,
-                                endDate = endDate,
+                                startDate = uiState.start,
+                                endDate = uiState.end,
 
                                 )
 
