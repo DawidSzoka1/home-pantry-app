@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -26,6 +28,8 @@ import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import kotlinx.coroutines.delay
 import com.dawid.frontend.R
+import com.dawid.frontend.global.views.screen.BottomNav
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
@@ -35,7 +39,9 @@ fun ScannerScreen(
     navController: NavController,
     permissionDataStore: PermissionDataStore
 ) {
-    val cameraPermissionGranted by permissionDataStore.cameraPermissionGranted.collectAsState(initial = false)
+    val cameraPermissionGranted by permissionDataStore.cameraPermissionGranted.collectAsState(
+        initial = false
+    )
 
     var cameraControl by remember { mutableStateOf<CameraControl?>(null) }
     var detectedBox by remember { mutableStateOf<Rect?>(null) }
@@ -122,31 +128,6 @@ fun ScannerScreen(
                             enlarged = enlarged
                         )
                     }
-                    if (barcodeValue != null) {
-                        Log.d("SCANNER", "Wykryto: ${barcodeValue} kodów")
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 30.dp)
-                        ) {
-                            FoundProductCard(
-                                barcode = barcodeValue!!,
-                                onAccept = { code ->
-                                    onCodeScanned(code)
-                                    barcodeValue = null
-                                    enlarged = false
-                                    detectedBox = null
-                                },
-                                onDismiss = {
-                                    barcodeValue = null
-                                    enlarged = false
-                                    detectedBox = null
-                                }
-                            )
-                        }
-                    }
-
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -191,29 +172,73 @@ fun ScannerScreen(
                                 modifier = Modifier.align(Alignment.BottomEnd),
                             )
                         }
-
-                        Spacer(modifier = Modifier.height(60.dp))
-                        if (barcodeValue == null) {
-                            Button(
-                                onClick = onManualInput,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp),
-                                shape = RoundedCornerShape(100.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF27272A))
-                            ) {
-                                Text("Wprowadź kod ręcznie", color = Color.White)
-                            }
+                    }
+                    if (barcodeValue == null) {
+                        Button(
+                            onClick = onManualInput,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 10.dp)
+                                .fillMaxWidth(0.7f)
+                                .height(56.dp),
+                            shape = RoundedCornerShape(100.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(
+                                    0xFF27272A
+                                )
+                            )
+                        ) {
+                            Text("Wprowadź kod ręcznie", color = Color.White)
                         }
+
                     }
                 }
+
             }
 
         },
-        topBar = { SimpleTopBar(title = "Skaner", navController = navController) }
+        topBar = { SimpleTopBar(title = "Skaner", navController = navController) },
+        bottomBar = {
+            val drawerState = rememberDrawerState(DrawerValue.Closed)
+            val scope = rememberCoroutineScope()
+            if (barcodeValue != null) {
+                Log.d("SCANNER", "Wykryto: ${barcodeValue} kodów")
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 30.dp)
+                ) {
+                    FoundProductCard(
+                        barcode = barcodeValue!!,
+                        onAccept = { code ->
+                            onCodeScanned(code)
+                            barcodeValue = null
+                            enlarged = false
+                            detectedBox = null
+                        },
+                        onDismiss = {
+                            barcodeValue = null
+                            enlarged = false
+                            detectedBox = null
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    )
+                }
+            } else {
+
+                    BottomNav(
+                        primary = CustomFrontendTheme.colors.accent,
+                        background = CustomFrontendTheme.colors.itemCard,
+                        secondary = CustomFrontendTheme.colors.textSecondary,
+                        primaryScreenName = stringResource(R.string.scan),
+                        navController = navController,
+                        scope = scope,
+                        drawerState = drawerState
+                    )
+            }
+        }
     )
 }
-
 
 
 @Composable
