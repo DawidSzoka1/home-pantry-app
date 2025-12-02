@@ -55,7 +55,7 @@ fun BottomNav(
             secondary,
             isSelected(scan, primaryScreenName),
             primary
-        ) { navController.navigate(route = Screen.Home.route) }
+        ) { navController.navigate(route = Screen.Scanner.route) }
         BottomNavItem(
             recipe,
             Icons.AutoMirrored.Outlined.MenuBook,
