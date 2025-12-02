@@ -96,7 +96,9 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
         )
         MenuItem(
             icon = Icons.Outlined.BarChart,
-            label = stringResource(R.string.macro_history)
+            label = stringResource(R.string.macro_history),
+            selected = currentRoute == Screen.MacroHistory.route,
+            onClick = { navController.navigate(route = Screen.MacroHistory.route) }
         )
 
         HorizontalDivider(

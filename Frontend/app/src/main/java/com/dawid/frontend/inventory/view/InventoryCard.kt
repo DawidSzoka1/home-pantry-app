@@ -28,13 +28,13 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
-fun InventoryCard(inventory: Inventory, modifier: Modifier) {
+fun InventoryCard(inventory: Inventory, modifier: Modifier, onClick: (String) -> Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(CustomFrontendTheme.colors.itemCard, shape = MaterialTheme.shapes.medium)
             .padding(16.dp)
-            .clickable(enabled=true, onClick={}),
+            .clickable(enabled=true, onClick={ onClick(inventory.id)}),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {

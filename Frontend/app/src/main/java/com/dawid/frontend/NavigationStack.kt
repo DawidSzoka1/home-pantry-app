@@ -31,12 +31,16 @@ import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.inventory.view.InventoryAddScreen
+import com.dawid.frontend.inventory.view.InventoryDetailsScreen
 import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
 import com.dawid.frontend.inventoryItem.add.view.InventoryItemAddScreen
 import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
 import com.dawid.frontend.inventoryItem.view.InventoryItemDetailsScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
+import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
+import com.dawid.frontend.macro.history.view.MacroHistoryScreen
 import com.dawid.frontend.notifications.view.NotificationsScreen
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
@@ -63,7 +67,7 @@ fun NavigationStack(
         viewModel(LocalContext.current as ComponentActivity)
     NavHost(
         navController = navController,
-        startDestination = Screen.Login.route,
+        startDestination = Screen.Home.route,
         modifier = modifier
     ) {
         composable(route = Screen.Login.route) {
@@ -174,5 +178,27 @@ fun NavigationStack(
             )
 
         }
+        composable(
+            route = Screen.MacroHistory.route
+        ) {
+            val viewModel: MacroHistoryViewModel = viewModel()
+            MacroHistoryScreen(viewModel = viewModel, navController = navController)
+        }
+        composable(
+            route = Screen.InventoryAdd.route
+        ) {
+            InventoryAddScreen(navController = navController)
+        }
+        composable(
+            route = Screen.InventoryDetails.route + "/{inventoryId}",
+            arguments = listOf(
+                navArgument("inventoryId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            InventoryDetailsScreen(navController = navController)
+        }
     }
+
 }
