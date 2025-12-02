@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.global.permission.PermissionRequester
 import com.dawid.frontend.ui.theme.FrontendTheme
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AndroidThreeTen.init(this)
+        ApiProvider.init(this)
         enableEdgeToEdge()
         setContent {
             AppContent(context = this)
