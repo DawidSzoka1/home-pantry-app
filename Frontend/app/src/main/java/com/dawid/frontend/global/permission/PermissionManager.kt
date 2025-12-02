@@ -6,6 +6,14 @@ import android.content.pm.PackageManager
 import android.os.Build
 
 object PermissionManager {
+
+    fun getCameraPermission(): String = Manifest.permission.CAMERA
+
+    fun hasCameraPermission(context: Context): Boolean {
+        val permission = getCameraPermission()
+        return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    }
+
     fun getImagePermission(): String {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Manifest.permission.READ_MEDIA_IMAGES

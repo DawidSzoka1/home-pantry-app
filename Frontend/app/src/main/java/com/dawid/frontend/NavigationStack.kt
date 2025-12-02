@@ -1,6 +1,7 @@
 package com.dawid.frontend
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
 import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import com.dawid.frontend.recipe.add.view.RecipeAddScreen
 import com.dawid.frontend.recipe.view.RecipeDetailsScreen
+import com.dawid.frontend.scanner.view.ScannerScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
@@ -57,7 +59,8 @@ import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
 @SuppressLint("ContextCastToActivity")
 @Composable
 fun NavigationStack(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    permissionDataStore: PermissionDataStore
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -143,12 +146,12 @@ fun NavigationStack(
 
         composable(route = Screen.RecipeAdd.route) {
             val viewModel: RecipeAddViewModel = viewModel()
-            RecipeAddScreen(viewModel, navController, PermissionDataStore(context))
+            RecipeAddScreen(viewModel, navController, permissionDataStore)
         }
 
         composable(route = Screen.InventoryItemAdd.route) {
             val viewModel: InventoryItemAddViewModel = viewModel()
-            InventoryItemAddScreen(viewModel, navController, PermissionDataStore(context))
+            InventoryItemAddScreen(viewModel, navController, permissionDataStore)
         }
 
         composable(
@@ -198,6 +201,12 @@ fun NavigationStack(
             )
         ) { backStackEntry ->
             InventoryDetailsScreen(navController = navController)
+        }
+
+        composable(
+            route = Screen.Scanner.route,
+        ) {
+            ScannerScreen({ s -> Log.d("SCANERR", s) }, {}, navController, permissionDataStore)
         }
     }
 

@@ -17,6 +17,8 @@ fun PermissionRequester(permissionDataStore: PermissionDataStore) {
     val scope = rememberCoroutineScope()
     val permissionGranted by permissionDataStore.imagePermissionGranted.collectAsState(initial = false)
     val imagePermissionAsked by permissionDataStore.imagePermissionAskedOnce.collectAsState(initial = false)
+    val cameraPermissionGranted by permissionDataStore.cameraPermissionGranted.collectAsState(initial = false)
+    val cameraPermissionAsked by permissionDataStore.cameraPermissionAskedOnce.collectAsState(initial = false)
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -27,13 +29,32 @@ fun PermissionRequester(permissionDataStore: PermissionDataStore) {
         }
     }
 
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        scope.launch {
+            permissionDataStore.setCameraPermissionGranted(granted)
+            permissionDataStore.setCameraPermissionAskedOnce(true)
+        }
+    }
+
     LaunchedEffect(Unit) {
-        val hasSystemPermission = PermissionManager.hasImagePermission(context)
-        if (hasSystemPermission && !permissionGranted) {
+        // IMAGE
+        val hasImage = PermissionManager.hasImagePermission(context)
+        if (hasImage && !permissionGranted) {
             permissionDataStore.setImagePermissionGranted(true)
         }
-        if (!imagePermissionAsked && !hasSystemPermission) {
-            launcher.launch(permission)
+        if (!imagePermissionAsked && !hasImage) {
+            launcher.launch(PermissionManager.getImagePermission())
+        }
+
+        // CAMERA
+        val hasCamera = PermissionManager.hasCameraPermission(context)
+        if (hasCamera && !cameraPermissionGranted) {
+            permissionDataStore.setCameraPermissionGranted(true)
+        }
+        if (!cameraPermissionAsked && !hasCamera) {
+            cameraLauncher.launch(PermissionManager.getCameraPermission())
         }
     }
 }
