@@ -11,13 +11,9 @@ abstract class RepositoryClass<T>(
 ) {
 
     suspend fun <X> apiCall(
-        localCall: suspend () -> X,
         remoteCall: suspend () -> Response<X>,
+        localCall: (suspend () -> X)? = null,
     ): X {
-        if (!networkCheck()) {
-            return localCall()
-        }
-
         var result: X? = null
         handleApiResponse(
             call = remoteCall,
@@ -26,12 +22,13 @@ abstract class RepositoryClass<T>(
             },
             getString = getString,
             onError = { msg ->
-                Log.e("api-call-error", msg)
-                result = localCall()
+                if (localCall != null) {
+                    result = localCall()
+                } else {
+                    throw Exception(msg) as Throwable
+                }
             }
         )
-        if(result == null)
-            result = localCall()
         return result!!
     }
 
