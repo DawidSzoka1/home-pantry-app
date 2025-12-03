@@ -3,8 +3,9 @@ package com.dawid.frontend.recipe.controller
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
-import com.dawid.frontend.recipe.client.RecipeApiClient
+import com.dawid.frontend.recipe.service.RecipeService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class RecipeViewModel(application: Application) : AndroidViewModel(application) {
     private val _recipeState = MutableStateFlow(RecipeState())
     lateinit var getString: ((Int) -> String)
-    private val _apiInstance = RecipeApiClient.provideRecipeClient(application)
+    private val _apiInstance = ApiProvider.create<RecipeService>()
     val recipeState: StateFlow<RecipeState> = _recipeState.asStateFlow()
 
 
@@ -23,7 +24,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     suspend fun getData() {
         handleApiResponse(
             call = {
-                _apiInstance.getAllRecipes()
+                _apiInstance.getAll()
             },
             onSuccess = { data ->
                 Log.d("RECIPE TEST", "$data")
@@ -42,7 +43,7 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun getRecipe(id: String) {
         handleApiResponse(
-            call = { _apiInstance.getRecipeById(recipeId = id) },
+            call = { _apiInstance.getItemById(pk = id) },
             onSuccess = { data ->
                 _recipeState.value = _recipeState.value.copy(
                     recipeDetails = data

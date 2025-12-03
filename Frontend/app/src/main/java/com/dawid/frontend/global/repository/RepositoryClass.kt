@@ -5,9 +5,7 @@ import com.dawid.frontend.global.apiTools.handleApiResponse
 import kotlinx.coroutines.flow.Flow
 import retrofit2.Response
 
-abstract class Repository<T>(
-    private val api: ApiInterface<T>,
-    private val dao: DaoInterface<T>,
+abstract class RepositoryClass<T>(
     private val networkCheck: suspend () -> Boolean,
     private val getString: suspend (Int) -> String,
 ) {
