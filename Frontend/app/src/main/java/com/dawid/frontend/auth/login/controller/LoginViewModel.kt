@@ -42,7 +42,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
             handleApiResponse(
                 call = {
-                    _apiInstance.refreshToken(RefreshRequest(refreshToken))
+                    _apiInstance.refreshToken(RefreshRequest(refreshToken)).execute()
                 },
                 onSuccess = { data ->
                     handleSuccess(data, credentialManager, _loginState)
