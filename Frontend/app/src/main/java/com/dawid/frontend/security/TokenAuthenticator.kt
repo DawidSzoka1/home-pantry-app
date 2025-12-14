@@ -43,7 +43,7 @@ class TokenAuthenticator(
 
                         runBlocking {
                             credentialManager.saveAccessToken(newTokens.token!!)
-                            credentialManager.saveAccessToken(newTokens.refreshToken!!)
+                            credentialManager.saveRefreshToken(newTokens.refreshToken!!)
                         }
                         return response.request.newBuilder()
                             .header("token", "Bearer ${newTokens.token}")
