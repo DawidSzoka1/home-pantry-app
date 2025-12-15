@@ -9,9 +9,10 @@ user = get_user_model()
 
 class Inventory(models.Model):
     name = models.CharField(max_length=100)
-    description = models.TextField()
+    description = models.TextField(default='', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     user = models.ForeignKey(user, on_delete=models.CASCADE, null=True)
+    icon_name = models.CharField(max_length=50, default='home')
 
 
 class InventoryItem(models.Model):

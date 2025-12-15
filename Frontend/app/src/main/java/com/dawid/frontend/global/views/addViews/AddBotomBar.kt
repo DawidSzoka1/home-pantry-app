@@ -26,7 +26,7 @@ fun AddBottomBar(title: String, onClick: () -> Unit) {
             .padding(16.dp)
     ) {
         Button(
-            onClick = { onClick() },
+            onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),

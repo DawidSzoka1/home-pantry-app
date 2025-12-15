@@ -32,6 +32,7 @@ import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.inventory.controller.InventoryAddViewModel
 import com.dawid.frontend.inventory.view.InventoryAddScreen
 import com.dawid.frontend.inventory.view.InventoryDetailsScreen
 import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
@@ -190,7 +191,8 @@ fun NavigationStack(
         composable(
             route = Screen.InventoryAdd.route
         ) {
-            InventoryAddScreen(navController = navController)
+            val viewModel: InventoryAddViewModel = viewModel()
+            InventoryAddScreen(navController = navController, viewModel=viewModel)
         }
         composable(
             route = Screen.InventoryDetails.route + "/{inventoryId}",

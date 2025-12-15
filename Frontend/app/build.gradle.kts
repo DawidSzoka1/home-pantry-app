@@ -73,4 +73,5 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.camera.mlkit.vision)
     implementation(libs.barcode.scanning)
+    implementation(libs.androidx.compose.runtime.livedata)
 }

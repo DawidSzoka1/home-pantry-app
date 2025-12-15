@@ -8,7 +8,7 @@ class InventorySerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Inventory
         fields = '__all__'
-        read_only_fields = ['created_at', 'id']
+        read_only_fields = ['created_at', 'id', 'user']
 
 
 class InventoryItemSerializer(serializers.ModelSerializer):

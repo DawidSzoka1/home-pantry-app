@@ -1,5 +1,6 @@
 package com.dawid.frontend.global.apiTools
 
+import android.util.Log
 import okio.IOException
 import retrofit2.HttpException
 import retrofit2.Response
@@ -16,11 +17,13 @@ suspend fun <T> safeApiCall(call: suspend () -> Response<T>): Resource<T> {
             return Resource.Success(body)
         }
         return Resource.Error("Pusta odpowiedż z serwera", response.code())
-    } catch (_: IOException) {
+    } catch (e: IOException) {
+        Log.e("API ERROR", "BŁAD ${e.message}")
         return Resource.NetworkError
     } catch (e: HttpException) {
         return Resource.Error("Błąd serwera: ${e.message}", e.code())
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        Log.e("API ERROR", "BŁAD ${e.message}")
         return Resource.UnknownError
     }
 }
