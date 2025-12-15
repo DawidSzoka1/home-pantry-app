@@ -12,17 +12,21 @@ from . import filters
 # Create your views here.
 
 class InventoryItemViewSet(viewsets.ModelViewSet):
-    authentication_classes = []
-    queryset = models.InventoryItem.objects.all()
+    queryset = models.InventoryItem.objects.all().select_related('product', 'inventory')
     serializer_class = serializers.InventoryItemSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter)
     filterset_class = filters.InventoryItemFilter
     ordering_fields = ('product__name', 'updated_at')
     ordering = ('updated_at', 'product__name', 'quantity')
+    search_fields = ['product__name', 'product__barcode', 'inventory__name']
 
     def get_queryset(self):
         user = get_user_from_request(self.request)
-        return super().get_queryset()
+        return super().get_queryset().filter(user=user)
+
+    def perform_create(self, serializer):
+        user = get_user_from_request(self.request)
+        serializer.save(user=user)
 
 
 class InventoryViewSet(viewsets.ModelViewSet):
@@ -36,3 +40,7 @@ class InventoryViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = get_user_from_request(self.request)
         return super().get_queryset().filter(user=user)
+
+    def perform_create(self, serializer):
+        user = get_user_from_request(self.request)
+        serializer.save(user=user)
