@@ -13,133 +13,177 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Warehouse
 import androidx.compose.material3.*
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.dawid.frontend.Screen
+import com.dawid.frontend.global.IconMapper
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.inventory.controller.InventoryDetailsViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-data class Product(val name: String, val quantity: String)
+
 
 @Composable
 fun InventoryDetailsScreen(
-    navController: NavController
+    navController: NavController,
+    viewModel: InventoryDetailsViewModel = viewModel()
 ) {
-    val magazynName: String = "Magazyn Główny"
-    val magazynDesc: String = "Produkty suche i napoje"
-    val products: List<Product> = listOf(
-    Product("Mąka pszenna", "2 kg"),
-    Product("Cukier biały", "5 kg"),
-    Product("Olej rzepakowy", "3 L"),
-    Product("Woda mineralna", "12 szt."),
-    Product("Sól kuchenna", "1 kg")
-    )
+    val state by viewModel.state.collectAsState()
+
     BaseScreen(
         navController = navController,
+        topTitle = "Szczegóły magazynu",
         content = { modifier ->
-            Column(
-                modifier = modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxSize()
-            ) {
-
-                // Górna część z ikoną i nazwą magazynu
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 24.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(128.dp)
-                            .clip(CircleShape)
-                            .background(CustomFrontendTheme.colors.background),
-                        contentAlignment = Alignment.Center
+            Box(modifier = modifier.fillMaxSize()) {
+                if (state.isLoading) {
+                    // --- STAN ŁADOWANIA ---
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                        color = CustomFrontendTheme.colors.accent
+                    )
+                } else if (state.error != null) {
+                    // --- STAN BŁĘDU ---
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            Icons.Default.Warehouse,
-                            contentDescription = null,
-                            tint = CustomFrontendTheme.colors.textSecondary,
-                            modifier = Modifier.size(64.dp)
-                        )
+                        Text("Błąd: ${state.error}", color = MaterialTheme.colorScheme.error)
+                        Button(onClick = { viewModel.loadData() }) {
+                            Text("Spróbuj ponownie")
+                        }
                     }
+                } else {
+                    // --- STAN SUKCESU (DANE) ---
+                    val inventory = state.inventory
 
-                    Spacer(Modifier.height(16.dp))
-
-                    Text(
-                        magazynName,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = CustomFrontendTheme.colors.defaultText
-                    )
-                    Text(
-                        magazynDesc,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = CustomFrontendTheme.colors.textSecondary
-                    )
-                }
-
-                // Lista produktów
-                Text(
-                    "Produkty w tym magazynie",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = CustomFrontendTheme.colors.defaultText,
-                    modifier = Modifier.padding(top = 32.dp, bottom = 8.dp)
-                )
-
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(products) { product ->
-                        Row(
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .fillMaxSize()
+                    ) {
+                        // 1. Górna część z ikoną i nazwą magazynu
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(CustomFrontendTheme.colors.itemCard.copy(alpha = 0.1f))
-                                .clickable { /* otwórz produkt */ }
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                                .padding(top = 24.dp)
                         ) {
-                            Column {
-                                Text(
-                                    product.name,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = CustomFrontendTheme.colors.defaultText
-                                )
-                                Text(
-                                    product.quantity,
-                                    fontWeight = FontWeight.Normal,
-                                    color = CustomFrontendTheme.colors.textSecondary
+                            // Ikona dynamiczna z Mappera
+                            val iconVector: ImageVector = inventory?.iconName?.let {
+                                IconMapper.getIconByName(it)
+                            } ?: IconMapper.getIconByName("home")
+
+                            Box(
+                                modifier = Modifier
+                                    .size(128.dp)
+                                    .clip(CircleShape)
+                                    .background(CustomFrontendTheme.colors.accent.copy(0.2f)), // Tło kółka
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = iconVector,
+                                    contentDescription = null,
+                                    tint = CustomFrontendTheme.colors.accent,
+                                    modifier = Modifier.size(64.dp)
                                 )
                             }
-                            Icon(
-                                Icons.Default.ChevronRight,
-                                contentDescription = null,
-                                tint = CustomFrontendTheme.colors.accent
+
+                            Spacer(Modifier.height(16.dp))
+
+                            Text(
+                                text = inventory?.name ?: "Bez nazwy",
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CustomFrontendTheme.colors.defaultText
                             )
+                            if (!inventory?.description.isNullOrBlank()) {
+                                Text(
+                                    text = inventory.description,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Normal,
+                                    color = CustomFrontendTheme.colors.textSecondary,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
+                        }
+
+                        // 2. Lista produktów
+                        Text(
+                            text = "Produkty w tym magazynie (${state.items.size})",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CustomFrontendTheme.colors.defaultText,
+                            modifier = Modifier.padding(top = 32.dp, bottom = 12.dp)
+                        )
+
+                        if (state.items.isEmpty()) {
+                            Text(
+                                "Ten magazyn jest pusty.",
+                                color = CustomFrontendTheme.colors.textSecondary,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                contentPadding = PaddingValues(bottom = 24.dp)
+                            ) {
+                                items(state.items) { item ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(CustomFrontendTheme.colors.itemCard)
+                                            .clickable {
+                                                // Przejście do szczegółów produktu
+                                                 navController.navigate(Screen.InventoryItemDetails.route + "/${item.id}")
+                                            }
+                                            .padding(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column {
+                                            // Zakładam, że InventoryItem ma pole 'product' lub 'name'
+                                            // Dostosuj te pola do swojego DTO
+                                            Text(
+                                                text = item.name,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = CustomFrontendTheme.colors.defaultText,
+                                                fontSize = 16.sp
+                                            )
+                                            Text(
+                                                text = "${item.quantity} ${item.unit}",
+                                                fontWeight = FontWeight.Normal,
+                                                color = CustomFrontendTheme.colors.textSecondary,
+                                                fontSize = 14.sp
+                                            )
+                                        }
+                                        Icon(
+                                            Icons.Default.ChevronRight,
+                                            contentDescription = null,
+                                            tint = CustomFrontendTheme.colors.accent
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(80.dp)) // miejsce dla przycisku
             }
-        },
-        topBar = { SimpleTopBar(navController=navController, title = "Szczegóły magazynu") },
-        bottomBar = {},
+        }
     )
-
 }
