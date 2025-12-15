@@ -9,6 +9,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.dawid.frontend.R
@@ -26,10 +27,22 @@ fun InventoryScreen(
     val context = LocalContext.current
     inventoryViewModel.getString = { it -> context.getString(it) }
     val inventoryState by inventoryViewModel.inventoryState.collectAsState()
-    LaunchedEffect(Unit) {
-        if (inventoryState.needRefresh)
-            inventoryViewModel.loadInventories()
+    val refreshResult by navController.currentBackStackEntry
+        ?.savedStateHandle
+        ?.getStateFlow("refresh_inventory", inventoryState.needRefresh)!!.collectAsState()
+
+
+
+    LaunchedEffect(refreshResult) {
+        if (refreshResult) {
+            inventoryViewModel.refresh()
+            navController.currentBackStackEntry
+                ?.savedStateHandle
+                ?.remove<Boolean>("refresh_inventory")
+        }
     }
+
+
     BaseListScreen(
         data = inventoryState.data,
         screenTitle = stringResource(R.string.inventory),
@@ -38,11 +51,12 @@ fun InventoryScreen(
         buttonText = stringResource(R.string.empty_inventory_button),
         icon = Icons.Outlined.Inventory2,
         cardCompose = { inventory, modifier, onClick ->
-             InventoryCard(inventory, modifier, onClick)
-                      },
+            InventoryCard(inventory, modifier, onClick)
+        },
         onEmptyButtonClick = {},
-        isEmpty = inventoryState.isEmpty,
+        isEmpty = inventoryState.data.isEmpty(),
         navController = navController,
-        detailsScreen = Screen.InventoryDetails
+        detailsScreen = Screen.InventoryDetails,
+        onAddClick = { navController.navigate(Screen.InventoryAdd.route) }
     )
 }

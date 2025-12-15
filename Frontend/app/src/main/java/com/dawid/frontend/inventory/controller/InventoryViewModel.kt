@@ -17,6 +17,10 @@ class InventoryViewModel(application: Application) : AndroidViewModel(applicatio
     private val _apiInstance = ApiProvider.create<InventoryService>()
     val inventoryState: StateFlow<InventoryState> = _inventoryState.asStateFlow()
 
+    fun refresh() {
+        _inventoryState.value = _inventoryState.value.copy(needRefresh = true)
+        loadInventories()
+    }
 
     fun loadInventories() {
         viewModelScope.launch {
@@ -28,7 +32,6 @@ class InventoryViewModel(application: Application) : AndroidViewModel(applicatio
                     _inventoryState.value = _inventoryState.value.copy(
                         data = data,
                         needRefresh = false,
-                        isEmpty = data.isEmpty()
                     )
                 },
                 getString = getString,
