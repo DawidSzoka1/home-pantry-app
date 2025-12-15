@@ -2,13 +2,13 @@ package com.dawid.frontend.auth.login.controller
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.R
 import com.dawid.frontend.auth.login.LoginRequest
 import com.dawid.frontend.auth.RefreshRequest
 import com.dawid.frontend.auth.login.LoginResponse
-import com.dawid.frontend.auth.AuthApiClient
+import com.dawid.frontend.auth.AuthService
+import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
 import com.dawid.frontend.security.CredentialManager
 import com.dawid.frontend.security.isAccessTokenValid
@@ -22,6 +22,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     lateinit var getString: ((Int) -> String)
     private val _loginState = MutableStateFlow(LoginState())
     private val credentialManager = CredentialManager(application)
+    private val _apiInstance = ApiProvider.create<AuthService>()
     val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
 
     init {
@@ -41,9 +42,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
             handleApiResponse(
                 call = {
-                    AuthApiClient
-                        .provideApiClient(application)
-                        .refreshToken(RefreshRequest(refreshToken))
+                    _apiInstance.refreshToken(RefreshRequest(refreshToken)).execute()
                 },
                 onSuccess = { data ->
                     handleSuccess(data, credentialManager, _loginState)
@@ -98,9 +97,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
             handleApiResponse(
                 call = {
-                    AuthApiClient
-                        .provideApiClient(application)
-                        .login(
+                    _apiInstance.login(
                             LoginRequest(
                                 username = _loginState.value.login,
                                 password = _loginState.value.password

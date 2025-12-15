@@ -1,13 +1,12 @@
 package com.dawid.frontend.auth.register.controller
 
 import android.app.Application
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.R
-import com.dawid.frontend.auth.AuthApiClient
+import com.dawid.frontend.auth.AuthService
 import com.dawid.frontend.auth.register.RegisterRequest
+import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +17,7 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
 
     lateinit var getString: ((Int) -> String)
     private val _registerState = MutableStateFlow(RegisterState())
+    private val _apiInstance = ApiProvider.create<AuthService>()
     val registerState: StateFlow<RegisterState> = _registerState.asStateFlow()
 
 
@@ -55,8 +55,7 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             handleApiResponse(
                 call = {
-                    AuthApiClient.provideApiClient(application)
-                        .register(
+                    _apiInstance.register(
                             RegisterRequest(
                                 username = _registerState.value.login,
                                 email = _registerState.value.email,

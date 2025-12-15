@@ -3,8 +3,9 @@ package com.dawid.frontend.inventory.controller
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
-import com.dawid.frontend.inventory.client.InventoryApiClient
+import com.dawid.frontend.inventory.service.InventoryService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +14,7 @@ import kotlinx.coroutines.launch
 class InventoryViewModel(application: Application) : AndroidViewModel(application) {
     private val _inventoryState = MutableStateFlow(InventoryState())
     lateinit var getString: ((Int) -> String)
-    private val apiInstance = InventoryApiClient.provideInventoryClient(application)
+    private val _apiInstance = ApiProvider.create<InventoryService>()
     val inventoryState: StateFlow<InventoryState> = _inventoryState.asStateFlow()
 
 
@@ -21,7 +22,7 @@ class InventoryViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             handleApiResponse(
                 call = {
-                    apiInstance.getInventories()
+                    _apiInstance.getInventories()
                 },
                 onSuccess = { data ->
                     _inventoryState.value = _inventoryState.value.copy(
