@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth import get_user_model
 from products.models import Product
+from utils.images import get_recipe_image_path
 
 user = get_user_model()
 
@@ -16,7 +17,8 @@ class Recipe(models.Model):
     last_used_at = models.DateTimeField(auto_now=True)
     ingredients = models.ManyToManyField('Ingredient', through='IngredientRecipe', related_name='recipes')
     created_by = models.ForeignKey(user, on_delete=models.SET_NULL, db_index=True, null=True)
-    is_published = models.BooleanField(default=False)
+    is_public = models.BooleanField(default=False)
+    image = models.ImageField(upload_to=get_recipe_image_path, null=True, blank=True)
 
 
 class Ingredient(models.Model):

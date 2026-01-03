@@ -1,18 +1,21 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from rest_framework import viewsets, status
 from django.db.models import Q
+
 from users.tools import get_user_from_request
 from . import models
 from . import serializers
 from . import filters
-from rest_framework import viewsets
 
-
-# Create your views here.
 
 class RecipeViewSet(viewsets.ModelViewSet):
     queryset = models.Recipe.objects.all()
     serializer_class = serializers.RecipeSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     filterset_class = filters.RecipeFilter
     ordering_fields = ('name', 'cook_time_minutes', 'last_used_at')
@@ -21,7 +24,50 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = get_user_from_request(self.request)
-        return super().get_queryset().filter(Q(is_published=True) | Q(created_by=user))
+        return super().get_queryset().filter(Q(is_public=True) | Q(created_by=user))
+
+    def perform_create(self, serializer):
+        user = get_user_from_request(self.request)
+        serializer.save(created_by=user)
+
+    @action(detail=True, methods=['POST'], url_path='upload-image')
+    def upload_image(self, request, pk=None):
+        """Upload or update recipe image."""
+        recipe = self.get_object()
+        image = request.FILES.get('image')
+
+        if not image:
+            return Response(
+                {'error_code': 'IMAGE_REQUIRED', 'message': 'Image file is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Delete old image if exists
+        if recipe.image:
+            recipe.image.delete(save=False)
+
+        serializer = self.get_serializer(recipe, data={'image': image}, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response({
+            'message': 'Image uploaded successfully',
+            'image_url': serializer.data.get('image_url')
+        })
+
+    @action(detail=True, methods=['DELETE'], url_path='delete-image')
+    def delete_image(self, request, pk=None):
+        """Delete recipe image."""
+        recipe = self.get_object()
+
+        if recipe.image:
+            recipe.image.delete(save=True)
+            return Response({'message': 'Image deleted successfully'})
+
+        return Response(
+            {'error_code': 'NO_IMAGE', 'message': 'Recipe has no image'},
+            status=status.HTTP_404_NOT_FOUND
+        )
 
 
 class IngredientViewSet(viewsets.ModelViewSet):

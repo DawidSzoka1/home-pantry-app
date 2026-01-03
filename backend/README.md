@@ -51,6 +51,8 @@ Django REST Framework backend for the Home Pantry application.
 | PUT | `/products/{id}/` | Update product | No |
 | DELETE | `/products/{id}/` | Delete product | No |
 | GET | `/products/find-product/{barcode}/` | Find/create product by barcode | No |
+| POST | `/products/{id}/upload-image/` | Upload product image | No |
+| DELETE | `/products/{id}/delete-image/` | Delete product image | No |
 
 ### Recipes
 
@@ -61,6 +63,8 @@ Django REST Framework backend for the Home Pantry application.
 | GET | `/recipes/{id}/` | Get recipe details | Yes |
 | PUT | `/recipes/{id}/` | Update recipe | Yes |
 | DELETE | `/recipes/{id}/` | Delete recipe | Yes |
+| POST | `/recipes/{id}/upload-image/` | Upload recipe image | Yes |
+| DELETE | `/recipes/{id}/delete-image/` | Delete recipe image | Yes |
 
 ### Ingredients
 
@@ -142,6 +146,64 @@ Response includes:
 
 ---
 
+## Image Upload
+
+Products and Recipes support image uploads. Images are automatically compressed to max 800x800 pixels and JPEG format for optimal mobile performance.
+
+### Upload Image
+
+```
+POST /products/{id}/upload-image/
+POST /recipes/{id}/upload-image/
+Content-Type: multipart/form-data
+```
+
+**Request body:**
+- `image`: Image file (JPEG, PNG, etc.)
+
+**Response:**
+```json
+{
+  "message": "Image uploaded successfully",
+  "image_url": "http://server/media/products/abc123.jpg"
+}
+```
+
+### Using with Android (Kotlin)
+
+```kotlin
+// Upload image using Retrofit with MultipartBody
+val imagePart = MultipartBody.Part.createFormData(
+    "image",
+    file.name,
+    file.asRequestBody("image/*".toMediaType())
+)
+api.uploadProductImage(productId, imagePart)
+```
+
+### Image Response Format
+
+All responses include `image_url` field with full URL:
+```json
+{
+  "id": 1,
+  "name": "Product Name",
+  "image": "products/abc123.jpg",
+  "image_url": "http://server/media/products/abc123.jpg"
+}
+```
+
+Use `image_url` directly with Coil/AsyncImage:
+```kotlin
+AsyncImage(
+    model = product.imageUrl,
+    contentDescription = null,
+    modifier = Modifier.fillMaxSize()
+)
+```
+
+---
+
 ## Filtering
 
 Endpoints support filtering via query parameters:
@@ -182,6 +244,33 @@ python manage.py runserver
 
 ```bash
 python manage.py test
+```
+
+### Seed Database
+
+Seed the database with a test user and sample data:
+
+```bash
+python manage.py seed
+```
+
+**Default test user credentials:**
+
+| Field | Value |
+|-------|-------|
+| Username | `testuser` |
+| Password | `Test123!` |
+| Email | `testuser@example.com` |
+
+The seed command creates:
+- User in Keycloak and local database
+- 3 inventories with 5 items each
+- 5 recipes with ingredients
+- Base units and allergens
+
+Custom options:
+```bash
+python manage.py seed --username=myuser --password=MyPass123! --inventories=5 --recipes=10
 ```
 
 ### Environment Variables

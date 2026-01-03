@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'recipe',
     'inventory',
     'users',
+    'utils'
 ]
 
 
@@ -158,6 +159,15 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Media files (user uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Image compression settings
+IMAGE_MAX_SIZE = (800, 800)  # Max dimensions for uploaded images
+IMAGE_QUALITY = 85  # JPEG quality (1-100)
+IMAGE_THUMBNAIL_SIZE = (200, 200)  # Thumbnail dimensions
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

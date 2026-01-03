@@ -1,6 +1,7 @@
 from django.db import models
 
 from backend.settings import MAX_DIGITS, DECIMAL_PLACES
+from utils.images import get_product_image_path
 
 
 # Create your models here.
@@ -14,6 +15,7 @@ class Product(models.Model):
     quantity = models.CharField(max_length=60, default="unknown")
     servingSize = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES, null=True)
     servingSize_unit = models.CharField(max_length=MAX_DIGITS, null=True)
+    image = models.ImageField(upload_to=get_product_image_path, null=True, blank=True)
 
     def __str__(self):
         return self.name
