@@ -29,13 +29,6 @@ fun InventoryScreen(
     inventoryViewModel.getString = { it -> context.getString(it) }
     val uiState by inventoryViewModel.uiState.collectAsState()
 
-    val sortOptions = listOf(
-        "Alfabetycznie (A-Z)",
-        "Alfabetycznie (Z-A)",
-        "Data utworzenia (najnowsze)",
-        "Data utworzenia (najstarsze)"
-    )
-    var showSortSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         if (uiState.needsRefresh) {
@@ -60,7 +53,6 @@ fun InventoryScreen(
         navController = navController,
         onEmptyButtonClick = { navController.navigate(Screen.InventoryAdd.route) },
         onAddClick = { navController.navigate(Screen.InventoryAdd.route) },
-        onSortClick = { showSortSheet = true },
         onSearch = { query -> inventoryViewModel.onSearchChanged(query) },
         onSortChanged = { sortKey -> inventoryViewModel.onSortChanged(sortKey) },
         onFilterChanged = { key, value -> inventoryViewModel.onFilterChanged(key, value) },
