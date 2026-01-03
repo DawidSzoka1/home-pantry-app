@@ -1,5 +1,8 @@
 package com.dawid.frontend.global.state
 
+import com.dawid.frontend.global.views.list.FilterConfig
+import com.dawid.frontend.global.views.list.SortConfig
+
 /**
  * Base interface for all UI states providing consistent error handling.
  * Implement this interface in your state classes to get unified error management.
@@ -50,7 +53,19 @@ interface PaginatedUiState<T> : BaseUiState {
     /** Indicates if data needs to be refreshed */
     val needsRefresh: Boolean
 
-    val filterOnlyAvailable: Boolean
+    /** Sort configuration */
+    val sortConfig: SortConfig
+
+    /** Filter configuration */
+    val filterConfig: FilterConfig
+
+    /** Current ordering value for API */
+    val ordering: String?
+        get() = sortConfig.selectedKey.takeIf { it.isNotBlank() }
+
+    /** Current filters as query map for API */
+    val filtersMap: Map<String, Any?>
+        get() = filterConfig.toQueryMap()
 
     fun copyWithItems(items: List<T>, pagination: PaginationInfo): PaginatedUiState<T>
     fun copyWithAppend(items: List<T>, pagination: PaginationInfo): PaginatedUiState<T>
@@ -127,9 +142,9 @@ data class ListState<T>(
     override val pageSize: Int = 20,
     override val isLoadingMore: Boolean = false,
     override val needsRefresh: Boolean = true,
-    override val filterOnlyAvailable: Boolean = true,
-    val searchQuery: String = "",
-    val sortBy: String = ""
+    override val sortConfig: SortConfig = SortConfig(),
+    override val filterConfig: FilterConfig = FilterConfig(),
+    val searchQuery: String = ""
 ) : PaginatedUiState<T> {
 
     companion object {
@@ -138,6 +153,14 @@ data class ListState<T>(
         fun <T> loading() = ListState<T>(isLoading = true)
 
         fun <T> error(message: String) = ListState<T>(error = message)
+
+        fun <T> withConfig(
+            sortConfig: SortConfig = SortConfig(),
+            filterConfig: FilterConfig = FilterConfig()
+        ) = ListState<T>(
+            sortConfig = sortConfig,
+            filterConfig = filterConfig
+        )
     }
 
     /**

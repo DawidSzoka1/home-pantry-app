@@ -224,9 +224,9 @@ fun ScannerScreen(
                             // Navigate to add inventory item with product data
                             navController.navigate(
                                 Screen.InventoryItemAdd.route +
-                                        "?barcode=${product.barcode}" +
-                                        "&name=${product.name}" +
-                                        "&productId=${product.id ?: ""}"
+                                        "?barcode=${product.product?.barcode}" +
+                                        "&name=${product.product?.name}" +
+                                        "&productId=${product.product?.id ?: ""}"
                             )
                             viewModel.resetScan()
                         },

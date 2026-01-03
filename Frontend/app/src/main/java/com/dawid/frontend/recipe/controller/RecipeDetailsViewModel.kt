@@ -18,5 +18,6 @@ class RecipeDetailsViewModel(application: Application) :
     /**
      * Fetches recipe details from API.
      */
-    override suspend fun fetchItem(id: String) = api.getItemById(id)
+    override suspend fun fetchItem(id: String) = api.getRecipe(id.toInt())
+
 }

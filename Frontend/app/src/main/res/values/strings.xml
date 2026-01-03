@@ -170,6 +170,24 @@
     <string name="retry">Retry</string>
     <string name="pull_to_refresh">Pull to refresh</string>
 
+    <string name="sort_by">Sort by</string>
+    <string name="sort_default">Default</string>
+    <string name="sort">Sort</string>
+    <string name="filter">Filter</string>
+    <string name="clear">Clear</string>
+    <string name="close">Close</string>
+    <string name="search_placeholder">Search…</string>
+    <string name="sort_name_asc">Name (A-Z)</string>
+    <string name="sort_name_desc">Name (Z-A)</string>
+    <string name="sort_date_asc">Date (oldest)</string>
+    <string name="sort_date_desc">Date (newest)</string>
+    <string name="sort_expiry_asc">Expiry (soonest)</string>
+    <string name="sort_expiry_desc">Expiry (latest)</string>
+    <string name="filter_published_only">Published only</string>
+    <string name="filter_available_only">Available only</string>
+    <string name="created_at_desc">Date added (newest first)</string>
+    <string name="created_at_asc">Date added (oldest first)</string>
+
     <string name="error_username_taken">Username is already taken</string>
     <string name="error_email_taken">Email is already taken</string>
     <string name="error_password_mismatch">Passwords do not match</string>
@@ -178,7 +196,7 @@
     <string name="error_user_not_found">User does not exist</string>
     <string name="error_invalid_credentials">Invalid username or password</string>
     <string name="error_token_missing">Authorization token is required</string>
-    <string name="error_invalid_token_header">Token header must be \'Bearer &lt;token&gt;'</string>
+    <string name="error_invalid_token_header">Token header must be Bearer token</string>
     <string name="error_token_expired">Token has expired</string>
     <string name="error_invalid_token">Token is invalid</string>
     <string name="error_invalid_user">User associated with token does not exist</string>

@@ -63,17 +63,17 @@ fun InventoryItemScreen(
         onEmptyButtonClick = { navController.navigate(Screen.InventoryItemAdd.route) },
         onAddClick = { navController.navigate(route = Screen.InventoryItemAdd.route) },
         onSortClick = { showSortSheet = true },
-        itemKey = { inventoryItem: InventoryItem -> inventoryItem.id }
+        itemKey = { inventoryItem: InventoryItem -> inventoryItem.id.toString() }
     )
 
-    if (showSortSheet) {
-        SortBar(
-            options = sortOptions,
-            selectedOption = uiState.sortBy,
-            onOptionSelected = { selected ->
-                inventoryItemViewModel.onSortChanged(selected)
-            },
-            onDismiss = { showSortSheet = false }
-        )
-    }
+//    if (showSortSheet) {
+//        SortBar(
+//            options = sortOptions,
+//            selectedOption = uiState.sortBy,
+//            onOptionSelected = { selected ->
+//                inventoryItemViewModel.onSortChanged(selected)
+//            },
+//            onDismiss = { showSortSheet = false }
+//        )
+//    }
 }

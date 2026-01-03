@@ -65,29 +65,29 @@ fun RecipeScreen(
         onAddClick = { navController.navigate(route = Screen.RecipeAdd.route) },
         onSortClick = { showSortSheet = true },
         onFilterClick = { showFilterSheet = true },
-        itemKey = { recipe: Recipe -> recipe.id }
+        itemKey = { recipe: Recipe -> recipe.id.toString() }
     )
 
-    if (showSortSheet) {
-        SortBar(
-            options = sortOptions,
-            selectedOption = uiState.sortBy,
-            onOptionSelected = { selected ->
-                recipeViewModel.onSortChanged(selected)
-            },
-            onDismiss = { showSortSheet = false }
-        )
-    }
-
-    if (showFilterSheet) {
-        SimpleFilterBar(
-            title = "Filtruj przepisy",
-            filterLabel = "Tylko dostępne (posiadane składniki)",
-            isFilterEnabled = uiState.filterOnlyAvailable,
-            onFilterChanged = { enabled ->
-                recipeViewModel.onFilterChanged(enabled)
-            },
-            onDismiss = { showFilterSheet = false }
-        )
-    }
+//    if (showSortSheet) {
+//        SortBar(
+//            options = sortOptions,
+//            selectedOption = uiState.sortBy,
+//            onOptionSelected = { selected ->
+//                recipeViewModel.onSortChanged(selected)
+//            },
+//            onDismiss = { showSortSheet = false }
+//        )
+//    }
+//
+//    if (showFilterSheet) {
+//        SimpleFilterBar(
+//            title = "Filtruj przepisy",
+//            filterLabel = "Tylko dostępne (posiadane składniki)",
+//            isFilterEnabled = uiState.filterOnlyAvailable,
+//            onFilterChanged = { enabled ->
+//                recipeViewModel.onFilterChanged(enabled)
+//            },
+//            onDismiss = { showFilterSheet = false }
+//        )
+//    }
 }

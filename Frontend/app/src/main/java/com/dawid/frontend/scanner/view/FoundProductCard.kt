@@ -24,7 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.dawid.frontend.scanner.controller.ScanResult
-import com.dawid.frontend.scanner.service.ScannedProduct
+import com.dawid.frontend.scanner.service.FindProductResponse
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
@@ -35,7 +35,7 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 @Composable
 fun ScanResultCard(
     scanResult: ScanResult,
-    onAccept: (ScannedProduct) -> Unit,
+    onAccept: (FindProductResponse) -> Unit,
     onAddManually: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
@@ -111,10 +111,11 @@ private fun LoadingContent() {
 
 @Composable
 private fun FoundProductContent(
-    product: ScannedProduct,
+    product: FindProductResponse,
     onAccept: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val productInfo = product.product!!
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -140,24 +141,26 @@ private fun FoundProductContent(
                 tint = Color(0xFFAAAAAA)
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                product.barcode,
-                color = Color(0xFFAAAAAA),
-                fontSize = 14.sp
-            )
+            productInfo.barcode?.let {
+                Text(
+                    it,
+                    color = Color(0xFFAAAAAA),
+                    fontSize = 14.sp
+                )
+            }
         }
 
         // Product image
-        if (product.image != null) {
-            AsyncImage(
-                model = product.image,
-                contentDescription = "Zdjęcie produktu",
-                modifier = Modifier
-                    .size(150.dp)
-                    .clip(RoundedCornerShape(16.dp)),
-                contentScale = ContentScale.Crop
-            )
-        } else {
+//        if (productInfo.image != null) {
+//            AsyncImage(
+//                model = productInfo.image,
+//                contentDescription = "Zdjęcie produktu",
+//                modifier = Modifier
+//                    .size(150.dp)
+//                    .clip(RoundedCornerShape(16.dp)),
+//                contentScale = ContentScale.Crop
+//            )
+//        } else {
             Box(
                 modifier = Modifier
                     .size(150.dp)
@@ -172,13 +175,13 @@ private fun FoundProductContent(
                     modifier = Modifier.size(64.dp)
                 )
             }
-        }
+//        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Product name
         Text(
-            product.name,
+            productInfo.name,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White,
@@ -186,18 +189,18 @@ private fun FoundProductContent(
         )
 
         // Description
-        product.description?.let { desc ->
-            Text(
-                desc,
-                color = Color(0xFFAAAAAA),
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-        }
+//        productInfo.description?.let { desc ->
+//            Text(
+//                desc,
+//                color = Color(0xFFAAAAAA),
+//                fontSize = 14.sp,
+//                textAlign = TextAlign.Center,
+//                modifier = Modifier.padding(bottom = 8.dp)
+//            )
+//        }
 
         // Brand/Category
-        product.brand?.let { brand ->
+        productInfo.brand?.let { brand ->
             Text(
                 brand,
                 color = Color(0xFF888888),

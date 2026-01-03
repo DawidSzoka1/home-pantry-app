@@ -53,6 +53,9 @@ inline fun <reified T> PaginatedListScreen(
     noinline onAddClick: () -> Unit = {},
     noinline onSortClick: () -> Unit = {},
     noinline onFilterClick: () -> Unit = {},
+    noinline onSortChanged: (String) -> Unit = {},
+    noinline onFilterChanged: (String, Any?) -> Unit = { key, value -> },
+    noinline onClearFilters: () -> Unit = {},
     noinline onSearch: (String) -> Unit = {},
     noinline itemKey: ((T) -> Any)? = null
 ) {
@@ -74,8 +77,12 @@ inline fun <reified T> PaginatedListScreen(
                     SearchBarWithFilter(
                         modifier = Modifier,
                         onSearch = onSearch,
-                        onFilterClick = onFilterClick,
-                        onSortClick = onSortClick
+                        sortConfig = state.sortConfig,
+                        filterConfig = state.filterConfig,
+                        // Podpinamy callbacki
+                        onSortChanged = onSortChanged,
+                        onFilterChanged = onFilterChanged,
+                        onClearFilters = onClearFilters
                     )
 
                     // Content: Empty, Loading, or List

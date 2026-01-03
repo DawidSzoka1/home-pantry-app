@@ -35,7 +35,7 @@ fun InventoryCard(inventory: Inventory, modifier: Modifier, onClick: (String) ->
             .fillMaxWidth()
             .background(CustomFrontendTheme.colors.itemCard, shape = MaterialTheme.shapes.medium)
             .padding(16.dp)
-            .clickable(enabled=true, onClick={ onClick(inventory.id!!)}),
+            .clickable(enabled=true, onClick={ onClick(inventory.id!!.toString())}),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
@@ -59,11 +59,13 @@ fun InventoryCard(inventory: Inventory, modifier: Modifier, onClick: (String) ->
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
-                Text(
-                    inventory.description,
-                    color = CustomFrontendTheme.colors.textSecondary,
-                    fontSize = 13.sp
-                )
+                inventory.description?.let {
+                    Text(
+                        it,
+                        color = CustomFrontendTheme.colors.textSecondary,
+                        fontSize = 13.sp
+                    )
+                }
             }
         }
         Icon(

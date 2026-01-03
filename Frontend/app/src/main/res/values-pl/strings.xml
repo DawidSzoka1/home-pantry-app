@@ -177,6 +177,25 @@
     <string name="retry">Spróbuj ponownie</string>
     <string name="pull_to_refresh">Pociągnij, aby odświeżyć</string>
 
+
+    <string name="sort_by">Sortuj według</string>
+    <string name="sort_default">Domyślne</string>
+    <string name="sort">Sortuj</string>
+    <string name="filter">Filtruj</string>
+    <string name="clear">Wyczyść</string>
+    <string name="close">Zamknij</string>
+    <string name="search_placeholder">Szukaj…</string>
+    <string name="sort_name_asc">Nazwa (A-Z)</string>
+    <string name="sort_name_desc">Nazwa (Z-A)</string>
+    <string name="sort_date_asc">Data (najstarsze)</string>
+    <string name="sort_date_desc">Data (najnowsze)</string>
+    <string name="sort_expiry_asc">Termin (najkrótszy)</string>
+    <string name="sort_expiry_desc">Termin (najdłuższy)</string>
+    <string name="created_at_desc">Data dodania (od najnowszych)</string>
+    <string name="created_at_asc">Data dodania (od najstarszych)</string>
+    <string name="filter_published_only">Tylko opublikowane</string>
+    <string name="filter_available_only">Tylko dostępne</string>
+
     <string name="error_username_taken">Nazwa użytkownika jest już zajęta</string>
     <string name="error_email_taken">Adres email jest już zajęty</string>
     <string name="error_password_mismatch">Hasła nie są zgodne</string>
@@ -185,7 +204,7 @@
     <string name="error_user_not_found">Użytkownik nie istnieje</string>
     <string name="error_invalid_credentials">Nieprawidłowa nazwa użytkownika lub hasło</string>
     <string name="error_token_missing">Token autoryzacji jest wymagany</string>
-    <string name="error_invalid_token_header">Nagłówek tokena musi być \'Bearer &lt;token&gt;'</string>
+    <string name="error_invalid_token_header">Nagłówek tokena musi być Bearer token</string>
     <string name="error_token_expired">Token wygasł</string>
     <string name="error_invalid_token">Token jest nieprawidłowy</string>
     <string name="error_invalid_user">Użytkownik powiązany z tokenem nie istnieje</string>

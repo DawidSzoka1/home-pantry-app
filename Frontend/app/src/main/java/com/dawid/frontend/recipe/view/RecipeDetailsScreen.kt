@@ -133,7 +133,7 @@ fun RecipeDetailsScreen(
                             }
 
                             // Cook time info
-                            recipe.cook_time_minutes?.let { cookTime ->
+                            recipe.cookTimeMinutes?.let { cookTime ->
                                 Row(
                                     modifier = Modifier
                                         .padding(horizontal = 16.dp, vertical = 8.dp)

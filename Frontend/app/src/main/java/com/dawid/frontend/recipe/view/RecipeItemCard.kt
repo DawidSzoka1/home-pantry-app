@@ -34,7 +34,7 @@ fun RecipeItemCard(
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(enabled = true) { onClick(recipe.id) }
+            .clickable(enabled = true) { onClick(recipe.toString()) }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -51,12 +51,12 @@ fun RecipeItemCard(
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${recipe.cook_time_minutes} min",
+                    "${recipe.cookTimeMinutes} min",
                     color = CustomFrontendTheme.colors.textSecondary,
                     fontSize = 13.sp
                 )
                 Text(" · ", color = CustomFrontendTheme.colors.textSecondary)
-                if (recipe.isAvailable == true) {
+                if (recipe.isPublished == true) {
                     Text("Dostępne", color = CustomFrontendTheme.colors.accent, fontSize = 13.sp)
                 } else {
                     Text("Brakuje 2", color = WarningOrange, fontSize = 13.sp)
@@ -66,9 +66,9 @@ fun RecipeItemCard(
 
         IconButton(onClick = { /* toggle favorite */ }) {
             Icon(
-                if (recipe.isAvailable == true) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
+                if (recipe.isPublished == true) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
                 contentDescription = "Ulubione",
-                tint = if (recipe.isAvailable == true) CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary
+                tint = if (recipe.isPublished == true) CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary
             )
         }
     }

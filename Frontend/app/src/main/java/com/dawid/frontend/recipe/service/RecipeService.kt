@@ -2,37 +2,84 @@ package com.dawid.frontend.recipe.service
 
 import com.dawid.frontend.global.apiTools.PaginatedResponse
 import com.dawid.frontend.recipe.Recipe
+import com.dawid.frontend.recipe.RecipeRequest
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 
 interface RecipeService {
 
     /**
-     * Get recipes with pagination support.
+     * Get recipes with pagination, filtering and sorting.
+     *
      * @param page Page number (1-based)
      * @param pageSize Number of items per page
-     * @param sort Sort field (optional)
-     * @param onlyAvailable Filter only available recipes (optional)
+     * @param name Filter by recipe name (partial match)
+     * @param isPublished Filter by published status
+     * @param ordering Sort field (e.g., "name", "-cook_time_minutes")
      */
     @GET("recipes/")
     suspend fun getAllPaginated(
         @Query("page") page: Int = 1,
         @Query("page_size") pageSize: Int = 20,
-        @Query("sort") sort: String? = null,
-        @Query("only_available") onlyAvailable: Boolean? = null
+        @Query("search") search: String? = null,
+        @QueryMap filters: @JvmSuppressWildcards Map<String, Any?>,
+        @Query("is_published") isPublished: Boolean? = null,
+        @Query("ordering") ordering: String? = null
     ): Response<PaginatedResponse<Recipe>>
 
-    @PUT("recipes/{id}/")
-    suspend fun update(@Path("id") id: String, @Body item: Recipe): Response<Recipe>
+    /**
+     * Search recipes by name.
+     */
+    @GET("recipes/")
+    suspend fun searchByName(
+        @Query("name") name: String,
+        @Query("page") page: Int = 1,
+        @Query("page_size") pageSize: Int = 20
+    ): Response<PaginatedResponse<Recipe>>
 
-    @POST("recipes/")
-    suspend fun create(@Body item: Recipe): Response<Recipe>
-
+    /**
+     * Get a single recipe by ID.
+     */
     @GET("recipes/{id}/")
-    suspend fun getItemById(@Path("id") pk: String): Response<Recipe>
+    suspend fun getRecipe(@Path("id") id: Int): Response<Recipe>
+
+    /**
+     * Create a new recipe.
+     */
+    @POST("recipes/")
+    suspend fun createRecipe(@Body body: RecipeRequest): Response<Recipe>
+
+    /**
+     * Update an existing recipe.
+     */
+    @PUT("recipes/{id}/")
+    suspend fun updateRecipe(
+        @Path("id") id: Int,
+        @Body body: RecipeRequest
+    ): Response<Recipe>
+
+    /**
+     * Delete a recipe.
+     */
+    @DELETE("recipes/{id}/")
+    suspend fun deleteRecipe(@Path("id") id: Int): Response<Unit>
+}
+
+/**
+ * Recipe ordering options.
+ */
+object RecipeOrdering {
+    const val NAME_ASC = "name"
+    const val NAME_DESC = "-name"
+    const val COOK_TIME_ASC = "cook_time_minutes"
+    const val COOK_TIME_DESC = "-cook_time_minutes"
+    const val LAST_USED_ASC = "last_used_at"
+    const val LAST_USED_DESC = "-last_used_at"
 }

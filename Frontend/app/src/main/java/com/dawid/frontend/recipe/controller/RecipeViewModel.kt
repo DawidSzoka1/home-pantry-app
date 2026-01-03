@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.global.apiTools.ApiProvider
+import com.dawid.frontend.global.apiTools.PaginatedResponse
 import com.dawid.frontend.global.apiTools.handleApiResponse
 import com.dawid.frontend.global.state.PaginationInfo
 import com.dawid.frontend.global.views.list.BasePaginatedViewModel
@@ -14,42 +15,28 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import retrofit2.Response
 
 /**
  * ViewModel for Recipe list with pagination support.
  */
 class RecipeViewModel(application: Application) : BasePaginatedViewModel<Recipe>(application) {
     override val pageSize = 20
+
     private val api = ApiProvider.create<RecipeService>()
 
-
-    /**
-     * Implementacja pobierania danych wymagana przez BasePaginatedViewModel.
-     * Automatycznie otrzymuje parametry page, sort i filter.
-     */
-    override suspend fun fetchData(page: Int, sort: String?, filter: Boolean?) =
-        api.getAllPaginated(
-            page = page,
-            pageSize = pageSize,
-            sort = sort?.ifEmpty { null },
-            onlyAvailable = if (filter == true) true else null
+    override suspend fun fetchData(
+        page: Int,
+        ordering: String?,
+        filters: Map<String, Any?>,
+        search: String?,
+    ): Response<PaginatedResponse<Recipe>> {
+        return api.getAllPaginated(
+            page=page,
+            ordering=ordering,
+            filters=filters,
+            search = search,
         )
-
-
-//    fun getRecipe(id: String) {
-//        viewModelScope.launch {
-//            handleApiResponse(
-//                call = { api.getItemById(pk = id) },
-//                onSuccess = { data ->
-//                    _recipeDetails.value = data
-//                },
-//                getString = getString,
-//                onError = { message ->
-//                    // Możesz użyć metody updateState z bazy, aby pokazać błąd na ekranie
-//                    // updateState(error = message)
-//                }
-//            )
-//        }
-//    }
+    }
 
 }

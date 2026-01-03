@@ -5,8 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
+import com.dawid.frontend.scanner.service.FindProductResponse
 import com.dawid.frontend.scanner.service.ProductService
-import com.dawid.frontend.scanner.service.ScannedProduct
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 sealed class ScanResult {
     object Idle : ScanResult()
     object Scanning : ScanResult()
-    data class Found(val product: ScannedProduct) : ScanResult()
+    data class Found(val product: FindProductResponse) : ScanResult()
     data class NotFound(val barcode: String) : ScanResult()
     data class Error(val message: String, val barcode: String) : ScanResult()
 }
@@ -90,7 +90,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     /**
      * Accept the found product and add to inventory.
      */
-    fun acceptProduct(product: ScannedProduct) {
+    fun acceptProduct(product: FindProductResponse) {
         // TODO: Navigate to add inventory item with pre-filled data
         resetScan()
     }

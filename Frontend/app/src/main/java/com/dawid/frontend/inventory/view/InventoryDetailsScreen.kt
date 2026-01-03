@@ -160,13 +160,13 @@ fun InventoryDetailsScreen(
                                             // Zakładam, że InventoryItem ma pole 'product' lub 'name'
                                             // Dostosuj te pola do swojego DTO
                                             Text(
-                                                text = item.product.name,
+                                                text = item.product?.name ?: "",
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = CustomFrontendTheme.colors.defaultText,
                                                 fontSize = 16.sp
                                             )
                                             Text(
-                                                text = "${item.quantity} ${item.product.quantity}",
+                                                text = "${item.quantity} ${item.product?.quantity}",
                                                 fontWeight = FontWeight.Normal,
                                                 color = CustomFrontendTheme.colors.textSecondary,
                                                 fontSize = 14.sp

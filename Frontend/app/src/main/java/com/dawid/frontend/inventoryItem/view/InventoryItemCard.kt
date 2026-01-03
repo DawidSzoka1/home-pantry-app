@@ -42,16 +42,18 @@ fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick:
 //        ImageItemCard(Icons.Default.Inventory2, "")
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
+            inventoryItem.product?.name?.let {
+                Text(
+                    it,
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Text(
-                inventoryItem.product.name,
-                color = CustomFrontendTheme.colors.defaultText,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                "Ilość: ${inventoryItem.quantity} | Magazyn: ${inventoryItem.inventoryName}",
+                "Ilość: ${inventoryItem.quantity} | Magazyn: TODO",
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 13.sp,
                 maxLines = 2,
