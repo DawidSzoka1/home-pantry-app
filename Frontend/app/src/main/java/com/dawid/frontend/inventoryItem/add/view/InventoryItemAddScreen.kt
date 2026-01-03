@@ -59,6 +59,20 @@ fun InventoryItemAddScreen(
                     }
                 }
 
+                // Show barcode if pre-filled from scanner
+                if (inventoryItemAddState.barcode.isNotEmpty()) {
+                    item {
+                        CustomTextField(
+                            value = inventoryItemAddState.barcode,
+                            onValueChange = { },
+                            modifier = Modifier.fillMaxWidth(),
+                            title = "Kod kreskowy",
+                            placeholder = "",
+                            enabled = false
+                        )
+                    }
+                }
+
                 item {
                     CustomTextField(
                         value = inventoryItemAddState.name,

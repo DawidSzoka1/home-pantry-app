@@ -1,9 +1,9 @@
 package com.dawid.frontend
 
 import android.annotation.SuppressLint
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,6 +50,7 @@ import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import com.dawid.frontend.recipe.add.view.RecipeAddScreen
 import com.dawid.frontend.recipe.controller.RecipeDetailsViewModel
 import com.dawid.frontend.recipe.view.RecipeDetailsScreen
+import com.dawid.frontend.scanner.controller.ScannerViewModel
 import com.dawid.frontend.scanner.view.ScannerScreen
 import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
@@ -151,8 +152,35 @@ fun NavigationStack(
             RecipeAddScreen(viewModel, navController, permissionDataStore)
         }
 
-        composable(route = Screen.InventoryItemAdd.route) {
+        composable(
+            route = Screen.InventoryItemAdd.route + "?barcode={barcode}&name={name}&productId={productId}",
+            arguments = listOf(
+                navArgument("barcode") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("name") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("productId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
             val viewModel: InventoryItemAddViewModel = viewModel()
+            val barcode = backStackEntry.arguments?.getString("barcode")
+            val name = backStackEntry.arguments?.getString("name")
+            val productId = backStackEntry.arguments?.getString("productId")?.toIntOrNull()
+
+            LaunchedEffect(barcode) {
+                viewModel.prefillFromBarcode(barcode, name, productId)
+            }
+
             InventoryItemAddScreen(viewModel, navController, permissionDataStore)
         }
 
@@ -209,7 +237,8 @@ fun NavigationStack(
         composable(
             route = Screen.Scanner.route,
         ) {
-            ScannerScreen({ s -> Log.d("SCANERR", s) }, {}, navController, permissionDataStore)
+            val viewModel: ScannerViewModel = viewModel()
+            ScannerScreen(navController, permissionDataStore, viewModel)
         }
     }
 

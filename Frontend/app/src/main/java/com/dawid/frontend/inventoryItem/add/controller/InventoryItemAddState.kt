@@ -13,4 +13,6 @@ data class InventoryItemAddState(
     val unit: String = "szt",
     val amount: String = "",
     val warehouse: String = "",
+    val barcode: String = "",
+    val productId: Int? = null,
 )

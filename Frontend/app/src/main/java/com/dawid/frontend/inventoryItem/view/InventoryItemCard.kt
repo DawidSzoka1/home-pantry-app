@@ -35,15 +35,15 @@ fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick:
             .fillMaxWidth()
             .padding(vertical = 8.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = true, onClick = { onClick(inventoryItem.id) })
+            .clickable(enabled = true, onClick = { onClick(inventoryItem.id.toString()) })
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ImageItemCard(Icons.Default.Inventory2, inventoryItem.image)
+//        ImageItemCard(Icons.Default.Inventory2, "")
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                inventoryItem.name,
+                inventoryItem.product.name,
                 color = CustomFrontendTheme.colors.defaultText,
                 fontWeight = FontWeight.Medium,
                 fontSize = 16.sp,
@@ -51,7 +51,7 @@ fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick:
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                "Ilość: ${inventoryItem.quantity} | Magazyn: ${inventoryItem.inventory}",
+                "Ilość: ${inventoryItem.quantity} | Magazyn: ${inventoryItem.inventoryName}",
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 13.sp,
                 maxLines = 2,

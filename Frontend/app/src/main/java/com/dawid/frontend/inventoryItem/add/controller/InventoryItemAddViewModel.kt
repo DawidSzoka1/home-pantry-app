@@ -13,4 +13,16 @@ class InventoryItemAddViewModel : ViewModel() {
     fun updateState(update: InventoryItemAddState.() -> InventoryItemAddState) {
         _inventoryItemAddState.value = _inventoryItemAddState.value.update()
     }
+
+    /**
+     * Pre-fill data from scanned barcode.
+     */
+    fun prefillFromBarcode(barcode: String?, name: String?, productId: Int?) {
+        if (barcode.isNullOrEmpty()) return
+        _inventoryItemAddState.value = _inventoryItemAddState.value.copy(
+            barcode = barcode,
+            name = name ?: "",
+            productId = productId
+        )
+    }
 }

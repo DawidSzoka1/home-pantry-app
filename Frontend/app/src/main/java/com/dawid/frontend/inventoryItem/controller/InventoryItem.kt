@@ -6,6 +6,7 @@ data class InventoryItem(
     val id: Int,
     val product: ProductDto,
     val quantity: String,
+    val inventoryName: String,
     @SerializedName("unit_of_measure")
     val unitOfMeasure: String,
     @SerializedName("expiration_date")

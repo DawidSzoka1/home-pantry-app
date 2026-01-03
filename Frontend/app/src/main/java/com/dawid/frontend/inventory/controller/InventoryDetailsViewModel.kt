@@ -43,13 +43,13 @@ class InventoryDetailsViewModel(
                 // Pobieramy dane sekwencyjnie (najpierw magazyn, potem przedmioty)
                 // Można to też zrobić równolegle przy użyciu async/await dla wydajności
                 val inventoryData = api.getInventory(inventoryId)
-                val itemsData = api.getInventoryItems(inventoryId)
+//                val itemsData = api.getInventoryItems(inventoryId)
 
                 _state.update {
                     it.copy(
                         isLoading = false,
                         inventory = inventoryData.body(),
-                        items = itemsData
+                        items = emptyList()
                     )
                 }
             } catch (e: Exception) {
