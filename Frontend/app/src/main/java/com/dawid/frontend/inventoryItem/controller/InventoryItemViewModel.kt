@@ -1,13 +1,18 @@
 package com.dawid.frontend.inventoryItem.controller
 
-import androidx.compose.runtime.collectAsState
-import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import android.app.Application
+import com.dawid.frontend.global.apiTools.ApiProvider
+import com.dawid.frontend.global.views.list.BasePaginatedViewModel
+import com.dawid.frontend.inventoryItem.service.InventoryItemService
 
-class InventoryItemViewModel: ViewModel() {
-    private val _inventoryItemState = MutableStateFlow(InventoryItemState())
-    val inventoryItemState: StateFlow<InventoryItemState> = _inventoryItemState.asStateFlow()
+class InventoryItemViewModel(application: Application) :
+    BasePaginatedViewModel<InventoryItem>(application) {
+
+    override val pageSize = 20
+    private val api = ApiProvider.create<InventoryItemService>()
+
+
+    override suspend fun fetchData(page: Int, sort: String?, filter: Boolean?) =
+        api.getAllPaginated(page, pageSize, sort, filter)
 
 }

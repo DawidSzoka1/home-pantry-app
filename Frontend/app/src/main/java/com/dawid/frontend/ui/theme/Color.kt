@@ -37,7 +37,16 @@ val borderColor = Color(0xFF4B5563)
 
 // global
 val PasswordStrengthWeak = Color(0xFFF87171)
-val PasswordStrengthMedium = Color(0xFFFBBF24)   // jasnoniebieski (#60A5FA)
-val PasswordStrengthStrong = Color(0xFF34D399)   // zielony (#34D399)
+val PasswordStrengthMedium = Color(0xFFFBBF24)
+val PasswordStrengthStrong = Color(0xFF34D399)
 val ErrorColor = Color(0xFFFF4D4F)
 val WhiteText = Color(0xFFFFFFFF)
+
+// unified colors (used across components)
+val ErrorRed = Color(0xFFD32F2F)
+val SuccessGreen = Color(0xFF4CAF50)
+val WarningOrange = Color(0xFFFF9800)
+val BlueAccent = Color(0xFF3B82F6)
+val PurpleAccent = Color(0xFF8A2BE2)
+val YellowAccent = Color(0xFFFBBF24)
+val TealAccent = Color(0xFF10B981)

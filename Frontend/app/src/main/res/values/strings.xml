@@ -163,4 +163,10 @@
     <string name="day_fri">Fri</string>
     <string name="day_sat">Sat</string>
     <string name="day_sun">Sun</string>
+    <!-- pagination and list strings -->
+    <string name="empty_list">No items found</string>
+    <string name="loading_more">Loading more…</string>
+    <string name="load_error">Failed to load data</string>
+    <string name="retry">Retry</string>
+    <string name="pull_to_refresh">Pull to refresh</string>
 </resources>

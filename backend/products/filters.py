@@ -9,5 +9,4 @@ class ProductFilter(filters.FilterSet):
         fields = {
             'name': ['icontains'],
             'brand': ['icontains'],
-            'country': ['icontains'],
         }

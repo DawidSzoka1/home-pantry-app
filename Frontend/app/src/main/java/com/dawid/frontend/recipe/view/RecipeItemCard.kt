@@ -17,7 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import com.dawid.frontend.ui.theme.WarningOrange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,7 +59,7 @@ fun RecipeItemCard(
                 if (recipe.isAvailable == true) {
                     Text("Dostępne", color = CustomFrontendTheme.colors.accent, fontSize = 13.sp)
                 } else {
-                    Text("Brakuje 2", color = Color(0xFFFF9800), fontSize = 13.sp)
+                    Text("Brakuje 2", color = WarningOrange, fontSize = 13.sp)
                 }
             }
         }

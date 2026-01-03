@@ -11,7 +11,7 @@ class Recipe(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
     cook_time_minutes = models.IntegerField()
-    usage = models.IntegerField()
+    usage = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     last_used_at = models.DateTimeField(auto_now=True)
     ingredients = models.ManyToManyField('Ingredient', through='IngredientRecipe', related_name='recipes')

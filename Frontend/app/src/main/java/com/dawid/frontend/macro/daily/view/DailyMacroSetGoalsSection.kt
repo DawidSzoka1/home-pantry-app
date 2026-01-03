@@ -34,8 +34,12 @@ import androidx.compose.ui.unit.sp
 import com.dawid.frontend.R
 import com.dawid.frontend.macro.daily.controller.DailyMacroState
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
+import com.dawid.frontend.ui.theme.BlueAccent
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.PurpleAccent
+import com.dawid.frontend.ui.theme.TealAccent
 import com.dawid.frontend.ui.theme.WhiteText
+import com.dawid.frontend.ui.theme.YellowAccent
 
 @Composable
 fun DailyMacroSetGoalsSection(
@@ -74,7 +78,7 @@ fun DailyMacroSetGoalsSection(
             ) {
                 Text(
                     stringResource(R.string.kcal_daily),
-                    color = Color(0xFF8A2BE2),
+                    color = PurpleAccent,
                     fontWeight = FontWeight.Medium
                 )
                 OutlinedTextField(
@@ -112,7 +116,7 @@ fun DailyMacroSetGoalsSection(
                 DailyMacroGoalInput(
                     stringResource(R.string.protein),
                     dailyMacroUiState.proteinGoal,
-                    Color(0xFF3B82F6)
+                    BlueAccent
                 ) {
                     it.let { v ->
                         dailyMacroViewModel.updateState {
@@ -123,7 +127,7 @@ fun DailyMacroSetGoalsSection(
                 DailyMacroGoalInput(
                     stringResource(R.string.fat),
                     dailyMacroUiState.fatGoal,
-                    Color(0xFFFBBF24)
+                    YellowAccent
                 ) {
                     it.let { v ->
                         dailyMacroViewModel.updateState {
@@ -134,7 +138,7 @@ fun DailyMacroSetGoalsSection(
                 DailyMacroGoalInput(
                     stringResource(R.string.carbohydrates),
                     dailyMacroUiState.carbGoal,
-                    Color(0xFF10B981)
+                    TealAccent
                 ) {
                     it.let { v ->
                         dailyMacroViewModel.updateState {

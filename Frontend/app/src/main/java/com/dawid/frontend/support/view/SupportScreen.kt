@@ -95,7 +95,7 @@ fun SupportScreen(
                     onValueChange = { supportViewModel.onNameChange(it) },
                     placeholder = stringResource(R.string.name),
                     isError = false,
-                    errorMassage = "",
+                    errorMessage = "",
                     label = "",
                     icon = Icons.Default.Person,
                     spaceUp = false
@@ -105,7 +105,7 @@ fun SupportScreen(
                     onValueChange = { supportViewModel.onEmailChange(it) },
                     placeholder = stringResource(R.string.e_mail),
                     isError = false,
-                    errorMassage = "",
+                    errorMessage = "",
                     label = "",
                     icon = Icons.Default.Email
                 )
@@ -129,7 +129,7 @@ fun SupportScreen(
                             }
                         },
                         isError = false,
-                        errorMassage = ""
+                        errorMessage = ""
                     )
                     DropdownMenu(
                         expanded = expanded,

@@ -3,54 +3,53 @@ package com.dawid.frontend.recipe.controller
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
+import com.dawid.frontend.global.state.PaginationInfo
+import com.dawid.frontend.global.views.list.BasePaginatedViewModel
+import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.recipe.service.RecipeService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-class RecipeViewModel(application: Application) : AndroidViewModel(application) {
-    private val _recipeState = MutableStateFlow(RecipeState())
-    lateinit var getString: ((Int) -> String)
-    private val _apiInstance = ApiProvider.create<RecipeService>()
-    val recipeState: StateFlow<RecipeState> = _recipeState.asStateFlow()
+/**
+ * ViewModel for Recipe list with pagination support.
+ */
+class RecipeViewModel(application: Application) : BasePaginatedViewModel<Recipe>(application) {
+    override val pageSize = 20
+    private val api = ApiProvider.create<RecipeService>()
 
 
-    fun onSortChanged(selected: String) {
-        _recipeState.value = _recipeState.value.copy(selectedSort = selected)
-    }
-
-    suspend fun getData() {
-        handleApiResponse(
-            call = {
-                _apiInstance.getAll()
-            },
-            onSuccess = { data ->
-                Log.d("RECIPE TEST", "$data")
-                _recipeState.value = _recipeState.value.copy(
-                    data = data,
-                    isEmpty = data.isEmpty(),
-                    needRefresh = false
-                )
-            },
-            getString = getString,
-            onError = { message ->
-                Log.d("RECIPE TEST", message)
-            }
+    /**
+     * Implementacja pobierania danych wymagana przez BasePaginatedViewModel.
+     * Automatycznie otrzymuje parametry page, sort i filter.
+     */
+    override suspend fun fetchData(page: Int, sort: String?, filter: Boolean?) =
+        api.getAllPaginated(
+            page = page,
+            pageSize = pageSize,
+            sort = sort?.ifEmpty { null },
+            onlyAvailable = if (filter == true) true else null
         )
-    }
 
-    suspend fun getRecipe(id: String) {
-        handleApiResponse(
-            call = { _apiInstance.getItemById(pk = id) },
-            onSuccess = { data ->
-                _recipeState.value = _recipeState.value.copy(
-                    recipeDetails = data
-                )
-            },
-            getString = getString,
-            onError = {}
-        )
-    }
+
+//    fun getRecipe(id: String) {
+//        viewModelScope.launch {
+//            handleApiResponse(
+//                call = { api.getItemById(pk = id) },
+//                onSuccess = { data ->
+//                    _recipeDetails.value = data
+//                },
+//                getString = getString,
+//                onError = { message ->
+//                    // Możesz użyć metody updateState z bazy, aby pokazać błąd na ekranie
+//                    // updateState(error = message)
+//                }
+//            )
+//        }
+//    }
+
 }

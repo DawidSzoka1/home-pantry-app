@@ -23,3 +23,4 @@ class InventoryItem(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     user = models.ForeignKey(user, on_delete=models.CASCADE, null=True)
+    expiration_date = models.DateField(null=True, blank=True)

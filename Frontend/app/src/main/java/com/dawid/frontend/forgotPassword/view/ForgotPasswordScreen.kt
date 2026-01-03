@@ -87,7 +87,7 @@ fun ForgotPasswordScreen(
                             placeholder = stringResource(R.string.put_email),
                             icon = Icons.Default.Email,
                             isError = !forgotPasswordState.error.isNullOrEmpty(),
-                            errorMassage = forgotPasswordState.error
+                            errorMessage = forgotPasswordState.error
                         )
 
 

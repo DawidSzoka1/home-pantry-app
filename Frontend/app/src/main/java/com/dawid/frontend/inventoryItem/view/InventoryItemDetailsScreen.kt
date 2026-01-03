@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
 import com.dawid.frontend.ui.theme.CustomDarkColorSchema
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.WarningOrange
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,7 +45,10 @@ fun InventoryItemDetailsScreen(
     viewModel: InventoryItemDetailsViewModel,
     navController: NavController
 ) {
+    val itemState by viewModel.itemState.collectAsState()
     val scrollState = rememberScrollState()
+
+
     BaseScreen(
         navController = navController,
         content = { modifier ->
@@ -86,7 +91,7 @@ fun InventoryItemDetailsScreen(
 
                 Spacer(Modifier.height(16.dp))
                 ProductBatchesSection()
-                
+
                 Text(
                     text = "Makroskładniki",
                     color = Color(0x80FFFFFF),
@@ -320,10 +325,10 @@ fun WarehouseItem(
                             Icon(
                                 Icons.Default.Warning,
                                 contentDescription = "Uwaga",
-                                tint = Color(0xFFFF9800),
+                                tint = WarningOrange,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Text(expiry, color = Color(0xFFFF9800), fontSize = 14.sp)
+                            Text(expiry, color = WarningOrange, fontSize = 14.sp)
                         }
                     } else {
                         Text(

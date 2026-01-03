@@ -48,6 +48,7 @@ import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
 import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import com.dawid.frontend.recipe.add.view.RecipeAddScreen
+import com.dawid.frontend.recipe.controller.RecipeDetailsViewModel
 import com.dawid.frontend.recipe.view.RecipeDetailsScreen
 import com.dawid.frontend.scanner.view.ScannerScreen
 import com.dawid.frontend.settings.view.SettingScreen
@@ -175,12 +176,12 @@ fun NavigationStack(
                     type = NavType.StringType
                 })
         ) { backStackEntry ->
+            val viewModel: RecipeDetailsViewModel = viewModel()
             RecipeDetailsScreen(
                 recipeId = backStackEntry.arguments!!.getString("recipeId")!!,
                 navController = navController,
-                viewModel = recipeViewModel
+                viewModel = viewModel
             )
-
         }
         composable(
             route = Screen.MacroHistory.route

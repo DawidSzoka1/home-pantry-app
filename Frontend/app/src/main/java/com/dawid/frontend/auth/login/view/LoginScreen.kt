@@ -117,7 +117,7 @@ fun LoginScreen(
                 placeholder = stringResource(R.string.put_login),
                 icon = Icons.Default.Person,
                 isError = !loginUiState.loginError.isNullOrEmpty(),
-                errorMassage = loginUiState.loginError
+                errorMessage = loginUiState.loginError
             )
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedPasswordField(

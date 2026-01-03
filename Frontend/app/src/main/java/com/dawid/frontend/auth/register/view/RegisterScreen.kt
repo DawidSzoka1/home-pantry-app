@@ -112,7 +112,7 @@ fun RegisterScreen(
                 placeholder = stringResource(R.string.put_login),
                 icon = Icons.Default.Person,
                 isError = !registerState.loginError.isNullOrEmpty(),
-                errorMassage = registerState.loginError
+                errorMessage = registerState.loginError
             )
 
             OutlinedTextFieldWithIcon(
@@ -122,7 +122,7 @@ fun RegisterScreen(
                 placeholder = stringResource(R.string.put_email),
                 icon = Icons.Default.Email,
                 isError = !registerState.emailError.isNullOrEmpty(),
-                errorMassage = registerState.emailError
+                errorMessage = registerState.emailError
             )
 
             OutlinedPasswordField(

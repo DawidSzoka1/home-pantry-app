@@ -170,4 +170,10 @@
     <string name="day_fri">Pt</string>
     <string name="day_sat">Sob</string>
     <string name="day_sun">Niedz</string>
+    <!-- pagination and list strings -->
+    <string name="empty_list">Brak elementów</string>
+    <string name="loading_more">Ładowanie…</string>
+    <string name="load_error">Nie udało się załadować danych</string>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="pull_to_refresh">Pociągnij, aby odświeżyć</string>
 </resources>

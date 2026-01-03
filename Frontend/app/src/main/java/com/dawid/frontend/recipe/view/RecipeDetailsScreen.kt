@@ -25,8 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.dawid.frontend.global.views.list.ImageIconSection
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
-import com.dawid.frontend.recipe.Recipe
-import com.dawid.frontend.recipe.controller.RecipeViewModel
+import com.dawid.frontend.recipe.controller.RecipeDetailsViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WhiteText
 
@@ -35,14 +34,17 @@ import com.dawid.frontend.ui.theme.WhiteText
 fun RecipeDetailsScreen(
     recipeId: String,
     navController: NavController,
-    viewModel: RecipeViewModel
+    viewModel: RecipeDetailsViewModel
 ) {
     val context = LocalContext.current
     viewModel.getString = { it -> context.getString(it) }
-    val recipeUiState by viewModel.recipeState.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+
     LaunchedEffect(recipeId) {
-        viewModel.getRecipe(recipeId)
+        viewModel.loadItem(recipeId)
     }
+
+    // TODO: Replace with actual ingredients from API when available
     val ingredients = remember {
         listOf(
             "Makaron spaghetti" to "400 g",
@@ -52,119 +54,181 @@ fun RecipeDetailsScreen(
             "Świeżo mielony pieprz" to "do smaku"
         )
     }
-    val recipeDetails: Recipe? = recipeUiState.recipeDetails
+
+    val recipe = uiState.item
+
     BaseScreen(
         navController = navController,
         content = { modifier ->
-            LazyColumn(
-                modifier = modifier
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 100.dp)
-            ) {
-                item {
-                    ImageIconSection(
-                        icon = Icons.Default.RamenDining,
-                        image = recipeDetails?.imageUrl,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(260.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f)),
-                        iconModifier = Modifier.fillMaxSize()
-                    )
-                    Text(
-                        text = recipeDetails?.name ?: "",
-                        color = CustomFrontendTheme.colors.defaultText,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = MaterialTheme.typography.headlineMedium.fontSize,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
-
-                    recipeDetails?.description?.let {
-                        Text(
-                            text = it,
-                            color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f),
-                            fontSize = MaterialTheme.typography.bodyLarge.fontSize,
-                            modifier = Modifier.padding(horizontal = 16.dp)
+            when {
+                uiState.isLoading -> {
+                    Box(
+                        modifier = modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = CustomFrontendTheme.colors.accent
                         )
                     }
-
-                    Text(
-                        text = "Składniki",
-                        color = CustomFrontendTheme.colors.defaultText,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = MaterialTheme.typography.titleLarge.fontSize,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
-                    )
                 }
 
-                items(ingredients) { (name, amount) ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp)
-                            .background(
-                                CustomFrontendTheme.colors.itemCard,
-                                RoundedCornerShape(8.dp)
-                            )
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                uiState.error != null -> {
+                    Box(
+                        modifier = modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            name,
-                            color = CustomFrontendTheme.colors.defaultText,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(amount, color = CustomFrontendTheme.colors.textSecondary)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Text(
+                                text = uiState.error ?: "Wystąpił błąd",
+                                color = CustomFrontendTheme.colors.defaultText
+                            )
+                            Button(
+                                onClick = { viewModel.loadItem(recipeId) },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = CustomFrontendTheme.colors.accent
+                                )
+                            ) {
+                                Text("Spróbuj ponownie")
+                            }
+                        }
+                    }
+                }
+
+                recipe != null -> {
+                    LazyColumn(
+                        modifier = modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 100.dp)
+                    ) {
+                        item {
+                            ImageIconSection(
+                                icon = Icons.Default.RamenDining,
+                                image = recipe.imageUrl,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(260.dp)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f)),
+                                iconModifier = Modifier.fillMaxSize()
+                            )
+
+                            Text(
+                                text = recipe.name,
+                                color = CustomFrontendTheme.colors.defaultText,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = MaterialTheme.typography.headlineMedium.fontSize,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+
+                            recipe.description?.let { description ->
+                                Text(
+                                    text = description,
+                                    color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f),
+                                    fontSize = MaterialTheme.typography.bodyLarge.fontSize,
+                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                )
+                            }
+
+                            // Cook time info
+                            recipe.cook_time_minutes?.let { cookTime ->
+                                Row(
+                                    modifier = Modifier
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .background(
+                                            CustomFrontendTheme.colors.accent.copy(alpha = 0.1f),
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Czas przygotowania: $cookTime min",
+                                        color = CustomFrontendTheme.colors.accent,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = "Składniki",
+                                color = CustomFrontendTheme.colors.defaultText,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = MaterialTheme.typography.titleLarge.fontSize,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
+                            )
+                        }
+
+                        items(ingredients) { (name, amount) ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                                    .background(
+                                        CustomFrontendTheme.colors.itemCard,
+                                        RoundedCornerShape(8.dp)
+                                    )
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    name,
+                                    color = CustomFrontendTheme.colors.defaultText,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(amount, color = CustomFrontendTheme.colors.textSecondary)
+                            }
+                        }
                     }
                 }
             }
         },
-        topBar = { SimpleTopBar(navController, "Szczegół przepisu") },
+        topBar = { SimpleTopBar(navController, "Szczegóły przepisu") },
         bottomBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(CustomFrontendTheme.colors.background)
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(
-                    onClick = {},
+            if (recipe != null) {
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.1f),
-                        contentColor = CustomFrontendTheme.colors.defaultText
-                    ),
-                    shape = RoundedCornerShape(12.dp)
+                        .fillMaxWidth()
+                        .background(CustomFrontendTheme.colors.background)
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(Icons.Outlined.Edit, contentDescription = "Edytuj")
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Edytuj")
-                }
+                    Button(
+                        onClick = { /* TODO: Navigate to edit screen */ },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.1f),
+                            contentColor = CustomFrontendTheme.colors.defaultText
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Outlined.Edit, contentDescription = "Edytuj")
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Edytuj")
+                    }
 
-                Button(
-                    onClick = {},
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CustomFrontendTheme.colors.accent,
-                        contentColor = WhiteText
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Outlined.PlayCircle, contentDescription = "Wykonaj")
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Wykonaj")
+                    Button(
+                        onClick = { /* TODO: Start cooking mode */ },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CustomFrontendTheme.colors.accent,
+                            contentColor = WhiteText
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Outlined.PlayCircle, contentDescription = "Wykonaj")
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Wykonaj")
+                    }
                 }
             }
         },
     )
 }
-
-

@@ -28,7 +28,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
+import com.dawid.frontend.ui.theme.BlueAccent
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.PurpleAccent
+import com.dawid.frontend.ui.theme.TealAccent
+import com.dawid.frontend.ui.theme.YellowAccent
 import com.dawid.frontend.R
 
 @Composable
@@ -246,15 +250,15 @@ fun ExpandableCard(
                             }
                             if (detailed) {
                                 Column(horizontalAlignment = Alignment.End) {
-                                    Text("B: 30g", color = Color(0xFF3B82F6), fontSize = 12.sp)
-                                    Text("T: 20g", color = Color(0xFFFBBF24), fontSize = 12.sp)
-                                    Text("W: 40g", color = Color(0xFF10B981), fontSize = 12.sp)
+                                    Text("B: 30g", color = BlueAccent, fontSize = 12.sp)
+                                    Text("T: 20g", color = YellowAccent, fontSize = 12.sp)
+                                    Text("W: 40g", color = TealAccent, fontSize = 12.sp)
                                 }
                             } else if (icon != null) {
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = Color(0xFF8A2BE2)
+                                    tint = PurpleAccent
                                 )
                             }
                         }
