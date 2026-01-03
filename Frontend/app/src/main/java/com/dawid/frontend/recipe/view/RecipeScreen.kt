@@ -22,8 +22,6 @@ fun RecipeScreen(
     recipeViewModel: RecipeViewModel,
     navController: NavController = rememberNavController()
 ) {
-    val context = LocalContext.current
-    recipeViewModel.getString = { it -> context.getString(it) }
     val uiState by recipeViewModel.uiState.collectAsState()
 
 

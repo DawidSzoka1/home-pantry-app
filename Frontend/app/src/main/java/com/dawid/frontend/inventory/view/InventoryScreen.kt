@@ -25,8 +25,6 @@ fun InventoryScreen(
     inventoryViewModel: InventoryViewModel,
     navController: NavController = rememberNavController()
 ) {
-    val context = LocalContext.current
-    inventoryViewModel.getString = { it -> context.getString(it) }
     val uiState by inventoryViewModel.uiState.collectAsState()
 
 

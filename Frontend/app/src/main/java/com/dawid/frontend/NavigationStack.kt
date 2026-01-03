@@ -33,6 +33,7 @@ import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
 import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.inventory.controller.InventoryAddViewModel
+import com.dawid.frontend.inventory.controller.InventoryDetailsViewModel
 import com.dawid.frontend.inventory.view.InventoryAddScreen
 import com.dawid.frontend.inventory.view.InventoryDetailsScreen
 import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
@@ -231,7 +232,8 @@ fun NavigationStack(
                 }
             )
         ) { backStackEntry ->
-            InventoryDetailsScreen(navController = navController)
+            val viewModel: InventoryDetailsViewModel = viewModel()
+            InventoryDetailsScreen(navController = navController, viewModel=viewModel)
         }
 
         composable(

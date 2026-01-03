@@ -26,7 +26,9 @@ abstract class BasePaginatedViewModel<T>(
     protected val _uiState = MutableStateFlow(ListState<T>())
     val uiState = _uiState.asStateFlow()
 
-    lateinit var getString: ((Int) -> String)
+    fun getString(resId: Int): String {
+        return getApplication<Application>().getString(resId)
+    }
     protected abstract val pageSize: Int
 
     /**
@@ -105,7 +107,7 @@ abstract class BasePaginatedViewModel<T>(
                     )
                     handleSuccess(response.results, pagination, isAppend = false)
                 },
-                getString = getString,
+                getString = { getString(it) },
                 onError = { updateState(isLoading = false, error = it) }
             )
         }
@@ -141,7 +143,7 @@ abstract class BasePaginatedViewModel<T>(
                     )
                     handleSuccess(response.results, pagination, isAppend = true)
                 },
-                getString = getString,
+                getString = { getString(it) },
                 onError = { updateState(isLoadingMore = false, error = it) }
             )
         }

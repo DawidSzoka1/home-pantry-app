@@ -195,6 +195,11 @@
     <string name="created_at_asc">Data dodania (od najstarszych)</string>
     <string name="filter_published_only">Tylko opublikowane</string>
     <string name="filter_available_only">Tylko dostępne</string>
+    <string name="filter_expiring_soon">Wkrótce wygasające</string>
+    <string name="inventory_items_title">Produkty w tym magazynie</string>
+    <string name="inventory_items_empty">Ten magazyn jest pusty</string>
+    <string name="inventory_empty_description">Dodaj produkty, aby rozpocząć śledzenie</string>
+    <string name="add_product">Dodaj produkt</string>
 
     <string name="error_username_taken">Nazwa użytkownika jest już zajęta</string>
     <string name="error_email_taken">Adres email jest już zajęty</string>

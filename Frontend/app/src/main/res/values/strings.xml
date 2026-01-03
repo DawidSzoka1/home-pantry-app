@@ -185,6 +185,11 @@
     <string name="sort_expiry_desc">Expiry (latest)</string>
     <string name="filter_published_only">Published only</string>
     <string name="filter_available_only">Available only</string>
+    <string name="filter_expiring_soon">Expiring soon</string>
+    <string name="inventory_items_title">Products in this inventory</string>
+    <string name="inventory_items_empty">This inventory is empty</string>
+    <string name="inventory_empty_description">Add products to start tracking</string>
+    <string name="add_product">Add product</string>
     <string name="created_at_desc">Date added (newest first)</string>
     <string name="created_at_asc">Date added (oldest first)</string>
 

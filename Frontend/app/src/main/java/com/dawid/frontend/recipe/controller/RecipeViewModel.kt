@@ -18,31 +18,37 @@ import retrofit2.Response
  * ViewModel for Recipe list with pagination support.
  */
 class RecipeViewModel(application: Application) : BasePaginatedViewModel<Recipe>(application) {
+
     override val pageSize = 20
 
+    private val api = ApiProvider.create<RecipeService>()
+
     init {
-        _uiState.value = _uiState.value.copy(
-            sortConfig = SortConfig(
-                options = listOf(
-                    SortOption("name", R.string.sort_name_asc),
-                    SortOption("-name", R.string.sort_name_desc),
-                    SortOption("-created_at", R.string.created_at_desc),
-                    SortOption("created_at", R.string.created_at_asc),
-                ),
-                selectedKey = "name"
-            ),
-            filterConfig = FilterConfig(
-                items = listOf(
-                    FilterItem(
-                        "is_available",
-                        R.string.filter_available_only,
-                        type = FilterType.TOGGLE
-                    )
-                )
+        initializeConfig()
+    }
+
+    override fun getDefaultSortConfig(): SortConfig = SortConfig(
+        options = listOf(
+            SortOption(key = "name", labelResId = R.string.sort_name_asc),
+            SortOption(key = "-name", labelResId = R.string.sort_name_desc),
+            SortOption(key = "-created_at", labelResId = R.string.created_at_desc),
+            SortOption(key = "created_at", labelResId = R.string.created_at_asc),
+            SortOption(key = "cook_time_minutes", label = "Czas przygotowania (rosnąco)"),
+            SortOption(key = "-cook_time_minutes", label = "Czas przygotowania (malejąco)")
+        ),
+        selectedKey = "name"
+    )
+
+    override fun getDefaultFilterConfig(): FilterConfig = FilterConfig(
+        items = listOf(
+            FilterItem(
+                key = "is_published",
+                labelResId = R.string.filter_published_only,
+                type = FilterType.TOGGLE,
+                value = false
             )
         )
-    }
-    private val api = ApiProvider.create<RecipeService>()
+    )
 
     override suspend fun fetchData(
         page: Int,
@@ -51,11 +57,10 @@ class RecipeViewModel(application: Application) : BasePaginatedViewModel<Recipe>
         search: String?,
     ): Response<PaginatedResponse<Recipe>> {
         return api.getAllPaginated(
-            page=page,
-            ordering=ordering,
-            filters=filters,
-            search = search,
+            page = page,
+            ordering = ordering,
+            filters = filters.filterValues { it != null && it != false },
+            search = search
         )
     }
-
 }

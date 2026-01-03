@@ -6,8 +6,6 @@ import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.PaginatedResponse
 import com.dawid.frontend.global.views.list.BasePaginatedViewModel
 import com.dawid.frontend.global.views.list.FilterConfig
-import com.dawid.frontend.global.views.list.FilterItem
-import com.dawid.frontend.global.views.list.FilterType
 import com.dawid.frontend.global.views.list.SortConfig
 import com.dawid.frontend.global.views.list.SortOption
 import com.dawid.frontend.inventory.responseModel.Inventory
@@ -26,31 +24,23 @@ class InventoryViewModel(application: Application) :
     private val api = ApiProvider.create<InventoryService>()
 
     init {
-        _uiState.value = _uiState.value.copy(
-            sortConfig = SortConfig(
-                options = listOf(
-                    SortOption("name", R.string.sort_name_asc),
-                    SortOption("-name", R.string.sort_name_desc),
-                    SortOption("-created_at", R.string.created_at_desc),
-                    SortOption("created_at", R.string.created_at_asc),
-                ),
-                selectedKey = "name"
-            ),
-            filterConfig = FilterConfig(
-                items = listOf(
-                    FilterItem(
-                        "is_available",
-                        R.string.filter_available_only,
-                        type = FilterType.TOGGLE
-                    )
-                )
-            )
-        )
+        initializeConfig()
     }
-    /**
-     * Fetches paginated inventory data from API.
-     * Called by BasePaginatedViewModel for initial load and load more.
-     */
+
+    override fun getDefaultSortConfig(): SortConfig = SortConfig(
+        options = listOf(
+            SortOption(key = "name", labelResId = R.string.sort_name_asc),
+            SortOption(key = "-name", labelResId = R.string.sort_name_desc),
+            SortOption(key = "-created_at", labelResId = R.string.created_at_desc),
+            SortOption(key = "created_at", labelResId = R.string.created_at_asc)
+        ),
+        selectedKey = "name"
+    )
+
+    override fun getDefaultFilterConfig(): FilterConfig = FilterConfig(
+        items = emptyList()
+    )
+
     override suspend fun fetchData(
         page: Int,
         ordering: String?,
@@ -58,9 +48,9 @@ class InventoryViewModel(application: Application) :
         search: String?,
     ): Response<PaginatedResponse<Inventory>> {
         return api.getAllPaginated(
-            page=page,
-            ordering=ordering,
-            filters=filters,
+            page = page,
+            ordering = ordering,
+            filters = filters.filterValues { it != null && it != false },
             search = search
         )
     }
