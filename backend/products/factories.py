@@ -18,6 +18,7 @@ class ProductFactory(DjangoModelFactory):
     quantity = "500g"
     servingSize = 100
     servingSize_unit = "g"
+    image = factory.django.ImageField(color='blue')
 
 
 class NutrimentsFactory(DjangoModelFactory):

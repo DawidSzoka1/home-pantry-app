@@ -12,8 +12,8 @@ from recipe.factories import RecipeFactory, IngredientFactory, IngredientRecipeF
 User = get_user_model()
 
 # Default seed user credentials
-SEED_USERNAME = "testuser5"
-SEED_EMAIL = "testuser5@example.com"
+SEED_USERNAME = "testuser7"
+SEED_EMAIL = "testuser7@example.com"
 SEED_PASSWORD = "Test123!"
 
 
@@ -76,15 +76,17 @@ class Command(BaseCommand):
         try:
             with transaction.atomic():
                 self.stdout.write('Creating user in Keycloak...')
+                try:
+                    keycloak_id = KEYCLOAK_ADMIN.create_user(username, password, email)
+                    self.stdout.write('Creating local user...')
+                    user = User.objects.create(
+                        username=username,
+                        email=email,
+                        keycloak_id=keycloak_id
+                    )
+                except:
+                    user = User.objects.filter(username=username).first()
 
-                keycloak_id = KEYCLOAK_ADMIN.create_user(username, password, email)
-
-                self.stdout.write('Creating local user...')
-                user = User.objects.create(
-                    username=username,
-                    email=email,
-                    keycloak_id=keycloak_id
-                )
 
                 self.stdout.write('Creating base units...')
                 self._create_base_units()

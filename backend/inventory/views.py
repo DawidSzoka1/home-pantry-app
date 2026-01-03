@@ -13,12 +13,17 @@ from . import filters
 
 class InventoryItemViewSet(viewsets.ModelViewSet):
     queryset = models.InventoryItem.objects.all().select_related('product', 'inventory')
-    serializer_class = serializers.InventoryItemSerializer
     filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     filterset_class = filters.InventoryItemFilter
-    ordering_fields = ('product__name', 'updated_at')
+    ordering_fields = ('product__name', 'updated_at', 'expiration_date')
     ordering = ('updated_at', 'product__name', 'quantity')
     search_fields = ['product__name', 'product__barcode', 'inventory__name']
+
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return serializers.InventoryItemListSerializer
+
+        return serializers.InventoryItemSerializer
 
     def get_queryset(self):
         user = get_user_from_request(self.request)

@@ -4,13 +4,13 @@ from utils.images import compress_image
 
 
 class RecipeSerializer(serializers.ModelSerializer):
-    image = serializers.SerializerMethodField()
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = models.Recipe
         fields = '__all__'
 
-    def get_image(self, obj):
+    def get_image_url(self, obj):
         if obj.image:
             request = self.context.get('request')
             if request:

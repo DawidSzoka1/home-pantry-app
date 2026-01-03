@@ -11,8 +11,7 @@ class InventoryItemFilter(filters.FilterSet):
 
     class Meta:
         model = models.InventoryItem
-        fields = {}
-        exclude = "id"
+        fields = ('product_name', 'product_brand', 'inventory_name', 'inventory')
 
 
 class InventoryFilter(filters.FilterSet):
@@ -21,4 +20,3 @@ class InventoryFilter(filters.FilterSet):
         fields = {
             'name': ['icontains']
         }
-        exclude = "id"

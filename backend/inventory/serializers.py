@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from . import models
-from products.serializers import ProductSerializer
+from products.serializers import ProductSerializer, ProductListSerializer
 
 
 class InventorySerializer(serializers.ModelSerializer):
@@ -20,4 +20,16 @@ class InventoryItemSerializer(serializers.ModelSerializer):
 
     def get_product(self, obj):
         product = ProductSerializer(obj.product, many=False).data
+        return product
+
+
+class InventoryItemListSerializer(serializers.ModelSerializer):
+    product = serializers.SerializerMethodField()
+
+    class Meta:
+        model = models.InventoryItem
+        exclude = ('user',)
+
+    def get_product(self, obj):
+        product = ProductListSerializer(obj.product, many=False).data
         return product

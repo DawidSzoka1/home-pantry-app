@@ -14,6 +14,7 @@ class RecipeFactory(DjangoModelFactory):
     cook_time_minutes = factory.LazyFunction(lambda: random.randint(15, 120))
     usage = factory.LazyFunction(lambda: random.randint(0, 50))
     is_public = factory.Iterator([True, False])
+    image = factory.django.ImageField(color='blue')
 
 
 class IngredientFactory(DjangoModelFactory):
