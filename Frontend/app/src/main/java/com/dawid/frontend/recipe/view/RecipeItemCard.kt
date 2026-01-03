@@ -7,69 +7,109 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.RamenDining
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.dawid.frontend.ui.theme.WarningOrange
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dawid.frontend.global.views.list.ImageItemCard
+import com.dawid.frontend.global.views.list.RecipeImage
 import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.WarningOrange
 
 @Composable
 fun RecipeItemCard(
     recipe: Recipe,
+    modifier: Modifier = Modifier,
     onClick: (String) -> Unit
 ) {
     Row(
-        Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable(enabled = true) { onClick(recipe.toString()) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = true) { onClick(recipe.id.toString()) }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ImageItemCard(Icons.Default.RamenDining, recipe.imageUrl)
+        // Recipe image
+        RecipeImage(
+            imageUrl = recipe.imageUrl,
+            size = 64.dp,
+            shape = RoundedCornerShape(12.dp)
+        )
 
         Spacer(Modifier.width(12.dp))
+
+        // Text content
         Column(Modifier.weight(1f)) {
             Text(
-                recipe.name,
+                text = recipe.name,
                 fontWeight = FontWeight.SemiBold,
                 color = CustomFrontendTheme.colors.defaultText,
+                fontSize = 16.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "${recipe.cookTimeMinutes} min",
-                    color = CustomFrontendTheme.colors.textSecondary,
-                    fontSize = 13.sp
-                )
-                Text(" · ", color = CustomFrontendTheme.colors.textSecondary)
-                if (recipe.isPublished == true) {
-                    Text("Dostępne", color = CustomFrontendTheme.colors.accent, fontSize = 13.sp)
+                recipe.cookTimeMinutes?.let { time ->
+                    Text(
+                        text = "$time min",
+                        color = CustomFrontendTheme.colors.textSecondary,
+                        fontSize = 13.sp
+                    )
+                    Text(" · ", color = CustomFrontendTheme.colors.textSecondary)
+                }
+
+                if (recipe.isPublished) {
+                    Text(
+                        text = "Opublikowany",
+                        color = CustomFrontendTheme.colors.accent,
+                        fontSize = 13.sp
+                    )
                 } else {
-                    Text("Brakuje 2", color = WarningOrange, fontSize = 13.sp)
+                    Text(
+                        text = "Wersja robocza",
+                        color = WarningOrange,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+
+            // Ingredients count if available
+            recipe.ingredients?.let { ingredients ->
+                if (ingredients.isNotEmpty()) {
+                    Text(
+                        text = "${ingredients.size} składników",
+                        color = CustomFrontendTheme.colors.textSecondary,
+                        fontSize = 12.sp
+                    )
                 }
             }
         }
 
-        IconButton(onClick = { /* toggle favorite */ }) {
-            Icon(
-                if (recipe.isPublished == true) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
-                contentDescription = "Ulubione",
-                tint = if (recipe.isPublished == true) CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary
-            )
-        }
+        Icon(
+            imageVector = Icons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = CustomFrontendTheme.colors.accent.copy(alpha = 0.8f)
+        )
     }
+
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 8.dp),
+        thickness = 1.dp,
+        color = CustomFrontendTheme.colors.itemCard
+    )
 }

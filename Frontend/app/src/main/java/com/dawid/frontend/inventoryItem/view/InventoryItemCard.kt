@@ -1,6 +1,5 @@
 package com.dawid.frontend.inventoryItem.view
 
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,13 +21,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.global.views.list.ProductImage
 import com.dawid.frontend.inventoryItem.controller.InventoryItem
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
-import com.dawid.frontend.global.views.list.ImageItemCard
-
 
 @Composable
-fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick: (String) -> Unit) {
+fun InventoryItemCard(
+    inventoryItem: InventoryItem,
+    modifier: Modifier = Modifier,
+    onClick: (String) -> Unit
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -39,12 +40,20 @@ fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick:
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-//        ImageItemCard(Icons.Default.Inventory2, "")
+        // Product image
+        ProductImage(
+            imageUrl = inventoryItem.product?.imageUrl,
+            size = 56.dp,
+            shape = RoundedCornerShape(10.dp)
+        )
+
         Spacer(Modifier.width(12.dp))
+
+        // Text content
         Column(Modifier.weight(1f)) {
             inventoryItem.product?.name?.let {
                 Text(
-                    it,
+                    text = it,
                     color = CustomFrontendTheme.colors.defaultText,
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
@@ -52,23 +61,44 @@ fun InventoryItemCard(inventoryItem: InventoryItem, modifier: Modifier, onClick:
                     overflow = TextOverflow.Ellipsis
                 )
             }
+
+            // Quantity and unit info
+            val quantityText = buildString {
+                append("Ilość: ${inventoryItem.quantity}")
+                inventoryItem.product?.quantity?.let {
+                    if (it.isNotBlank()) append(" $it")
+                }
+            }
+
             Text(
-                "Ilość: ${inventoryItem.quantity} | Magazyn: TODO",
+                text = quantityText,
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 13.sp,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+
+            // Expiration date if available
+            inventoryItem.expirationDate?.let { date ->
+                Text(
+                    text = "Ważne do: $date",
+                    color = CustomFrontendTheme.colors.textSecondary,
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
+            }
         }
+
         Icon(
-            Icons.Outlined.ChevronRight,
+            imageVector = Icons.Outlined.ChevronRight,
             contentDescription = null,
             tint = CustomFrontendTheme.colors.accent.copy(alpha = 0.8f)
         )
     }
+
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 8.dp),
-        thickness = 2.dp,
+        thickness = 1.dp,
         color = CustomFrontendTheme.colors.itemCard
     )
 }

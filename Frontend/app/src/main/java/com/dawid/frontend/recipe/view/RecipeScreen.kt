@@ -39,7 +39,7 @@ fun RecipeScreen(
         emptyButtonText = stringResource(R.string.empty_recipe_button),
         emptyIcon = Icons.Outlined.RestaurantMenu,
         cardCompose = { recipe, modifier, onClick ->
-            RecipeItemCard(recipe, onClick)
+            RecipeItemCard(recipe, modifier, onClick)
         },
         detailsScreen = Screen.RecipeDetails,
         onLoadMore = { recipeViewModel.loadMoreItems() },
