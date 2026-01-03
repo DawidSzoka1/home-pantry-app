@@ -169,4 +169,23 @@
     <string name="load_error">Failed to load data</string>
     <string name="retry">Retry</string>
     <string name="pull_to_refresh">Pull to refresh</string>
+
+    <string name="error_username_taken">Username is already taken</string>
+    <string name="error_email_taken">Email is already taken</string>
+    <string name="error_password_mismatch">Passwords do not match</string>
+    <string name="error_username_empty">Username is required</string>
+    <string name="error_password_empty">Password is required</string>
+    <string name="error_user_not_found">User does not exist</string>
+    <string name="error_invalid_credentials">Invalid username or password</string>
+    <string name="error_token_missing">Authorization token is required</string>
+    <string name="error_invalid_token_header">Token header must be \'Bearer &lt;token&gt;'</string>
+    <string name="error_token_expired">Token has expired</string>
+    <string name="error_invalid_token">Token is invalid</string>
+    <string name="error_invalid_user">User associated with token does not exist</string>
+    <string name="error_keycloak_unavailable">Authentication service is unavailable</string>
+    <string name="error_keycloak_user_creation_failed">Failed to create user</string>
+    <string name="error_keycloak_logout_failed">Failed to logout user</string>
+    <string name="error_refresh_token_invalid">Refresh token is invalid or expired</string>
+    <string name="error_unknown">An unexpected error occurred</string>
+    <string name="error_validation">Validation failed</string>
 </resources>

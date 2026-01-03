@@ -1,29 +1,52 @@
 package com.dawid.frontend.global.apiTools
 
 import android.util.Log
+import com.google.gson.Gson
 import okio.IOException
 import retrofit2.HttpException
 import retrofit2.Response
 
+private val gson = Gson()
 
 suspend fun <T> safeApiCall(call: suspend () -> Response<T>): Resource<T> {
     try {
         val response = call()
         if (!response.isSuccessful) {
-            return Resource.Error("Błąd: ${response.message()}", response.code())
+            val apiError = parseErrorBody(response)
+            return Resource.Error(apiError)
         }
         val body = response.body()
         if (body != null) {
             return Resource.Success(body)
         }
-        return Resource.Error("Pusta odpowiedż z serwera", response.code())
+        return Resource.Error(ApiError.unknown(response.code()))
     } catch (e: IOException) {
-        Log.e("API ERROR", "BŁAD ${e.message}")
+        Log.e("API ERROR", "Network error: ${e.message}")
         return Resource.NetworkError
     } catch (e: HttpException) {
-        return Resource.Error("Błąd serwera: ${e.message}", e.code())
+        val apiError = ApiError(
+            errorCode = "HTTP_ERROR",
+            message = e.message(),
+            httpCode = e.code()
+        )
+        return Resource.Error(apiError)
     } catch (e: Exception) {
-        Log.e("API ERROR", "BŁAD ${e.message}")
+        Log.e("API ERROR", "Unknown error: ${e.message}")
         return Resource.UnknownError
+    }
+}
+
+private fun <T> parseErrorBody(response: Response<T>): ApiError {
+    return try {
+        val errorBody = response.errorBody()?.string()
+        if (errorBody.isNullOrBlank()) {
+            ApiError.unknown(response.code())
+        } else {
+            val parsed = gson.fromJson(errorBody, ApiError::class.java)
+            parsed.copy(httpCode = response.code())
+        }
+    } catch (e: Exception) {
+        Log.e("API ERROR", "Failed to parse error body: ${e.message}")
+        ApiError.unknown(response.code())
     }
 }

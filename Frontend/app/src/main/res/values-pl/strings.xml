@@ -176,4 +176,23 @@
     <string name="load_error">Nie udało się załadować danych</string>
     <string name="retry">Spróbuj ponownie</string>
     <string name="pull_to_refresh">Pociągnij, aby odświeżyć</string>
+
+    <string name="error_username_taken">Nazwa użytkownika jest już zajęta</string>
+    <string name="error_email_taken">Adres email jest już zajęty</string>
+    <string name="error_password_mismatch">Hasła nie są zgodne</string>
+    <string name="error_username_empty">Nazwa użytkownika jest wymagana</string>
+    <string name="error_password_empty">Hasło jest wymagane</string>
+    <string name="error_user_not_found">Użytkownik nie istnieje</string>
+    <string name="error_invalid_credentials">Nieprawidłowa nazwa użytkownika lub hasło</string>
+    <string name="error_token_missing">Token autoryzacji jest wymagany</string>
+    <string name="error_invalid_token_header">Nagłówek tokena musi być \'Bearer &lt;token&gt;'</string>
+    <string name="error_token_expired">Token wygasł</string>
+    <string name="error_invalid_token">Token jest nieprawidłowy</string>
+    <string name="error_invalid_user">Użytkownik powiązany z tokenem nie istnieje</string>
+    <string name="error_keycloak_unavailable">Usługa uwierzytelniania jest niedostępna</string>
+    <string name="error_keycloak_user_creation_failed">Nie udało się utworzyć użytkownika</string>
+    <string name="error_keycloak_logout_failed">Nie udało się wylogować użytkownika</string>
+    <string name="error_refresh_token_invalid">Token odświeżania jest nieprawidłowy</string>
+    <string name="error_unknown">Wystąpił nieoczekiwany błąd</string>
+    <string name="error_validation">Błąd walidacji</string>
 </resources>
