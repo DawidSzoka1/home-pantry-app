@@ -5,7 +5,7 @@ from . import models
 from . import serializers
 from . import filters
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import OrderingFilter
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework import viewsets
 import requests
 from .serializers import ProductSerializer
@@ -19,10 +19,11 @@ class ProductViewSet(viewsets.ModelViewSet):
     authentication_classes = []
     queryset = models.Product.objects.all()
     serializer_class = serializers.ProductSerializer
-    filter_backends = (DjangoFilterBackend, OrderingFilter)
+    filter_backends = (DjangoFilterBackend, OrderingFilter, SearchFilter)
     filterset_class = filters.ProductFilter
     ordering_fields = ('name', 'brand', 'quantity', 'protein')
     ordering = ('name', 'brand')
+    search_fields = ['name', 'brand']
 
     def get_queryset(self):
         return (models.Product.objects.all().select_related('nutriments')
