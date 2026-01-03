@@ -1,42 +1,124 @@
-from rest_framework.exceptions import APIException
+from backend.exceptions import APIError
 from rest_framework import status
 
 
-class UsernameTaken(APIException):
+# ============================================
+# Registration Errors
+# ============================================
+
+class UsernameTaken(APIError):
     status_code = status.HTTP_409_CONFLICT
-    default_detail = {'error': 'username_taken', 'message': 'Username is already taken', 'type': 'login'}
+    error_code = "USERNAME_TAKEN"
+    default_message = "Username is already taken"
 
 
-class EmailTaken(APIException):
+class EmailTaken(APIError):
     status_code = status.HTTP_409_CONFLICT
-    default_detail = {'error': 'email_taken', 'message': 'Email is already taken'}
+    error_code = "EMAIL_TAKEN"
+    default_message = "Email is already taken"
 
 
-class PasswordMismatch(APIException):
+class PasswordMismatch(APIError):
     status_code = status.HTTP_400_BAD_REQUEST
-    default_detail = {'error': 'password_mismatch', 'message': 'Passwords do not match', 'type': 'password'}
+    error_code = "PASSWORD_MISMATCH"
+    default_message = "Passwords do not match"
 
 
-class UserDoesNotExist(APIException):
+# ============================================
+# Login / Validation Errors
+# ============================================
+
+class UsernameEmpty(APIError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "USERNAME_EMPTY"
+    default_message = "Username is required"
+
+
+class PasswordEmpty(APIError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "PASSWORD_EMPTY"
+    default_message = "Password is required"
+
+
+class UserDoesNotExist(APIError):
     status_code = status.HTTP_404_NOT_FOUND
-    default_detail = {'error': 'user_does_not_exist', 'message': 'User does not exist', 'type': 'login'}
+    error_code = "USER_NOT_FOUND"
+    default_message = "User does not exist"
 
 
-class PasswordDoesntMatch(APIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_detail = {'error': 'password_does_not_match', 'message': 'Passwords do not match', 'type': 'password'}
+class InvalidCredentials(APIError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "INVALID_CREDENTIALS"
+    default_message = "Invalid username or password"
 
 
-class UsernameEmpty(APIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_detail = {'error': 'username_empty', 'message': 'Username is empty', 'type': 'login'}
+# ============================================
+# Authentication Errors
+# ============================================
+
+class TokenMissing(APIError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "TOKEN_MISSING"
+    default_message = "Authorization token is required"
 
 
-class PasswordEmpty(APIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_detail = {'error': 'password_empty', 'message': 'Password is empty', 'type': 'password'}
+class InvalidTokenHeader(APIError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "INVALID_TOKEN_HEADER"
+    default_message = "Token header must be 'Bearer <token>'"
 
 
-class UnknownError(APIException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    default_detail = {'error': 'unknown_error', 'message': 'Unknown error', 'type': 'unknown'}
+class TokenExpired(APIError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "TOKEN_EXPIRED"
+    default_message = "Token has expired"
+
+
+class InvalidToken(APIError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "INVALID_TOKEN"
+    default_message = "Token is invalid"
+
+
+class KeycloakUnavailable(APIError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "KEYCLOAK_UNAVAILABLE"
+    default_message = "Authentication service is unavailable"
+
+
+class InvalidUser(APIError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "INVALID_USER"
+    default_message = "User associated with token does not exist"
+
+
+# ============================================
+# Keycloak Errors
+# ============================================
+
+class KeycloakUserCreationFailed(APIError):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "KEYCLOAK_USER_CREATION_FAILED"
+    default_message = "Failed to create user in authentication service"
+
+
+class KeycloakLogoutFailed(APIError):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "KEYCLOAK_LOGOUT_FAILED"
+    default_message = "Failed to logout user"
+
+
+class RefreshTokenInvalid(APIError):
+    status_code = status.HTTP_401_UNAUTHORIZED
+    error_code = "REFRESH_TOKEN_INVALID"
+    default_message = "Refresh token is invalid or expired"
+
+
+# ============================================
+# Generic Errors
+# ============================================
+
+class UnknownError(APIError):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "UNKNOWN_ERROR"
+    default_message = "An unexpected error occurred"

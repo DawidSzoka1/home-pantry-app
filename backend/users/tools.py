@@ -1,13 +1,14 @@
-import requests
+import jwt
 from django.contrib.auth import get_user_model
 from django.db import transaction
-import jwt
-from jwcrypto import jwk
-import json
-from rest_framework import exceptions
-from users.exceptions import PasswordMismatch, UsernameTaken, EmailTaken, UserDoesNotExist, UsernameEmpty, PasswordEmpty
-from .keycloak_global_objects import KEYCLOAK_ADMIN, KEYCLOAK_USER, JWKS_URL
 from jwt import PyJWKClient
+
+from users.exceptions import (
+    PasswordMismatch, UsernameTaken, EmailTaken, UserDoesNotExist,
+    UsernameEmpty, PasswordEmpty, TokenMissing, InvalidTokenHeader,
+    TokenExpired, InvalidToken, KeycloakUnavailable, InvalidUser
+)
+from .keycloak_global_objects import KEYCLOAK_ADMIN, KEYCLOAK_USER, JWKS_URL
 
 User = get_user_model()
 jwks_client = PyJWKClient(JWKS_URL)
@@ -88,26 +89,14 @@ def get_token_from_request(request):
     """
     token = request.headers.get('token')
     if not token:
-        raise exceptions.AuthenticationFailed({'error': 'token_header_missing', 'message': 'Token header is required'})
+        raise TokenMissing()
     parts = token.split(' ')
     if parts[0].lower() != 'bearer':
-        raise exceptions.AuthenticationFailed(
-            {'error': 'invalid_header', 'message': 'Token header must start with "Bearer"'})
+        raise InvalidTokenHeader()
     if len(parts) != 2:
-        raise exceptions.AuthenticationFailed(
-            {'error': 'invalid_header', 'message': 'Token header must be "Bearer token"'})
+        raise InvalidTokenHeader()
 
     return parts[1]
-
-
-def create_public_key(jwk_dict):
-    """
-    Converts a raw JWK (JSON Web Key) dictionary into a PEM format public key string.
-    (Note: This might be redundant when using PyJWKClient).
-    """
-    key = jwk.JWK.from_json(json.dumps(jwk_dict))
-    public_key = key.export_to_pem(private_key=False).decode('utf-8')
-    return public_key
 
 
 def get_user_from_request(request, token=None):
@@ -126,17 +115,17 @@ def get_user_from_request(request, token=None):
             audience='account',
         )
     except jwt.PyJWKClientError:
-        raise exceptions.AuthenticationFailed({'error': 'keys_error', 'message': 'Public key not found or Keycloak unavailable'})
+        raise KeycloakUnavailable()
     except jwt.ExpiredSignatureError:
-        raise exceptions.AuthenticationFailed({'error': 'token_expired', 'message': 'Token expired'})
+        raise TokenExpired()
     except jwt.InvalidTokenError as e:
-        raise exceptions.AuthenticationFailed({'error': 'invalid_token', 'message': f'Invalid token: {str(e)}'})
-    except Exception as e:
-        raise exceptions.AuthenticationFailed({'error': 'unknown_error', 'message': str(e)})
+        raise InvalidToken(message=f"Invalid token: {str(e)}")
+    except Exception:
+        raise InvalidToken()
     try:
         user = User.objects.get(keycloak_id=decoded_token['sub'])
     except User.DoesNotExist:
-        raise exceptions.AuthenticationFailed({'error': 'invalid_user', 'message': 'User does not exist'})
+        raise InvalidUser()
     return user
 
 

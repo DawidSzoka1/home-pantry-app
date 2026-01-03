@@ -27,14 +27,7 @@ BŁĘDY API:
     - Nie zmieniaj logiki biznesowej
 - Obsłuż Keycloak errors w tym samym stylu
 
-WYMAGANIA:
-1. Przeanalizuj wszystkie endpointy i istniejące wyjątki
-2. Zrefaktoruj wyjątki do nowego formatu
-3. Zaktualizuj testy, aby sprawdzały `error_code` i `message`
-4. Dopiero po zrefaktorowaniu wygeneruj dokumentację:
-    - OpenAPI / backend/README.md
-    - Opis endpointów, błędów, autoryzacji
-    - Styl techniczny i zwięzły
+
 
 DOKUMENTACJA:
 - Opis endpointów dodawaj do:

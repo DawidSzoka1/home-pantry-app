@@ -1,9 +1,10 @@
-from shutil import RegistryError
-
-import requests
 import json
+import requests
 
-from users.exceptions import PasswordDoesntMatch, UnknownError
+from users.exceptions import (
+    InvalidCredentials, UnknownError, KeycloakUserCreationFailed,
+    KeycloakLogoutFailed, RefreshTokenInvalid
+)
 
 
 class KeycloakSettings:
@@ -32,7 +33,9 @@ class KeycloakSettings:
         if response.status_code != 200:
             data = response.json()
             if data.get('error') == 'invalid_grant':
-                raise PasswordDoesntMatch()
+                if grant_type == 'refresh_token':
+                    raise RefreshTokenInvalid()
+                raise InvalidCredentials()
             raise UnknownError()
         data = response.json()
         return {
@@ -79,10 +82,12 @@ class KeycloakAdmin(KeycloakSettings):
         if response.status_code != 201:
             try:
                 data = response.json()
-                if data.get('errorMessage'):
-                    raise RegistryError(data.get('errorMessage'))
+                error_message = data.get('errorMessage', 'Failed to create user')
+                raise KeycloakUserCreationFailed(message=error_message)
+            except KeycloakUserCreationFailed:
+                raise
             except Exception:
-                raise Exception('Failed to create user')
+                raise KeycloakUserCreationFailed()
         user_id = response.headers['location'].split('/')[-1]
         return user_id
 
@@ -102,4 +107,4 @@ class KeycloakUser(KeycloakSettings):
         response = requests.post(logout_url, headers={'Authorization': f'Bearer {token}'})
         if response.status_code == 204 or response.status_code == 200:
             return
-        raise Exception('Failed to logout')
+        raise KeycloakLogoutFailed()
