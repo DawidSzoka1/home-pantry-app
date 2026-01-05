@@ -33,4 +33,6 @@ google-services.json
 # Android Profiling
 *.hprof
 
-backend/media/*.jpg
+backend/media/**
+backend/home_pantry.egg-info/**
+docs/thesis/**
