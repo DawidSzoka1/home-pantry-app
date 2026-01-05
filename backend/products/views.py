@@ -3,6 +3,9 @@ from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework import viewsets, status
 
+from inventory.models import InventoryItem
+from inventory.serializers import InventoryItemListSerializer
+from users.tools import get_user_from_request
 from . import models
 from . import serializers
 from . import filters
@@ -35,7 +38,8 @@ class ProductViewSet(viewsets.ModelViewSet):
     def get_product_by_barcode(self, request, barcode=None):
         product = models.Product.objects.filter(barcode=barcode)
         if product:
-            return Response({'product': ProductSerializer(product.first(), many=False, context={'request': request}).data})
+            return Response(
+                {'product': ProductSerializer(product.first(), many=False, context={'request': request}).data})
         api = openfoodfacts.API(user_agent="MyFoodManagerApp/1.0")
         data = api.product.get(barcode)
         if not data or data.get('status') == 0:
@@ -81,4 +85,17 @@ class ProductViewSet(viewsets.ModelViewSet):
         return Response(
             {'error_code': 'NO_IMAGE', 'message': 'Product has no image'},
             status=status.HTTP_404_NOT_FOUND
+        )
+
+    @action(detail=True, methods=['GET'], url_path='user-product')
+    def all_products(self, request, pk=None):
+        product = self.get_object()
+        user = get_user_from_request(request)
+        inventory_items = InventoryItem.objects.filter(product=product, user=user)
+
+        return Response(
+            {
+                'product': ProductSerializer(product, many=False).data,
+                'instances': InventoryItemListSerializer(inventory_items, many=True).data
+            }
         )
