@@ -59,6 +59,7 @@ import com.dawid.frontend.settings.controller.SettingsViewModelFactory
 import com.dawid.frontend.support.controller.SupportViewModel
 import com.dawid.frontend.support.view.SupportScreen
 import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
+import com.dawid.frontend.openSourceLicenses.view.OpenSourceLicensesScreen
 
 @SuppressLint("ContextCastToActivity")
 @Composable
@@ -130,6 +131,9 @@ fun NavigationStack(
         }
         composable(route = Screen.About.route) {
             AboutScreen(navController)
+        }
+        composable(route = Screen.OpenSourceLicenses.route) {
+            OpenSourceLicensesScreen(navController)
         }
         composable(route = Screen.PrivacyPolicy.route) {
             PrivacyPolicyScreen(navController)

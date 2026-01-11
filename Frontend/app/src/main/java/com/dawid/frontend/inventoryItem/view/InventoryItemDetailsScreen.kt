@@ -37,6 +37,8 @@ import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
 import com.dawid.frontend.ui.theme.CustomDarkColorSchema
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WarningOrange
+import com.dawid.frontend.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,7 +87,7 @@ fun InventoryItemDetailsScreen(
                 Spacer(Modifier.height(16.dp))
                 DetailRow(
                     icon = Icons.Outlined.Description,
-                    label = "Opis",
+                    label = stringResource(R.string.description),
                     value = "Pyszny baton oblany czekoladą, idealny jako przekąska po treningu."
                 )
 
@@ -93,7 +95,7 @@ fun InventoryItemDetailsScreen(
                 ProductBatchesSection()
 
                 Text(
-                    text = "Makroskładniki",
+                    text = stringResource(R.string.macronutrients),
                     color = Color(0x80FFFFFF),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -109,19 +111,19 @@ fun InventoryItemDetailsScreen(
                 ) {
                     MacroItem(
                         value = "20g",
-                        label = "Białko",
+                        label = stringResource(R.string.protein_label),
                         color = CustomFrontendTheme.colors.accent,
                         Modifier.weight(1f)
                     )
                     MacroItem(
                         value = "9g",
-                        label = "Tłuszcze",
+                        label = stringResource(R.string.fats_label),
                         color = CustomFrontendTheme.colors.accent,
                         Modifier.weight(1f)
                     )
                     MacroItem(
                         value = "25g",
-                        label = "Węglowodany",
+                        label = stringResource(R.string.carbohydrates_label),
                         color = CustomFrontendTheme.colors.accent,
                         Modifier.weight(1f)
                     )
@@ -133,7 +135,7 @@ fun InventoryItemDetailsScreen(
         topBar = {
             SimpleTopBar(
                 navController = navController,
-                title = "Szczegóły produktu"
+                title = stringResource(R.string.product_details)
             )
         },
         bottomBar = {
@@ -182,6 +184,8 @@ fun DetailRow(icon: ImageVector, label: String, value: String) {
 @Composable
 fun ProductBatchesSection() {
     var expanded by remember { mutableStateOf(true) }
+    val collapseText = stringResource(R.string.collapse)
+    val expandText = stringResource(R.string.expand)
     Column(Modifier.padding(16.dp)) {
         Row(
             Modifier
@@ -190,14 +194,14 @@ fun ProductBatchesSection() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Partie i lokalizacje",
+                stringResource(R.string.batches_locations),
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
             Icon(
                 imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-                contentDescription = if (expanded) "Zwiń" else "Rozwiń",
+                contentDescription = if (expanded) collapseText else expandText,
                 tint = CustomFrontendTheme.colors.accent.copy(alpha = 0.7f),
                 modifier = Modifier.size(28.dp)
             )
@@ -242,6 +246,9 @@ fun WarehouseItem(
     warning: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(true) }
+    val collapseText = stringResource(R.string.collapse)
+    val expandText = stringResource(R.string.expand)
+    val addedOnText = stringResource(R.string.added_on, added)
 
     Column(
         modifier = modifier
@@ -287,7 +294,7 @@ fun WarehouseItem(
 
             Icon(
                 imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-                contentDescription = if (expanded) "Zwiń" else "Rozwiń",
+                contentDescription = if (expanded) collapseText else expandText,
                 tint = CustomFrontendTheme.colors.accent.copy(alpha = 0.7f),
                 modifier = Modifier.size(28.dp)
             )
@@ -324,7 +331,7 @@ fun WarehouseItem(
                         ) {
                             Icon(
                                 Icons.Default.Warning,
-                                contentDescription = "Uwaga",
+                                contentDescription = stringResource(R.string.warning),
                                 tint = WarningOrange,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -342,7 +349,7 @@ fun WarehouseItem(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    "Dodano: $added",
+                    addedOnText,
                     color = CustomFrontendTheme.colors.textSecondary,
                     fontSize = 12.sp
                 )
@@ -395,7 +402,7 @@ fun BottomActionBar(primaryColor: Color, darkBackground: Color) {
                 ),
                 shape = RoundedCornerShape(50)
             ) {
-                Text("Edytuj produkt", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.edit_product), fontWeight = FontWeight.Bold)
             }
             Button(
                 onClick = { /* TODO: Wykorzystaj */ },
@@ -410,7 +417,7 @@ fun BottomActionBar(primaryColor: Color, darkBackground: Color) {
             ) {
                 Icon(Icons.Outlined.AddShoppingCart, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Wykorzystaj", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.use_product), fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -32,53 +32,53 @@ fun PrivacyPolicyScreen(navController: NavController) {
                     .padding(16.dp)
                     .verticalScroll(scrollState)
             ) {
-                SectionTitle("1. Wprowadzenie")
-                SectionBody("Niniejsza Polityka Prywatności określa zasady przetwarzania i ochrony danych osobowych przekazywanych przez Użytkowników w związku z korzystaniem przez nich z aplikacji mobilnej do zarządzania magazynem (\"Aplikacja\"). Dbamy o Twoją prywatność i chcemy, abyś czuł się bezpiecznie korzystając z naszych usług.")
+                SectionTitle(stringResource(R.string.privacy_policy_section_1_title))
+                SectionBody(stringResource(R.string.privacy_policy_section_1_body))
 
-                SectionTitle("2. Administrator Danych Osobowych")
-                SectionBody("Administratorem Twoich danych osobowych jest [Nazwa Firmy], z siedzibą w [Adres Firmy], NIP: [Numer NIP]. Kontakt z administratorem jest możliwy pod adresem email: [adres email].")
+                SectionTitle(stringResource(R.string.privacy_policy_section_2_title))
+                SectionBody(stringResource(R.string.privacy_policy_section_2_body))
 
-                SectionTitle("3. Zakres zbieranych danych")
+                SectionTitle(stringResource(R.string.privacy_policy_section_3_title))
                 BulletList(
                     listOf(
-                        "Dane podane dobrowolnie przez użytkownika (np. imię, nazwisko, adres e-mail) podczas rejestracji konta.",
-                        "Dane zbierane automatycznie podczas korzystania z aplikacji (np. dane o urządzeniu, adres IP, dane z zeskanowanych kodów produktów).",
-                        "Dane dotyczące przepisów i składników dodawanych przez użytkownika."
+                        stringResource(R.string.privacy_policy_section_3_item_1),
+                        stringResource(R.string.privacy_policy_section_3_item_2),
+                        stringResource(R.string.privacy_policy_section_3_item_3)
                     )
                 )
 
-                SectionTitle("4. Cel przetwarzania danych")
+                SectionTitle(stringResource(R.string.privacy_policy_section_4_title))
                 BulletList(
                     listOf(
-                        "Świadczenia usług drogą elektroniczną w ramach Aplikacji.",
-                        "Obsługi zgłoszeń i zapytań.",
-                        "Analizy statystycznej i ulepszania działania Aplikacji.",
-                        "Zapewnienia bezpieczeństwa Aplikacji."
+                        stringResource(R.string.privacy_policy_section_4_item_1),
+                        stringResource(R.string.privacy_policy_section_4_item_2),
+                        stringResource(R.string.privacy_policy_section_4_item_3),
+                        stringResource(R.string.privacy_policy_section_4_item_4)
                     )
                 )
 
-                SectionTitle("5. Prawa Użytkownika")
+                SectionTitle(stringResource(R.string.privacy_policy_section_5_title))
                 BulletList(
                     listOf(
-                        "Dostępu do swoich danych oraz otrzymania ich kopii.",
-                        "Sprostowania (poprawiania) swoich danych.",
-                        "Usunięcia danych.",
-                        "Ograniczenia przetwarzania danych.",
-                        "Wniesienia sprzeciwu wobec przetwarzania danych."
+                        stringResource(R.string.privacy_policy_section_5_item_1),
+                        stringResource(R.string.privacy_policy_section_5_item_2),
+                        stringResource(R.string.privacy_policy_section_5_item_3),
+                        stringResource(R.string.privacy_policy_section_5_item_4),
+                        stringResource(R.string.privacy_policy_section_5_item_5)
                     )
                 )
-                SectionBody("W celu realizacji swoich praw, skontaktuj się z nami pod adresem e-mail: privacy@example.com.")
+                SectionBody(stringResource(R.string.privacy_policy_section_5_contact))
 
-                SectionTitle("6. Udostępnianie danych")
-                SectionBody("Twoje dane osobowe mogą być udostępniane podmiotom uprawnionym do ich otrzymania na mocy obowiązujących przepisów prawa, w tym właściwym organom wymiaru sprawiedliwości.")
+                SectionTitle(stringResource(R.string.privacy_policy_section_6_title))
+                SectionBody(stringResource(R.string.privacy_policy_section_6_body))
 
-                SectionTitle("7. Zmiany w polityce prywatności")
-                SectionBody("Zastrzegamy sobie prawo do wprowadzania zmian w polityce prywatności. O wszelkich zmianach będziemy informować poprzez komunikaty w Aplikacji lub drogą mailową.")
+                SectionTitle(stringResource(R.string.privacy_policy_section_7_title))
+                SectionBody(stringResource(R.string.privacy_policy_section_7_body))
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Ostatnia aktualizacja: 24 maja 2024 r.",
+                    text = stringResource(R.string.privacy_policy_last_updated),
                     color = CustomFrontendTheme.colors.textSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(top = 8.dp)

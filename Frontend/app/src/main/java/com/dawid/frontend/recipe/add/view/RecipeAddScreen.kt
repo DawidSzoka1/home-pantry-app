@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,24 +25,34 @@ import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.R
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dawid.frontend.Screen
+import com.dawid.frontend.global.views.list.PaginatedListContent
+import com.dawid.frontend.inventoryItem.controller.InventoryItemViewModel
+import com.dawid.frontend.inventoryItem.view.InventoryItemCard
 
 @Composable
 fun RecipeAddScreen(
     recipeAddViewModel: RecipeAddViewModel,
     navController: NavController,
-    permissionDataStore: PermissionDataStore
+    permissionDataStore: PermissionDataStore,
+    inventoryItemViewModel: InventoryItemViewModel = viewModel(),
 ) {
     // Stan UI z ViewModelu
     val recipeAddUiState by recipeAddViewModel.recipeAddState.collectAsState()
+    val inventoryItemState by inventoryItemViewModel.uiState.collectAsState()
 
     // Lokalny stan do kontroli wyświetlania dialogu dodawania składnika
     var showSearchDialog by remember { mutableStateOf(false) }
     var showEditBottomSheet by remember { mutableStateOf(false) }
+    val recipeAddTitle = stringResource(R.string.recipe_add_title)
 
     BaseScreen(
         navController = navController,
-        primaryScreenName = "Recipe Add",
-        topTitle = "Dodaj Przepis",
+        primaryScreenName = recipeAddTitle,
+        topTitle = recipeAddTitle,
         content = { modifier ->
             LazyColumn(
                 modifier = modifier
@@ -62,10 +73,10 @@ fun RecipeAddScreen(
                 // 2. NAZWA
                 item {
                     CustomTextField(
-                        title = "Nazwa przepisu",
+                        title = stringResource(R.string.recipe_name),
                         value = recipeAddUiState.name,
                         onValueChange = { recipeAddViewModel.updateName(it) },
-                        placeholder = "Np. Spaghetti Carbonara",
+                        placeholder = stringResource(R.string.recipe_name_placeholder),
                         modifier = Modifier.height(56.dp)
                     )
                 }
@@ -79,7 +90,7 @@ fun RecipeAddScreen(
                         // Czas
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Czas (min)",
+                                stringResource(R.string.time_minutes),
                                 color = CustomFrontendTheme.colors.defaultText,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp,
@@ -88,7 +99,7 @@ fun RecipeAddScreen(
                             OutlinedTextField(
                                 value = recipeAddUiState.cookTime, // Zakładam, że w State jest to String
                                 onValueChange = { recipeAddViewModel.updateCookTime(it) },
-                                placeholder = { Text("Np. 45", color = CustomFrontendTheme.colors.textSecondary) },
+                                placeholder = { Text(stringResource(R.string.time_placeholder), color = CustomFrontendTheme.colors.textSecondary) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -105,7 +116,7 @@ fun RecipeAddScreen(
                         // Porcje (Usage)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Ilość porcji",
+                                stringResource(R.string.servings),
                                 color = CustomFrontendTheme.colors.defaultText,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp,
@@ -114,7 +125,7 @@ fun RecipeAddScreen(
                             OutlinedTextField(
                                 value = recipeAddUiState.usage, // Zakładam, że w State jest to String
                                 onValueChange = { recipeAddViewModel.updateUsage(it) },
-                                placeholder = { Text("Np. 4", color = CustomFrontendTheme.colors.textSecondary) },
+                                placeholder = { Text(stringResource(R.string.servings_placeholder), color = CustomFrontendTheme.colors.textSecondary) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -133,10 +144,10 @@ fun RecipeAddScreen(
                 // 4. OPIS
                 item {
                     CustomTextField(
-                        title = "Opis / Instrukcje",
+                        title = stringResource(R.string.instructions),
                         value = recipeAddUiState.description,
                         onValueChange = { recipeAddViewModel.updateDescription(it) },
-                        placeholder = "Opisz krok po kroku jak przygotować potrawę...",
+                        placeholder = stringResource(R.string.instructions_placeholder),
                         modifier = Modifier.heightIn(min = 140.dp),
                         singleLine = false
                     )
@@ -153,7 +164,7 @@ fun RecipeAddScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Opublikuj przepis",
+                            text = stringResource(R.string.publish_recipe),
                             color = CustomFrontendTheme.colors.defaultText,
                             fontWeight = FontWeight.Medium
                         )
@@ -177,7 +188,7 @@ fun RecipeAddScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Składniki",
+                                stringResource(R.string.ingredients),
                                 color = CustomFrontendTheme.colors.defaultText,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
@@ -199,7 +210,7 @@ fun RecipeAddScreen(
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    "Dodaj składnik",
+                                    stringResource(R.string.add_ingredient),
                                     color = CustomFrontendTheme.colors.defaultText,
                                     fontSize = 13.sp
                                 )
@@ -211,7 +222,7 @@ fun RecipeAddScreen(
                         // Lista składników
                         if (recipeAddUiState.ingredients.isEmpty()) {
                             Text(
-                                "Brak dodanych składników",
+                                stringResource(R.string.no_ingredients),
                                 color = CustomFrontendTheme.colors.textSecondary,
                                 fontSize = 14.sp,
                                 modifier = Modifier.padding(vertical = 8.dp)
@@ -240,16 +251,45 @@ fun RecipeAddScreen(
 
             // DIALOG DODAWANIA SKŁADNIKA
             if (showSearchDialog) {
-                SearchIngredientDialog(
-                    viewModel = recipeAddViewModel,
-                    onDismiss = { showSearchDialog = false },
-                    onProductSelected = { product ->
-                        // Wybrano produkt z listy:
-                        recipeAddViewModel.selectProductForAddition(product) // Ustaw stan w VM
-                        showSearchDialog = false // Zamknij szukajkę
-                        showEditBottomSheet = true // Otwórz edytor dolny
-                    }
+                PaginatedListContent(
+                    state = inventoryItemState,
+                    emptyTitle = stringResource(R.string.inventory_items_empty),
+                    emptyDescription = stringResource(R.string.inventory_empty_description),
+                    emptyButtonText = stringResource(R.string.add_product),
+                    emptyIcon = Icons.Default.Inventory2,
+                    itemContent = { item ->
+                        InventoryItemCard(
+                            inventoryItem = item,
+                            modifier = Modifier,
+                            onClick = { itemId ->
+                                navController.navigate(Screen.InventoryItemDetails.route + "/$itemId")
+                            }
+                        )
+                    },
+                    onLoadMore = inventoryItemViewModel::loadMoreItems,
+                    onClearError = inventoryItemViewModel::clearError,
+                    onRetry = { inventoryItemViewModel.loadItems(forceRefresh = true) },
+                    onSortChanged = inventoryItemViewModel::onSortChanged,
+                    onFilterChanged = inventoryItemViewModel::onFilterChanged,
+                    onClearFilters = inventoryItemViewModel::clearFilters,
+                    onSearch = inventoryItemViewModel::onSearchChanged,
+                    onEmptyButtonClick = {
+                        navController.navigate(
+                            Screen.InventoryItemAdd.route
+                        )
+                    },
+                    itemKey = { it.id ?: 0 },
                 )
+//                SearchIngredientDialog(
+//                    viewModel = recipeAddViewModel,
+//                    onDismiss = { showSearchDialog = false },
+//                    onProductSelected = { product ->
+//                        // Wybrano produkt z listy:
+//                        recipeAddViewModel.selectProductForAddition(product) // Ustaw stan w VM
+//                        showSearchDialog = false // Zamknij szukajkę
+//                        showEditBottomSheet = true // Otwórz edytor dolny
+//                    }
+//                )
             }
 
         // 2. BOTTOM SHEET EDYCJI
@@ -265,9 +305,9 @@ fun RecipeAddScreen(
                 )
             }
         },
-        topBar = { SimpleTopBar(navController = navController, title = "Dodaj Przepis") },
+        topBar = { SimpleTopBar(navController = navController, title = recipeAddTitle) },
         bottomBar = {
-            AddBottomBar(title = "Zapisz przepis", { recipeAddViewModel.save() })
+            AddBottomBar(title = stringResource(R.string.save_recipe), { recipeAddViewModel.save() })
         }
     )
 }

@@ -180,7 +180,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = "Wersja 1.0.0 | © 2024 Barcoder",
+                text = stringResource(R.string.app_version_copyright),
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 10.sp
             )

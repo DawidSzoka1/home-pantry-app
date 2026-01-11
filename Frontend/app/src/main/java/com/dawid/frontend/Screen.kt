@@ -30,4 +30,5 @@ sealed class Screen(val route: String) {
     object InventoryAdd : Screen("inventory_add_screen")
     object InventoryDetails : Screen("inventory_details_screen")
     object Scanner : Screen("scanner_screen")
+    object OpenSourceLicenses : Screen("open_source_licenses_screen")
 }

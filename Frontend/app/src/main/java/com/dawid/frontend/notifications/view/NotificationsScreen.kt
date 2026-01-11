@@ -45,17 +45,17 @@ fun NotificationsScreen(
         content = { modifier ->
             Column(modifier = modifier.fillMaxSize()) {
                 NotificationSection(
-                    title = "Magazyn",
+                    title = stringResource(R.string.notifications_section_inventory),
                     items = listOf(
                         NotificationItem(
                             icon = Icons.Default.Warehouse,
-                            label = "Niski stan magazynu",
+                            label = stringResource(R.string.notifications_low_stock),
                             checked = lowStock,
                             onCheckedChange = { lowStock = it }
                         ),
                         NotificationItem(
                             icon = Icons.Default.CalendarToday,
-                            label = "Data ważności",
+                            label = stringResource(R.string.notifications_expiry_date),
                             checked = expiryDate,
                             onCheckedChange = { expiryDate = it }
                         )
@@ -65,17 +65,17 @@ fun NotificationsScreen(
                 )
 
                 NotificationSection(
-                    title = "Cele Żywieniowe",
+                    title = stringResource(R.string.notifications_section_nutrition),
                     items = listOf(
                         NotificationItem(
                             icon = Icons.Default.CheckCircle,
-                            label = "Osiągnięcie celu makro",
+                            label = stringResource(R.string.notifications_goal_achieved),
                             checked = goalAchieved,
                             onCheckedChange = { goalAchieved = it }
                         ),
                         NotificationItem(
                             icon = Icons.Default.Warning,
-                            label = "Przekroczenie limitu",
+                            label = stringResource(R.string.notifications_limit_exceeded),
                             checked = limitExceeded,
                             onCheckedChange = { limitExceeded = it }
                         )
@@ -85,11 +85,11 @@ fun NotificationsScreen(
                 )
 
                 NotificationSection(
-                    title = "Przepisy",
+                    title = stringResource(R.string.notifications_section_recipes),
                     items = listOf(
                         NotificationItem(
                             icon = Icons.Default.RestaurantMenu,
-                            label = "Nowe propozycje przepisów",
+                            label = stringResource(R.string.notifications_new_recipes),
                             checked = newRecipes,
                             onCheckedChange = { newRecipes = it }
                         )

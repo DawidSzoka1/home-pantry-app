@@ -32,6 +32,8 @@ import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.inventory.controller.InventoryAddViewModel
 import com.dawid.frontend.inventory.controller.InventoryViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.R
+import androidx.compose.ui.res.stringResource
 
 
 @Composable
@@ -52,13 +54,15 @@ fun InventoryAddScreen(
         )
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    val nameRequiredError = stringResource(R.string.name_required)
+    val inventoryAddTitle = stringResource(R.string.inventory_add_title)
     FormEffectHandler(
         isSuccess = uiState.isSuccess,
         error = uiState.error,
         navController = navController,
         successRoute = Screen.Inventory.route,
         snackbarHostState = snackbarHostState,
-        ignoreErrorMsg = "Nazwa jest wymagana",
+        ignoreErrorMsg = nameRequiredError,
     )
     BaseScreen(
         navController = navController,
@@ -74,8 +78,8 @@ fun InventoryAddScreen(
                 FormTextField(
                     value = uiState.name,
                     onValueChange = { viewModel.onNameChange(it) },
-                    label = "Nazwa magazynu",
-                    placeholder = "np. Kuchnia, Spiżarnia",
+                    label = stringResource(R.string.warehouse_name),
+                    placeholder = stringResource(R.string.warehouse_name_placeholder),
                     // Przekazujemy błąd tylko jeśli pole jest puste i mamy error w stanie
                     errorMessage = if (uiState.error != null && uiState.name.isBlank()) uiState.error else null
                 )
@@ -84,8 +88,8 @@ fun InventoryAddScreen(
                 FormTextField(
                     value = uiState.description,
                     onValueChange = { viewModel.onDescriptionChange(it) },
-                    label = "Opis (opcjonalnie)",
-                    placeholder = "Dodaj opis...",
+                    label = stringResource(R.string.description_optional),
+                    placeholder = stringResource(R.string.add_description),
                     singleLine = false,
                     minHeight = 144
                 )
@@ -117,12 +121,12 @@ fun InventoryAddScreen(
                             )
                         }
 
-                        Text("Ikona magazynu", color = CustomFrontendTheme.colors.defaultText)
+                        Text(stringResource(R.string.warehouse_icon), color = CustomFrontendTheme.colors.defaultText)
                     }
 
                     TextButton(onClick = { showIconPicker = true }) {
                         Text(
-                            "Wybierz ikonę",
+                            stringResource(R.string.select_icon),
                             color = CustomFrontendTheme.colors.accent,
                             fontWeight = FontWeight.Bold
                         )
@@ -156,9 +160,9 @@ fun InventoryAddScreen(
             }
 
         },
-        topBar = { SimpleTopBar(navController = navController, title = "Inventory add") },
+        topBar = { SimpleTopBar(navController = navController, title = inventoryAddTitle) },
         bottomBar = {
-            AddBottomBar(title = if (uiState.isLoading) "Zapisywanie..." else "Zapisz magazyn") {
+            AddBottomBar(title = if (uiState.isLoading) stringResource(R.string.saving) else stringResource(R.string.save_warehouse)) {
                 viewModel.saveInventory {
                     navController.previousBackStackEntry
                         ?.savedStateHandle
@@ -197,7 +201,7 @@ fun IconPicker(
                 .padding(16.dp)
                 .fillMaxWidth()
         ) {
-            Text("Wybierz ikonę", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(stringResource(R.string.select_icon), fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Spacer(Modifier.height(16.dp))
 
             val columns = 4

@@ -26,6 +26,8 @@ import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import java.util.*
+import com.dawid.frontend.R
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,10 +41,11 @@ fun InventoryItemAddScreen(
 
 
 
+    val itemAddTitle = stringResource(R.string.item_add)
     BaseScreen(
         navController = navController,
-        primaryScreenName = "Item add",
-        topTitle = "Item add",
+        primaryScreenName = itemAddTitle,
+        topTitle = itemAddTitle,
         content = { modifier ->
             LazyColumn(
                 modifier = modifier
@@ -66,7 +69,7 @@ fun InventoryItemAddScreen(
                             value = inventoryItemAddState.barcode,
                             onValueChange = { },
                             modifier = Modifier.fillMaxWidth(),
-                            title = "Kod kreskowy",
+                            title = stringResource(R.string.barcode),
                             placeholder = "",
                             enabled = false
                         )
@@ -78,8 +81,8 @@ fun InventoryItemAddScreen(
                         value = inventoryItemAddState.name,
                         onValueChange = { inventoryItemAddViewModel.updateState { copy(name = it) } },
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Nazwa produktu",
-                        placeholder = "Wprowadż nazwę produktu",
+                        title = stringResource(R.string.product_name),
+                        placeholder = stringResource(R.string.enter_product_name),
                     )
                 }
                 item {
@@ -87,8 +90,8 @@ fun InventoryItemAddScreen(
                         value = inventoryItemAddState.description,
                         onValueChange = { inventoryItemAddViewModel.updateState { copy(description = it) } },
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Opis",
-                        placeholder = "Wprowadż opis produktu",
+                        title = stringResource(R.string.description),
+                        placeholder = stringResource(R.string.enter_description),
                         singleLine = false,
 
                         )
@@ -96,22 +99,22 @@ fun InventoryItemAddScreen(
 
                 item {
                     Text(
-                        "Makroskładniki (na 100g)",
+                        stringResource(R.string.macros_per_100g),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
 
 
                     MacroField(
-                        "Białko",
+                        stringResource(R.string.protein_label),
                         inventoryItemAddState.protein
                     ) { inventoryItemAddViewModel.updateState { copy(protein = it) } }
                     MacroField(
-                        "Węgle",
+                        stringResource(R.string.carbs_label),
                         inventoryItemAddState.carbs
                     ) { inventoryItemAddViewModel.updateState { copy(carbs = it) } }
                     MacroField(
-                        "Tłuszcze",
+                        stringResource(R.string.fats_label),
                         inventoryItemAddState.fats
                     ) { inventoryItemAddViewModel.updateState { copy(fats = it) } }
 
@@ -128,7 +131,7 @@ fun InventoryItemAddScreen(
                         calendar.get(Calendar.DAY_OF_MONTH)
                     )
                     Text(
-                        text = "Termin ważności",
+                        text = stringResource(R.string.expiry_date),
                         color = CustomFrontendTheme.colors.defaultText,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
@@ -166,16 +169,16 @@ fun InventoryItemAddScreen(
                     CustomTextField(
                         value = inventoryItemAddState.warehouse,
                         onValueChange = { inventoryItemAddViewModel.updateState { copy(warehouse = it) } },
-                        title = "Magazyn docelowy",
-                        placeholder = "Wybierz magazyn",
+                        title = stringResource(R.string.target_warehouse),
+                        placeholder = stringResource(R.string.select_warehouse),
                         modifier = Modifier
                     )
                 }
             }
 
         },
-        topBar = { SimpleTopBar(navController = navController, title = "Item add") },
-        bottomBar = { AddBottomBar(title = "Dodaj przedmiot") { } }
+        topBar = { SimpleTopBar(navController = navController, title = itemAddTitle) },
+        bottomBar = { AddBottomBar(title = stringResource(R.string.add_item)) { } }
     )
 }
 

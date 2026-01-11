@@ -15,12 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.dawid.frontend.R
 import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
@@ -37,7 +39,7 @@ fun PrivacySettingsScreen(
     val deleteColor = Color(0xFFFF3B30)
 
     BaseScreen(
-        primaryScreenName = "Zarzadzaj prywatnoscia",
+        primaryScreenName = stringResource(R.string.privacy_settings_title),
         navController = navController,
         content = { modifier ->
             Column(
@@ -48,12 +50,12 @@ fun PrivacySettingsScreen(
                 Spacer(Modifier.height(16.dp))
 
                 PrivacySection(
-                    title = "UDOSTĘPNIANIE DANYCH",
+                    title = stringResource(R.string.privacy_settings_data_sharing),
                     items = listOf(
                         PrivacyItem(
                             icon = Icons.Default.Analytics,
-                            title = "Zgoda na udostępnianie danych analitycznych",
-                            description = "Pomóż nam ulepszać aplikację",
+                            title = stringResource(R.string.privacy_settings_analytics_consent),
+                            description = stringResource(R.string.privacy_settings_analytics_description),
                             checked = analyticsConsent,
                             onCheckedChange = { analyticsConsent = it }
                         )
@@ -61,12 +63,12 @@ fun PrivacySettingsScreen(
                 )
 
                 PrivacySection(
-                    title = "ZGODY MARKETINGOWE",
+                    title = stringResource(R.string.privacy_settings_marketing_consents),
                     items = listOf(
                         PrivacyItem(
                             icon = Icons.Default.Campaign,
-                            title = "Zgoda na otrzymywanie informacji marketingowych",
-                            description = "Bądź na bieżąco z nowościami",
+                            title = stringResource(R.string.privacy_settings_marketing_consent),
+                            description = stringResource(R.string.privacy_settings_marketing_description),
                             checked = marketingConsent,
                             onCheckedChange = { marketingConsent = it }
                         )
@@ -74,12 +76,12 @@ fun PrivacySettingsScreen(
                 )
 
                 PrivacySection(
-                    title = "PERSONALIZACJA",
+                    title = stringResource(R.string.privacy_settings_personalization),
                     items = listOf(
                         PrivacyItem(
                             icon = Icons.Default.AdsClick,
-                            title = "Zgoda na personalizację reklam",
-                            description = "Otrzymuj reklamy dopasowane do Ciebie",
+                            title = stringResource(R.string.privacy_settings_ads_consent),
+                            description = stringResource(R.string.privacy_settings_ads_description),
                             checked = adsConsent,
                             onCheckedChange = { adsConsent = it }
                         )
@@ -91,11 +93,11 @@ fun PrivacySettingsScreen(
             }
 
         },
-        topBar = { SimpleTopBar(title = "Zarzadzaj prywatnoscia", navController = navController) },
+        topBar = { SimpleTopBar(title = stringResource(R.string.privacy_settings_title), navController = navController) },
         bottomBar = {
             Column {
                 Text(
-                    text = "ZARZĄDZANIE DANYMI",
+                    text = stringResource(R.string.privacy_settings_data_management),
                     color = CustomFrontendTheme.colors.defaultText,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -112,7 +114,7 @@ fun PrivacySettingsScreen(
                         .padding(vertical = 4.dp)
                 ) {
                     Text(
-                        "Eksportuj moje dane",
+                        stringResource(R.string.privacy_settings_export_data),
                         color = CustomFrontendTheme.colors.defaultText,
                         fontWeight = FontWeight.Bold
                     )
@@ -126,7 +128,7 @@ fun PrivacySettingsScreen(
                         .height(48.dp)
                         .padding(vertical = 4.dp)
                 ) {
-                    Text("Usuń konto i dane", color = deleteColor, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.privacy_settings_delete_account), color = deleteColor, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(32.dp))
                 TextButton(
@@ -134,7 +136,7 @@ fun PrivacySettingsScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text(
-                        "Przeczytaj naszą politykę prywatności",
+                        stringResource(R.string.privacy_settings_read_policy),
                         color = CustomFrontendTheme.colors.accent
                     )
                 }

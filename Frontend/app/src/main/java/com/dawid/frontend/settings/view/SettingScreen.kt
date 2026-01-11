@@ -47,7 +47,7 @@ fun SettingScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "Wersja aplikacji 1.0.0",
+                    stringResource(R.string.app_version),
                     style = MaterialTheme.typography.bodySmall,
                     color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.6f)
                 )

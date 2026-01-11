@@ -91,7 +91,7 @@ fun IndexScreen(
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Masz 3 produkty, które wkrótce się przeterminują",
+                            stringResource(R.string.products_expiring_soon, 3),
                             color = CustomFrontendTheme.colors.defaultText.copy(0.7f),
                             fontSize = 14.sp
                         )

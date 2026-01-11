@@ -111,6 +111,60 @@
     <string name="thanks_description">Dziękujemy społeczności open source za nieoceniony wkład,
         który umożliwił stworzenie tej aplikacji. Wasza pasja i zaangażowanie inspirują nas każdego dnia.</string>
     <string name="privacy_policy">Polityka Prywatności</string>
+    <!-- privacy policy strings -->
+    <string name="privacy_policy_section_1_title">1. Wprowadzenie</string>
+    <string name="privacy_policy_section_1_body">Niniejsza Polityka Prywatności określa zasady przetwarzania i ochrony danych osobowych przekazywanych przez Użytkowników w związku z korzystaniem przez nich z aplikacji mobilnej do zarządzania magazynem (\"Aplikacja\"). Dbamy o Twoją prywatność i chcemy, abyś czuł się bezpiecznie korzystając z naszych usług.</string>
+    <string name="privacy_policy_section_2_title">2. Administrator Danych Osobowych</string>
+    <string name="privacy_policy_section_2_body">Administratorem Twoich danych osobowych jest [Nazwa Firmy], z siedzibą w [Adres Firmy], NIP: [Numer NIP]. Kontakt z administratorem jest możliwy pod adresem email: [adres email].</string>
+    <string name="privacy_policy_section_3_title">3. Zakres zbieranych danych</string>
+    <string name="privacy_policy_section_3_item_1">Dane podane dobrowolnie przez użytkownika (np. imię, nazwisko, adres e-mail) podczas rejestracji konta.</string>
+    <string name="privacy_policy_section_3_item_2">Dane zbierane automatycznie podczas korzystania z aplikacji (np. dane o urządzeniu, adres IP, dane z zeskanowanych kodów produktów).</string>
+    <string name="privacy_policy_section_3_item_3">Dane dotyczące przepisów i składników dodawanych przez użytkownika.</string>
+    <string name="privacy_policy_section_4_title">4. Cel przetwarzania danych</string>
+    <string name="privacy_policy_section_4_item_1">Świadczenia usług drogą elektroniczną w ramach Aplikacji.</string>
+    <string name="privacy_policy_section_4_item_2">Obsługi zgłoszeń i zapytań.</string>
+    <string name="privacy_policy_section_4_item_3">Analizy statystycznej i ulepszania działania Aplikacji.</string>
+    <string name="privacy_policy_section_4_item_4">Zapewnienia bezpieczeństwa Aplikacji.</string>
+    <string name="privacy_policy_section_5_title">5. Prawa Użytkownika</string>
+    <string name="privacy_policy_section_5_item_1">Dostępu do swoich danych oraz otrzymania ich kopii.</string>
+    <string name="privacy_policy_section_5_item_2">Sprostowania (poprawiania) swoich danych.</string>
+    <string name="privacy_policy_section_5_item_3">Usunięcia danych.</string>
+    <string name="privacy_policy_section_5_item_4">Ograniczenia przetwarzania danych.</string>
+    <string name="privacy_policy_section_5_item_5">Wniesienia sprzeciwu wobec przetwarzania danych.</string>
+    <string name="privacy_policy_section_5_contact">W celu realizacji swoich praw, skontaktuj się z nami pod adresem e-mail: privacy@example.com.</string>
+    <string name="privacy_policy_section_6_title">6. Udostępnianie danych</string>
+    <string name="privacy_policy_section_6_body">Twoje dane osobowe mogą być udostępniane podmiotom uprawnionym do ich otrzymania na mocy obowiązujących przepisów prawa, w tym właściwym organom wymiaru sprawiedliwości.</string>
+    <string name="privacy_policy_section_7_title">7. Zmiany w polityce prywatności</string>
+    <string name="privacy_policy_section_7_body">Zastrzegamy sobie prawo do wprowadzania zmian w polityce prywatności. O wszelkich zmianach będziemy informować poprzez komunikaty w Aplikacji lub drogą mailową.</string>
+    <string name="privacy_policy_last_updated">Ostatnia aktualizacja: 24 maja 2024 r.</string>
+    <!-- privacy settings strings -->
+    <string name="privacy_settings_title">Zarządzaj prywatnością</string>
+    <string name="privacy_settings_data_sharing">UDOSTĘPNIANIE DANYCH</string>
+    <string name="privacy_settings_analytics_consent">Zgoda na udostępnianie danych analitycznych</string>
+    <string name="privacy_settings_analytics_description">Pomóż nam ulepszać aplikację</string>
+    <string name="privacy_settings_marketing_consents">ZGODY MARKETINGOWE</string>
+    <string name="privacy_settings_marketing_consent">Zgoda na otrzymywanie informacji marketingowych</string>
+    <string name="privacy_settings_marketing_description">Bądź na bieżąco z nowościami</string>
+    <string name="privacy_settings_personalization">PERSONALIZACJA</string>
+    <string name="privacy_settings_ads_consent">Zgoda na personalizację reklam</string>
+    <string name="privacy_settings_ads_description">Otrzymuj reklamy dopasowane do Ciebie</string>
+    <string name="privacy_settings_data_management">ZARZĄDZANIE DANYMI</string>
+    <string name="privacy_settings_export_data">Eksportuj moje dane</string>
+    <string name="privacy_settings_delete_account">Usuń konto i dane</string>
+    <string name="privacy_settings_read_policy">Przeczytaj naszą politykę prywatności</string>
+    <!-- notifications settings strings -->
+    <string name="notifications_section_inventory">Magazyn</string>
+    <string name="notifications_low_stock">Niski stan magazynu</string>
+    <string name="notifications_expiry_date">Data ważności</string>
+    <string name="notifications_section_nutrition">Cele Żywieniowe</string>
+    <string name="notifications_goal_achieved">Osiągnięcie celu makro</string>
+    <string name="notifications_limit_exceeded">Przekroczenie limitu</string>
+    <string name="notifications_section_recipes">Przepisy</string>
+    <string name="notifications_new_recipes">Nowe propozycje przepisów</string>
+    <!-- open source licenses strings -->
+    <string name="open_source_licenses">Licencje Open Source</string>
+    <string name="open_source_licenses_description">Ta aplikacja korzysta z następujących bibliotek open source. Jesteśmy wdzięczni programistom i społecznościom, które udostępniają te projekty.</string>
+    <string name="open_source_open_link">Otwórz link</string>
     <!--   index strings -->
     <string name="see_all">Zobacz wszystkie</string>
     <string name="recipes_for_you">Przepisy dla ciebie</string>
@@ -135,24 +189,23 @@
     <string name="eaten_products_recipes">Spożyte produkty i przepisy</string>
     <!-- term of use     -->
     <string name="last_updated">Ostatnio aktualizowane</string>
-    <string name="read_before_using">Please read these terms and conditions carefully before using Our Service.</string>
-    <string name="interpretation_definitions_title">Interpretation and Definitions</string>
-    <string name="interpretation_definitions_body">The words of which the initial letter is capitalized have meanings defined under the following conditions.
-        The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.</string>
-    <string name="acknowledgment_title">Acknowledgment</string>
-    <string name="acknowledgment_body">These are the Terms and Conditions governing the use of this Service and the agreement that operates between You and the Company. These Terms and Conditions set out the rights and obligations of all users regarding the use of the Service.
-                            Your access to and use of the Service is conditioned on Your acceptance of and compliance with these Terms and Conditions. These Terms and Conditions apply to all visitors, users and others who access or use the Service.
-                            By accessing or using the Service You agree to be bound by these Terms and Conditions. If You disagree with any part of these Terms and Conditions then You may not access the Service.
-                            You represent that you are over the age of 18. The Company does not permit those under 18 to use the Service.
-                            Your access to and use of the Service is also conditioned on Your acceptance of and compliance with the Privacy Policy of the Company. Our Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your personal information when You use the Application or the Website and tells You about Your privacy rights and how the law protects You. Please read Our Privacy Policy carefully before using Our Service.
+    <string name="read_before_using">Prosimy o uważne zapoznanie się z niniejszymi warunkami przed rozpoczęciem korzystania z naszej Usługi.</string>
+    <string name="interpretation_definitions_title">Interpretacja i definicje</string>
+    <string name="interpretation_definitions_body">Słowa, których pierwsza litera jest wielka, mają znaczenie określone w poniższych warunkach. Poniższe definicje mają takie samo znaczenie niezależnie od tego, czy występują w liczbie pojedynczej czy mnogiej.</string>
+    <string name="acknowledgment_title">Akceptacja</string>
+    <string name="acknowledgment_body">Niniejsze Warunki regulują korzystanie z tej Usługi oraz stanowią umowę między Tobą a Firmą. Warunki te określają prawa i obowiązki wszystkich użytkowników w zakresie korzystania z Usługi.
+                            Twój dostęp do Usługi i korzystanie z niej jest uzależnione od akceptacji i przestrzegania niniejszych Warunków. Niniejsze Warunki mają zastosowanie do wszystkich odwiedzających, użytkowników i innych osób, które uzyskują dostęp do Usługi lub z niej korzystają.
+                            Uzyskując dostęp do Usługi lub korzystając z niej, zgadzasz się być związany niniejszymi Warunkami. Jeśli nie zgadzasz się z jakąkolwiek częścią niniejszych Warunków, nie możesz korzystać z Usługi.
+                            Oświadczasz, że masz ukończone 18 lat. Firma nie zezwala osobom poniżej 18 roku życia na korzystanie z Usługi.
+                            Twój dostęp do Usługi i korzystanie z niej jest również uzależnione od akceptacji i przestrzegania Polityki Prywatności Firmy. Nasza Polityka Prywatności opisuje nasze zasady i procedury dotyczące gromadzenia, wykorzystywania i ujawniania Twoich danych osobowych podczas korzystania z Aplikacji lub Strony internetowej oraz informuje o Twoich prawach do prywatności i sposobie ochrony prawnej. Prosimy o uważne zapoznanie się z naszą Polityką Prywatności przed rozpoczęciem korzystania z naszej Usługi.
     </string>
-    <string name="links_other_websites_title">Links to Other Websites</string>
-    <string name="links_other_websites_body">Our Service may contain links to third-party web sites or services that are not owned or controlled by the Company. The Company has no control over, and assumes no responsibility for, the content, privacy policies, or practices of any third party web sites or services.
-                            You further acknowledge and agree that the Company shall not be responsible or liable, directly or indirectly, for any damage or loss caused or alleged to be caused by or in connection with the use of or reliance on any such content, goods or services available on or through any such web sites or services.
-                            We strongly advise You to read the terms and conditions and privacy policies of any third-party web sites or services that You visit.
+    <string name="links_other_websites_title">Linki do innych stron internetowych</string>
+    <string name="links_other_websites_body">Nasza Usługa może zawierać linki do stron internetowych lub usług stron trzecich, które nie są własnością ani nie są kontrolowane przez Firmę. Firma nie ma kontroli nad treścią, polityką prywatności ani praktykami stron internetowych lub usług stron trzecich i nie ponosi za nie odpowiedzialności.
+                            Ponadto przyjmujesz do wiadomości i zgadzasz się, że Firma nie ponosi odpowiedzialności, bezpośredniej ani pośredniej, za jakiekolwiek szkody lub straty spowodowane lub rzekomo spowodowane przez korzystanie lub poleganie na jakichkolwiek treściach, towarach lub usługach dostępnych na takich stronach internetowych lub usługach lub za ich pośrednictwem.
+                            Zdecydowanie zalecamy zapoznanie się z warunkami i politykami prywatności wszystkich odwiedzanych stron internetowych lub usług stron trzecich.
                 </string>
-    <string name="termination_title">Termination</string>
-    <string name="termination_body">We may terminate or suspend Your access immediately, without prior notice or liability, for any reason whatsoever, including without limitation if You breach these Terms and Conditions. Upon termination, Your right to use the Service will cease immediately.
+    <string name="termination_title">Rozwiązanie umowy</string>
+    <string name="termination_body">Możemy natychmiast zakończyć lub zawiesić Twój dostęp, bez uprzedniego powiadomienia lub odpowiedzialności, z dowolnego powodu, w tym między innymi w przypadku naruszenia niniejszych Warunków. Po rozwiązaniu umowy Twoje prawo do korzystania z Usługi natychmiast wygasa.
     </string>
     <!-- empty recipes   -->
     <string name="empty_recipe_title">Brak przepisów</string>
@@ -219,4 +272,83 @@
     <string name="error_refresh_token_invalid">Token odświeżania jest nieprawidłowy</string>
     <string name="error_unknown">Wystąpił nieoczekiwany błąd</string>
     <string name="error_validation">Błąd walidacji</string>
+    <!-- common strings -->
+    <string name="back">Wstecz</string>
+    <string name="app_version">Wersja aplikacji 1.0.0</string>
+    <string name="app_version_copyright">Wersja 1.0.0 | © 2024 Barcoder</string>
+    <string name="register_success">Konto zostało utworzone. Zaloguj się.</string>
+    <string name="products_expiring_soon">Masz %d produkty, które wkrótce się przeterminują</string>
+    <string name="collapse">Zwiń</string>
+    <string name="expand">Rozwiń</string>
+    <string name="warning">Uwaga</string>
+    <string name="added_on">Dodano: %s</string>
+    <string name="error_occurred">Wystąpił błąd</string>
+    <string name="try_again">Spróbuj ponownie</string>
+    <string name="no_name">Brak nazwy</string>
+    <string name="product_count">%d produkt</string>
+    <string name="products_count">%d produktów</string>
+    <!-- scanner strings -->
+    <string name="scanner">Skaner</string>
+    <string name="no_camera_access">Brak dostępu do kamery</string>
+    <string name="enter_code_manually">Wprowadź kod ręcznie</string>
+    <string name="point_camera_at_barcode">Skieruj kamerę na kod kreskowy</string>
+    <!-- inventory item add strings -->
+    <string name="item_add">Dodaj produkt</string>
+    <string name="barcode">Kod kreskowy</string>
+    <string name="product_name">Nazwa produktu</string>
+    <string name="enter_product_name">Wprowadź nazwę produktu</string>
+    <string name="description">Opis</string>
+    <string name="enter_description">Wprowadź opis produktu</string>
+    <string name="macros_per_100g">Makroskładniki (na 100g)</string>
+    <string name="protein_label">Białko</string>
+    <string name="carbs_label">Węgle</string>
+    <string name="fats_label">Tłuszcze</string>
+    <string name="enter_macro">Podaj %s</string>
+    <string name="expiry_date">Termin ważności</string>
+    <string name="target_warehouse">Magazyn docelowy</string>
+    <string name="select_warehouse">Wybierz magazyn</string>
+    <string name="add_item">Dodaj przedmiot</string>
+    <!-- recipe add strings -->
+    <string name="recipe_add_title">Dodaj przepis</string>
+    <string name="recipe_name">Nazwa przepisu</string>
+    <string name="recipe_name_placeholder">Np. Spaghetti Carbonara</string>
+    <string name="time_minutes">Czas (min)</string>
+    <string name="time_placeholder">Np. 45</string>
+    <string name="servings">Ilość porcji</string>
+    <string name="servings_placeholder">Np. 4</string>
+    <string name="instructions">Opis / Instrukcje</string>
+    <string name="instructions_placeholder">Opisz krok po kroku jak przygotować potrawę…</string>
+    <string name="publish_recipe">Opublikuj przepis</string>
+    <string name="ingredients">Składniki</string>
+    <string name="add_ingredient">Dodaj składnik</string>
+    <string name="no_ingredients">Brak dodanych składników</string>
+    <string name="save_recipe">Zapisz przepis</string>
+    <!-- inventory add strings -->
+    <string name="inventory_add_title">Dodaj magazyn</string>
+    <string name="warehouse_name">Nazwa magazynu</string>
+    <string name="warehouse_name_placeholder">np. Kuchnia, Spiżarnia</string>
+    <string name="description_optional">Opis (opcjonalnie)</string>
+    <string name="add_description">Dodaj opis…</string>
+    <string name="warehouse_icon">Ikona magazynu</string>
+    <string name="select_icon">Wybierz ikonę</string>
+    <string name="saving">Zapisywanie…</string>
+    <string name="save_warehouse">Zapisz magazyn</string>
+    <string name="name_required">Nazwa jest wymagana</string>
+    <!-- inventory item details strings -->
+    <string name="product_details">Szczegóły produktu</string>
+    <string name="macronutrients">Makroskładniki</string>
+    <string name="carbohydrates_label">Węglowodany</string>
+    <string name="batches_locations">Partie i lokalizacje</string>
+    <string name="edit_product">Edytuj produkt</string>
+    <string name="use_product">Wykorzystaj</string>
+    <!-- recipe details strings -->
+    <string name="recipe_details">Szczegóły przepisu</string>
+    <string name="preparation_time">Czas przygotowania: %d min</string>
+    <string name="edit">Edytuj</string>
+    <string name="execute">Wykonaj</string>
+    <!-- daily macro strings -->
+    <string name="today_date">Dzisiaj, %s</string>
+    <string name="previous">Poprzedni</string>
+    <string name="next">Następny</string>
+    <string name="history">Historia</string>
 </resources>

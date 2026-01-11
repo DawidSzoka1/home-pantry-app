@@ -144,7 +144,7 @@ fun DailyMacroTopBar() {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "Dzisiaj, 24 paź",
+                    stringResource(R.string.today_date, "24 Oct"),
                     fontSize = 12.sp,
                     color = CustomFrontendTheme.colors.textSecondary
                 )
@@ -154,7 +154,7 @@ fun DailyMacroTopBar() {
             IconButton(onClick = {}) {
                 Icon(
                     Icons.Outlined.ChevronLeft,
-                    contentDescription = "Prev",
+                    contentDescription = stringResource(R.string.previous),
                     tint = CustomFrontendTheme.colors.defaultText
                 )
             }
@@ -163,14 +163,14 @@ fun DailyMacroTopBar() {
             IconButton(onClick = {}) {
                 Icon(
                     Icons.Outlined.ChevronRight,
-                    contentDescription = "Next",
+                    contentDescription = stringResource(R.string.next),
                     tint = CustomFrontendTheme.colors.defaultText
                 )
             }
             IconButton(onClick = { }) {
                 Icon(
                     Icons.Outlined.History,
-                    contentDescription = "History",
+                    contentDescription = stringResource(R.string.history),
                     tint = CustomFrontendTheme.colors.defaultText
                 )
             }

@@ -28,6 +28,8 @@ import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.recipe.controller.RecipeDetailsViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WhiteText
+import com.dawid.frontend.R
+import androidx.compose.ui.res.stringResource
 
 
 @Composable
@@ -82,7 +84,7 @@ fun RecipeDetailsScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             Text(
-                                text = uiState.error ?: "Wystąpił błąd",
+                                text = uiState.error ?: stringResource(R.string.error_occurred),
                                 color = CustomFrontendTheme.colors.defaultText
                             )
                             Button(
@@ -91,7 +93,7 @@ fun RecipeDetailsScreen(
                                     containerColor = CustomFrontendTheme.colors.accent
                                 )
                             ) {
-                                Text("Spróbuj ponownie")
+                                Text(stringResource(R.string.try_again))
                             }
                         }
                     }
@@ -145,7 +147,7 @@ fun RecipeDetailsScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Czas przygotowania: $cookTime min",
+                                        text = stringResource(R.string.preparation_time, cookTime),
                                         color = CustomFrontendTheme.colors.accent,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -153,7 +155,7 @@ fun RecipeDetailsScreen(
                             }
 
                             Text(
-                                text = "Składniki",
+                                text = stringResource(R.string.ingredients),
                                 color = CustomFrontendTheme.colors.defaultText,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = MaterialTheme.typography.titleLarge.fontSize,
@@ -186,7 +188,7 @@ fun RecipeDetailsScreen(
                 }
             }
         },
-        topBar = { SimpleTopBar(navController, "Szczegóły przepisu") },
+        topBar = { SimpleTopBar(navController, stringResource(R.string.recipe_details)) },
         bottomBar = {
             if (recipe != null) {
                 Row(
@@ -207,9 +209,9 @@ fun RecipeDetailsScreen(
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Icon(Icons.Outlined.Edit, contentDescription = "Edytuj")
+                        Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Edytuj")
+                        Text(stringResource(R.string.edit))
                     }
 
                     Button(
@@ -223,9 +225,9 @@ fun RecipeDetailsScreen(
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Icon(Icons.Outlined.PlayCircle, contentDescription = "Wykonaj")
+                        Icon(Icons.Outlined.PlayCircle, contentDescription = stringResource(R.string.execute))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Wykonaj")
+                        Text(stringResource(R.string.execute))
                     }
                 }
             }

@@ -57,7 +57,7 @@ fun RegisterScreen(
     registerViewModel.getString = { it -> context.getString(it) }
     val registerState by registerViewModel.registerState.collectAsState()
     if (registerState.success) {
-        Screen.Args.REGISTER_SUCCESS = "Pomyślnie stworzono konto zaloguj sie"
+        Screen.Args.REGISTER_SUCCESS = context.getString(R.string.register_success)
         navController.navigate(route = Screen.Login.route)
     }
     val passwordStrength = when {
@@ -85,7 +85,7 @@ fun RegisterScreen(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = CustomFrontendTheme.colors.defaultText
                     )
                 }

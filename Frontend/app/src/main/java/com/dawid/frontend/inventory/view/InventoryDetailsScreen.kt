@@ -168,7 +168,7 @@ private fun InventoryHeader(
 
         // Name
         Text(
-            text = inventory?.name ?: "NO name ",
+            text = inventory?.name ?: stringResource(R.string.no_name),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = CustomFrontendTheme.colors.defaultText,
@@ -188,7 +188,10 @@ private fun InventoryHeader(
 
         // Item count
         Text(
-            text = "$itemCount ${if (itemCount == 1) "produkt" else "produktów"}",
+            text = if (itemCount == 1)
+                stringResource(R.string.product_count, itemCount)
+            else
+                stringResource(R.string.products_count, itemCount),
             fontSize = 14.sp,
             color = CustomFrontendTheme.colors.textSecondary,
             modifier = Modifier.padding(top = 8.dp)

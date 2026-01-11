@@ -78,7 +78,7 @@ fun ScannerScreen(
                 ) {
 
                     Text(
-                        "Brak dostępu do kamery",
+                        stringResource(R.string.no_camera_access),
                         color = Color.White,
                         textAlign = TextAlign.Center
                     )
@@ -95,7 +95,7 @@ fun ScannerScreen(
                         shape = RoundedCornerShape(100.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF27272A))
                     ) {
-                        Text("Wprowadź kod ręcznie", color = Color.White)
+                        Text(stringResource(R.string.enter_code_manually), color = Color.White)
                     }
                 }
 
@@ -151,7 +151,7 @@ fun ScannerScreen(
                             Spacer(modifier = Modifier.height(60.dp))
 
                             Text(
-                                "Skieruj kamerę na kod kreskowy",
+                                stringResource(R.string.point_camera_at_barcode),
                                 color = Color.White.copy(alpha = 0.9f),
                                 modifier = Modifier.fillMaxWidth(),
                                 textAlign = TextAlign.Center
@@ -201,13 +201,13 @@ fun ScannerScreen(
                                 containerColor = Color(0xFF27272A)
                             )
                         ) {
-                            Text("Wprowadź kod ręcznie", color = Color.White)
+                            Text(stringResource(R.string.enter_code_manually), color = Color.White)
                         }
                     }
                 }
             }
         },
-        topBar = { SimpleTopBar(title = "Skaner", navController = navController) },
+        topBar = { SimpleTopBar(title = stringResource(R.string.scanner), navController = navController) },
         bottomBar = {
             val drawerState = rememberDrawerState(DrawerValue.Closed)
             val scope = rememberCoroutineScope()
