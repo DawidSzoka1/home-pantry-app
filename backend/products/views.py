@@ -17,7 +17,6 @@ import openfoodfacts
 
 
 class ProductViewSet(viewsets.ModelViewSet):
-    authentication_classes = []
     queryset = models.Product.objects.all()
     serializer_class = serializers.ProductSerializer
     parser_classes = [MultiPartParser, FormParser, JSONParser]
@@ -27,12 +26,20 @@ class ProductViewSet(viewsets.ModelViewSet):
     ordering = ('name', 'brand')
     search_fields = ['name', 'brand']
 
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return serializers.ProductListSerializer
+        return self.serializer_class
+
     def get_queryset(self):
-        return (models.Product.objects.all().select_related('nutriments')
-        .prefetch_related(
-            'product_allergens__allergen',
-            'conversions__unit'
-        ))
+        if self.action == 'list':
+            return (models.Product.objects.all().select_related('nutriments')
+            .prefetch_related(
+                'product_allergens__allergen',
+                'conversions__unit'
+            ))
+
+        return models.Product.objects.all()
 
     @action(detail=False, methods=['GET'], url_path='find-product/(?P<barcode>[0-9]+)')
     def get_product_by_barcode(self, request, barcode=None):
@@ -99,3 +106,17 @@ class ProductViewSet(viewsets.ModelViewSet):
                 'instances': InventoryItemListSerializer(inventory_items, many=True).data
             }
         )
+
+
+class UnitViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet for listing units."""
+    queryset = models.Unit.objects.all()
+    serializer_class = serializers.UnitSerializer
+
+
+class ProductUnitConversionViewSet(viewsets.ModelViewSet):
+    """ViewSet for product unit conversions."""
+    queryset = models.ProductUnitConversion.objects.all().select_related('unit')
+    serializer_class = serializers.ProductUnitConversionSerializer
+    filter_backends = (DjangoFilterBackend,)
+    filterset_fields = ['product']

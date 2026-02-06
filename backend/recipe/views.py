@@ -22,6 +22,14 @@ class RecipeViewSet(viewsets.ModelViewSet):
     ordering = ('name',)
     search_fields = ['name', 'cook_time_minutes']
 
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return serializers.RecipeListSerializer
+        elif self.action == 'retrieve':
+            return serializers.RecipeSerializer
+
+        return self.serializer_class
+
     def get_queryset(self):
         user = get_user_from_request(self.request)
         return super().get_queryset().filter(Q(is_public=True) | Q(created_by=user))

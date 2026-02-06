@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
 from . import models
-from products.serializers import ProductSerializer, ProductListSerializer
+from products.serializers import ProductSerializer, ProductListSerializer, ProductUnitConversionSerializer
+from products.models import ProductUnitConversion
 
 
 class InventorySerializer(serializers.ModelSerializer):
@@ -13,6 +14,7 @@ class InventorySerializer(serializers.ModelSerializer):
 
 class InventoryItemSerializer(serializers.ModelSerializer):
     product = serializers.SerializerMethodField()
+    available_units = serializers.SerializerMethodField()
 
     class Meta:
         model = models.InventoryItem
@@ -21,6 +23,14 @@ class InventoryItemSerializer(serializers.ModelSerializer):
     def get_product(self, obj):
         product = ProductSerializer(obj.product, many=False).data
         return product
+
+    def get_available_units(self, obj):
+        if obj.product:
+            conversions = ProductUnitConversion.objects.filter(
+                product=obj.product
+            ).select_related('unit')
+            return ProductUnitConversionSerializer(conversions, many=True).data
+        return []
 
 
 class InventoryItemListSerializer(serializers.ModelSerializer):

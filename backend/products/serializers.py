@@ -1,6 +1,7 @@
 from . import models
 from rest_framework import serializers
 from utils.images import compress_image
+from utils.serializers import ImageSerializer
 
 
 class NutrimentsSerializer(serializers.ModelSerializer):
@@ -21,11 +22,24 @@ class UnitSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class ProductSerializer(serializers.ModelSerializer):
+class ProductUnitConversionSerializer(serializers.ModelSerializer):
+    unit = UnitSerializer(read_only=True)
+    unit_id = serializers.PrimaryKeyRelatedField(
+        queryset=models.Unit.objects.all(),
+        source='unit',
+        write_only=True
+    )
+
+    class Meta:
+        model = models.ProductUnitConversion
+        fields = ['id', 'product', 'unit', 'unit_id', 'weight']
+        read_only_fields = ['id']
+
+
+class ProductSerializer(ImageSerializer):
     nutriments = NutrimentsSerializer(read_only=True)
     allergens = serializers.SerializerMethodField()
     conversions = serializers.SerializerMethodField()
-    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = models.Product
@@ -39,31 +53,13 @@ class ProductSerializer(serializers.ModelSerializer):
         conversions = models.ProductUnitConversion.objects.filter(product=obj)
         return {c.unit.name: c.weight for c in conversions}
 
-    def get_image_url(self, obj):
-        if obj.image:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.image.url)
-            return obj.image.url
-        return None
-
     def validate_image(self, value):
         if value:
             return compress_image(value)
         return value
 
 
-class ProductListSerializer(serializers.ModelSerializer):
-    image_url = serializers.SerializerMethodField()
-
+class ProductListSerializer(ImageSerializer):
     class Meta:
         model = models.Product
         fields = ['id', 'name', 'quantity', 'image', 'image_url']
-
-    def get_image_url(self, obj):
-        if obj.image:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.image.url)
-            return obj.image.url
-        return None
