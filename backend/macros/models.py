@@ -1,0 +1,48 @@
+from django.db import models
+from django.utils import timezone
+from backend.settings import MAX_DIGITS, DECIMAL_PLACES
+from products.models import Product
+from users.models import User
+
+
+# Create your models here.
+
+
+class UserMacroGoals(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='macro_goals')
+
+    calorie_goal = models.PositiveIntegerField(default=2000)
+    carbohydrate_goal = models.PositiveIntegerField(default=0)
+    protein_goal = models.PositiveIntegerField(default=100)
+
+    fat_goal = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"Cele {self.user.username}"
+
+
+class DailyLog(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='daily_logs')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='daily_logs')
+
+    date = models.DateField(default=timezone.now)
+    amount_consumed = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES)
+
+    MEAL_CHOICES = [('breakfast', 'Breakfast'), ('lunch', 'Lunch'), ('dinner', 'Dinner'), ('snack', 'Snack')]
+    meal_type = models.CharField(max_length=20, choices=MEAL_CHOICES, default='snack')
+
+    @property
+    def consumed_calories(self):
+        return (self.product.nutiments.calories / 100) * self.amount_consumed
+
+    @property
+    def consumed_protein(self):
+        return (self.product.nutiments.proteins / 100) * self.amount_consumed
+
+    @property
+    def consumed_carbohydrates(self):
+        return (self.product.nutiments.carbohydrates / 100) * self.amount_consumed
+
+    @property
+    def consumed_fat(self):
+        return (self.product.nutiments.fat / 100) * self.amount_consumed
