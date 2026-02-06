@@ -48,7 +48,8 @@ INSTALLED_APPS = [
     'recipe',
     'inventory',
     'users',
-    'utils'
+    'utils',
+    'macros',
 ]
 
 
