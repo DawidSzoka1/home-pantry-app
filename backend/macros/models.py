@@ -31,7 +31,7 @@ class DailyLog(models.Model):
     MEAL_CHOICES = [('breakfast', 'Breakfast'), ('lunch', 'Lunch'), ('dinner', 'Dinner'), ('snack', 'Snack')]
     meal_type = models.CharField(max_length=20, choices=MEAL_CHOICES, default='snack')
 
-    full_day_log = models.ForeignKey("FullDayLog", on_delete=models.CASCADE, related_name='day_logs')
+    full_day_log = models.ForeignKey("FullDayLog", on_delete=models.CASCADE, related_name='day_logs', null=True)
 
     @property
     def consumed_calories(self):

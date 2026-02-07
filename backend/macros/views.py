@@ -69,7 +69,7 @@ class FullDayLogViewSet(viewsets.ModelViewSet):
 
         return Response({'data': self.serializer_class(self.annotate_queryset(data), many=False).data})
 
-    @action(detail=False, methods=['GET'], url_path='from/?(?P<day>\d+)/to/?(P<day2>\d+', url_name='from-to')
+    @action(detail=False, methods=['GET'], url_path='from/?(?P<day>\d+)/to/?(P<day2>\d+)', url_name='from-to')
     def get_from_to(self, day2=None, day=None):
         user = get_user_from_request(self.request)
         data = FullDayLog.objects.filter(user=user, day__gte=day, day__lte=day2)
