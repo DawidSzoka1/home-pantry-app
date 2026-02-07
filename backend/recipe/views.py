@@ -10,6 +10,8 @@ from users.tools import get_user_from_request
 from . import models
 from . import serializers
 from . import filters
+from .serializers import RecipeListSerializer
+from .utils import recommend, similar_to
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
@@ -76,6 +78,23 @@ class RecipeViewSet(viewsets.ModelViewSet):
             {'error_code': 'NO_IMAGE', 'message': 'Recipe has no image'},
             status=status.HTTP_404_NOT_FOUND
         )
+
+    @action(detail=False, methods=['GET'], url_path='recommend')
+    def recommend(self, request):
+        """Generate recipe recommendations."""
+        user = get_user_from_request(self.request)
+        recipes = recommend(user)
+        return Response(data={"data": RecipeListSerializer(recipes, many=True).data})
+
+    @action(detail=True, methods=['GET'], url_path='similar/?(P<pk>[0-9]+)')
+    def similar_recipes(self, request, pk=None):
+        user = get_user_from_request(self.request)
+        recipe = models.Recipe.objects.filter(pk=pk).first()
+        if not recipe:
+            return Response({"error_code": "RECIPE_NOT_FOUND", "message": "Recipe not found"},
+                            status=status.HTTP_404_NOT_FOUND)
+        similar = similar_to(user, recipe)
+        return Response({"data": RecipeListSerializer(similar, many=True).data})
 
 
 class IngredientViewSet(viewsets.ModelViewSet):

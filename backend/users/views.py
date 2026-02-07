@@ -3,8 +3,10 @@ from rest_framework.response import Response
 from rest_framework import permissions, status, viewsets
 from rest_framework.views import APIView
 
+from users.models import AllTimeStats
 from . import tools
 from .authentication import UserAuthentication
+from .serializers import UserSerializer, AllTimeStatsSerializer
 from .tools import get_user_from_request, logout_user
 
 
@@ -44,3 +46,29 @@ class LogoutView(APIView):
         user = get_user_from_request(request)
         logout_user(user)
         return Response({'message': 'User logout successfully'}, status=status.HTTP_200_OK)
+
+
+class ProfileView(APIView):
+    authentication_classes = (UserAuthentication,)
+
+    def get(self, request):
+        user = get_user_from_request(request)
+        serializer = UserSerializer(user, many=False)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        # TODO update user data
+        user = get_user_from_request(request)
+        serializer = UserSerializer(user, many=False)
+
+
+class AllTimeStatsView(APIView):
+    authentication_classes = (UserAuthentication,)
+
+    def get(self, request):
+        user = get_user_from_request(request)
+        stats = AllTimeStats.objects.filter(user=user).first()
+        if not stats:
+            stats = AllTimeStats.objects.create(user=user)
+        serializer = AllTimeStatsSerializer(stats, many=False)
+        return Response(serializer, status=status.HTTP_200_OK)

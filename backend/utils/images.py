@@ -76,3 +76,10 @@ def get_recipe_image_path(instance, filename):
     ext = os.path.splitext(filename)[1].lower() or '.jpg'
     new_filename = f"{uuid.uuid4().hex}{ext}"
     return f"recipes/{new_filename}"
+
+
+def get_user_image_path(instance, filename):
+    """Upload path for user images."""
+    ext = os.path.splitext(filename)[1].lower() or '.jpg'
+    new_filename = f"{uuid.uuid4().hex}{ext}"
+    return f"users/{new_filename}"

@@ -1,5 +1,10 @@
+from django.utils import timezone
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+
+from utils.images import get_user_image_path
+
 
 # Create your models here.
 
@@ -8,13 +13,23 @@ class User(AbstractUser):
     keycloak_id = models.CharField(unique=True, max_length=255)
     birthday = models.DateField(null=True, blank=True)
 
+    weight = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    height = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    image = models.ImageField(upload_to=get_user_image_path, null=True, blank=True)
+
+    gender = models.CharField(choices=[('M', 'Male'), ('F', 'Female')], max_length=1, default='M')
 
 
-class UserProfile(models.Model):
+class AllTimeStats(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
 
-    weight = models.DecimalField(max_digits=6, decimal_places=2)
-    height = models.DecimalField(max_digits=6, decimal_places=2)
-
-    gender = models.CharField(choices=[('M', 'Male'), ('F', 'Female')], max_length=1)
-
+    eaten_meals = models.IntegerField(default=0)
+    eaten_calories = models.IntegerField(default=0)
+    eaten_fat = models.IntegerField(default=0)
+    eaten_protein = models.IntegerField(default=0)
+    eaten_carbohydrates = models.IntegerField(default=0)
+    eaten_snakes = models.IntegerField(default=0)
+    goals_met = models.IntegerField(default=0)

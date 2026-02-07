@@ -26,6 +26,8 @@ urlpatterns = [
     path('', include("recipe.urls")),
     path('', include("users.urls")),
     path('', include("macros.urls")),
+    path('', include("notifications.urls")),
+    path('', include("support.urls")),
 ]
 
 # Serve media files in development
