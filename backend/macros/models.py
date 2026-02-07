@@ -3,6 +3,7 @@ from django.utils import timezone
 from backend.settings import MAX_DIGITS, DECIMAL_PLACES
 from products.models import Product
 from users.models import User
+from django.db.models import Sum
 
 
 # Create your models here.
@@ -25,11 +26,12 @@ class DailyLog(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='daily_logs')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='daily_logs')
 
-    date = models.DateField(default=timezone.now)
     amount_consumed = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES)
 
     MEAL_CHOICES = [('breakfast', 'Breakfast'), ('lunch', 'Lunch'), ('dinner', 'Dinner'), ('snack', 'Snack')]
     meal_type = models.CharField(max_length=20, choices=MEAL_CHOICES, default='snack')
+
+    full_day_log = models.ForeignKey("FullDayLog", on_delete=models.CASCADE, related_name='day_logs')
 
     @property
     def consumed_calories(self):
@@ -46,3 +48,9 @@ class DailyLog(models.Model):
     @property
     def consumed_fat(self):
         return (self.product.nutiments.fat / 100) * self.amount_consumed
+
+
+class FullDayLog(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='full_daylogs')
+    date = models.DateField(default=timezone.now)
+    amount_consumed = models.PositiveIntegerField(default=0)
