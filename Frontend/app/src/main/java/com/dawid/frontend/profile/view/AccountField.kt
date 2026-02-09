@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
@@ -24,11 +23,12 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 @Composable
 fun AccountField(
     label: String,
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    value: String,
+    onValueChange: (String) -> Unit,
     background: Color,
     textColor: Color,
-    focusColor: Color
+    focusColor: Color,
+    enabled: Boolean = true
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -40,21 +40,27 @@ fun AccountField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
+            enabled = enabled,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = focusColor,
                 unfocusedBorderColor = Color.Transparent,
+                disabledBorderColor = Color.Transparent,
                 focusedTextColor = textColor,
                 unfocusedTextColor = textColor,
+                disabledTextColor = textColor,
                 focusedContainerColor = background,
                 unfocusedContainerColor = background,
+                disabledContainerColor = background,
             ),
             shape = RoundedCornerShape(10.dp),
             trailingIcon = {
-                Icon(
-                    Icons.Outlined.Edit,
-                    contentDescription = "Edit",
-                    tint = CustomFrontendTheme.colors.textSecondary
-                )
+                if (enabled) {
+                    Icon(
+                        Icons.Outlined.Edit,
+                        contentDescription = "Edit",
+                        tint = CustomFrontendTheme.colors.textSecondary
+                    )
+                }
             },
             modifier = Modifier.fillMaxWidth()
         )

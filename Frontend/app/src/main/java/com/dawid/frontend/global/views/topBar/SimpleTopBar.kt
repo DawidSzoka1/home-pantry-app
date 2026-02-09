@@ -9,6 +9,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -20,7 +21,11 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 @SuppressLint("ContextCastToActivity")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SimpleTopBar(navController: NavController, title: String) {
+fun SimpleTopBar(
+    navController: NavController,
+    title: String,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
     var lastClickTime by remember { mutableLongStateOf(0L) }
 
 
@@ -41,6 +46,7 @@ fun SimpleTopBar(navController: NavController, title: String) {
                 )
             }
         },
+        actions = actions,
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = CustomFrontendTheme.colors.itemCard,
             titleContentColor = CustomFrontendTheme.colors.defaultText

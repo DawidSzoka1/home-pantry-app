@@ -3,6 +3,7 @@ package com.dawid.frontend.macro.history.view
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import org.threeten.bp.LocalDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.R
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import org.threeten.bp.format.TextStyle
 import org.threeten.bp.temporal.ChronoUnit
@@ -140,7 +142,7 @@ fun NutritionChart(
                     .size(6.dp)
                     .background(Color(0xFFEF5350), RoundedCornerShape(2.dp))
             )
-            Text("Białko", fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
+            Text(stringResource(R.string.protein), fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -151,7 +153,7 @@ fun NutritionChart(
                     .size(6.dp)
                     .background(Color(0xFFFFC107), RoundedCornerShape(2.dp))
             )
-            Text("Tłuszcze", fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
+            Text(stringResource(R.string.fat), fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -163,7 +165,7 @@ fun NutritionChart(
                     .background(accent, RoundedCornerShape(2.dp))
             )
             Text(
-                "Węglowodany",
+                stringResource(R.string.carbohydrates),
                 fontSize = 12.sp,
                 color = CustomFrontendTheme.colors.defaultText
             )

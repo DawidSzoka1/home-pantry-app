@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,10 +27,7 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.R
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.dawid.frontend.Screen
-import com.dawid.frontend.global.views.list.PaginatedListContent
 import com.dawid.frontend.inventoryItem.controller.InventoryItemViewModel
-import com.dawid.frontend.inventoryItem.view.InventoryItemCard
 
 @Composable
 fun RecipeAddScreen(
@@ -43,11 +39,33 @@ fun RecipeAddScreen(
     // Stan UI z ViewModelu
     val recipeAddUiState by recipeAddViewModel.recipeAddState.collectAsState()
     val inventoryItemState by inventoryItemViewModel.uiState.collectAsState()
+    val multiSelectionState by recipeAddViewModel.multiSelectionState.collectAsState()
 
     // Lokalny stan do kontroli wyświetlania dialogu dodawania składnika
-    var showSearchDialog by remember { mutableStateOf(false) }
-    var showEditBottomSheet by remember { mutableStateOf(false) }
+    var showIngredientDialog by remember { mutableStateOf(false) }
     val recipeAddTitle = stringResource(R.string.recipe_add_title)
+
+    // Handle save success - navigate back
+    LaunchedEffect(recipeAddUiState.saveSuccess) {
+        if (recipeAddUiState.saveSuccess) {
+            recipeAddViewModel.resetForm()
+            navController.popBackStack()
+        }
+    }
+
+    // Load inventory items when dialog is shown
+    LaunchedEffect(showIngredientDialog) {
+        if (showIngredientDialog) {
+            inventoryItemViewModel.loadItems(forceRefresh = true)
+        }
+    }
+
+    // Show error snackbar
+    recipeAddUiState.saveError?.let { error ->
+        LaunchedEffect(error) {
+            // Error will be shown in UI
+        }
+    }
 
     BaseScreen(
         navController = navController,
@@ -113,7 +131,7 @@ fun RecipeAddScreen(
                             )
                         }
 
-                        // Porcje (Usage)
+                        // Porcje (Servings)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.servings),
@@ -123,8 +141,8 @@ fun RecipeAddScreen(
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )
                             OutlinedTextField(
-                                value = recipeAddUiState.usage, // Zakładam, że w State jest to String
-                                onValueChange = { recipeAddViewModel.updateUsage(it) },
+                                value = recipeAddUiState.servings,
+                                onValueChange = { recipeAddViewModel.updateServings(it) },
                                 placeholder = { Text(stringResource(R.string.servings_placeholder), color = CustomFrontendTheme.colors.textSecondary) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -195,7 +213,7 @@ fun RecipeAddScreen(
                             )
                             Button(
                                 onClick = {
-                                    showSearchDialog = true
+                                    showIngredientDialog = true
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.itemCard),
                                 shape = RoundedCornerShape(8.dp),
@@ -249,22 +267,31 @@ fun RecipeAddScreen(
                 }
             }
 
-            // DIALOG DODAWANIA SKŁADNIKA
-            if (showSearchDialog) {
-                PaginatedListContent(
+            // DIALOG WYBORU SKŁADNIKÓW Z MULTI-SELECT
+            if (showIngredientDialog) {
+                IngredientSelectionDialog(
                     state = inventoryItemState,
-                    emptyTitle = stringResource(R.string.inventory_items_empty),
-                    emptyDescription = stringResource(R.string.inventory_empty_description),
-                    emptyButtonText = stringResource(R.string.add_product),
-                    emptyIcon = Icons.Default.Inventory2,
-                    itemContent = { item ->
-                        InventoryItemCard(
-                            inventoryItem = item,
-                            modifier = Modifier,
-                            onClick = { itemId ->
-                                navController.navigate(Screen.InventoryItemDetails.route + "/$itemId")
-                            }
-                        )
+                    selectedItems = multiSelectionState.selectedItems,
+                    itemAmounts = multiSelectionState.itemAmounts,
+                    onItemToggle = { item ->
+                        recipeAddViewModel.toggleItemSelection(item)
+                    },
+                    onAmountChange = { itemId, amount ->
+                        recipeAddViewModel.updateItemAmount(itemId, amount)
+                    },
+                    onUnitChange = { itemId, unit ->
+                        recipeAddViewModel.updateItemUnit(itemId, unit)
+                    },
+                    getAvailableUnits = { item ->
+                        recipeAddViewModel.getAvailableUnitsForProduct(item)
+                    },
+                    onConfirm = {
+                        recipeAddViewModel.addSelectedItemsAsIngredients()
+                        showIngredientDialog = false
+                    },
+                    onDismiss = {
+                        recipeAddViewModel.clearMultiSelection()
+                        showIngredientDialog = false
                     },
                     onLoadMore = inventoryItemViewModel::loadMoreItems,
                     onClearError = inventoryItemViewModel::clearError,
@@ -272,42 +299,37 @@ fun RecipeAddScreen(
                     onSortChanged = inventoryItemViewModel::onSortChanged,
                     onFilterChanged = inventoryItemViewModel::onFilterChanged,
                     onClearFilters = inventoryItemViewModel::clearFilters,
-                    onSearch = inventoryItemViewModel::onSearchChanged,
-                    onEmptyButtonClick = {
-                        navController.navigate(
-                            Screen.InventoryItemAdd.route
-                        )
-                    },
-                    itemKey = { it.id ?: 0 },
+                    onSearch = inventoryItemViewModel::onSearchChanged
                 )
-//                SearchIngredientDialog(
-//                    viewModel = recipeAddViewModel,
-//                    onDismiss = { showSearchDialog = false },
-//                    onProductSelected = { product ->
-//                        // Wybrano produkt z listy:
-//                        recipeAddViewModel.selectProductForAddition(product) // Ustaw stan w VM
-//                        showSearchDialog = false // Zamknij szukajkę
-//                        showEditBottomSheet = true // Otwórz edytor dolny
-//                    }
-//                )
             }
-
-        // 2. BOTTOM SHEET EDYCJI
-            if (showEditBottomSheet) {
-                AddIngredientBottomSheet(
-                    viewModel = recipeAddViewModel,
-                    onDismiss = { showEditBottomSheet = false },
-                    onConfirm = { productId, name, amount, unit ->
-                        recipeAddViewModel.addIngredient(productId, name, amount, unit)
-                        showEditBottomSheet = false
-                        recipeAddViewModel.clearSelection() // Czyścimy po dodaniu
+            // Error message
+            recipeAddUiState.saveError?.let { error ->
+                Snackbar(
+                    modifier = Modifier.padding(16.dp),
+                    action = {
+                        TextButton(onClick = { recipeAddViewModel.clearSaveError() }) {
+                            Text(stringResource(R.string.close), color = CustomFrontendTheme.colors.accent)
+                        }
                     }
-                )
+                ) {
+                    Text(error)
+                }
             }
         },
         topBar = { SimpleTopBar(navController = navController, title = recipeAddTitle) },
         bottomBar = {
-            AddBottomBar(title = stringResource(R.string.save_recipe), { recipeAddViewModel.save() })
+            AddBottomBar(
+                title = if (recipeAddUiState.isSaving) {
+                    stringResource(R.string.saving)
+                } else {
+                    stringResource(R.string.save_recipe)
+                },
+                onClick = {
+                    if (!recipeAddUiState.isSaving) {
+                        recipeAddViewModel.save()
+                    }
+                }
+            )
         }
     )
 }

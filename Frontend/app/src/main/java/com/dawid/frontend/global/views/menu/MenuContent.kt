@@ -30,7 +30,7 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
             .verticalScroll(scroll)
             .padding(bottom = 16.dp)
     ) {
-        MenuHeader()
+        MenuHeader(navController)
 
         HorizontalDivider(
             thickness = 0.5.dp,

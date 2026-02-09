@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -65,7 +67,7 @@ fun DailyMacroSetGoalsSection(
                 IconButton(onClick = {}) {
                     Icon(
                         Icons.Outlined.Edit,
-                        contentDescription = "Edytuj",
+                        contentDescription = stringResource(R.string.edit),
                         tint = CustomFrontendTheme.colors.accent
                     )
                 }
@@ -83,15 +85,8 @@ fun DailyMacroSetGoalsSection(
                 )
                 OutlinedTextField(
                     value = dailyMacroUiState.calorieGoal.toString(),
-                    onValueChange = {
-                        it.toIntOrNull()?.let { v ->
-                            dailyMacroViewModel.updateState {
-                                copy(
-                                    calorieGoal = v,
-                                    caloriesProgress = totalCalories.toFloat() / v
-                                )
-                            }
-                        }
+                    onValueChange = { input ->
+                        input.toIntOrNull()?.let { dailyMacroViewModel.updateCalorieGoal(it) }
                     },
                     singleLine = true,
                     textStyle = LocalTextStyle.current.copy(color = CustomFrontendTheme.colors.defaultText),
@@ -117,39 +112,22 @@ fun DailyMacroSetGoalsSection(
                     stringResource(R.string.protein),
                     dailyMacroUiState.proteinGoal,
                     BlueAccent
-                ) {
-                    it.let { v ->
-                        dailyMacroViewModel.updateState {
-                            copy(proteinGoal = v)
-                        }
-                    }
-                }
+                ) { dailyMacroViewModel.updateProteinGoal(it) }
                 DailyMacroGoalInput(
                     stringResource(R.string.fat),
                     dailyMacroUiState.fatGoal,
                     YellowAccent
-                ) {
-                    it.let { v ->
-                        dailyMacroViewModel.updateState {
-                            copy(fatGoal = v)
-                        }
-                    }
-                }
+                ) { dailyMacroViewModel.updateFatGoal(it) }
                 DailyMacroGoalInput(
                     stringResource(R.string.carbohydrates),
                     dailyMacroUiState.carbGoal,
                     TealAccent
-                ) {
-                    it.let { v ->
-                        dailyMacroViewModel.updateState {
-                            copy(carbGoal = v)
-                        }
-                    }
-                }
+                ) { dailyMacroViewModel.updateCarbGoal(it) }
             }
             Spacer(modifier = Modifier.height(24.dp))
             Button(
-                onClick = { /* TODO: save to backend */ },
+                onClick = { dailyMacroViewModel.saveGoals() },
+                enabled = !dailyMacroUiState.isSavingGoals,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = CustomFrontendTheme.colors.itemCard,
                     contentColor = WhiteText
@@ -159,20 +137,30 @@ fun DailyMacroSetGoalsSection(
                     .fillMaxWidth()
                     .height(50.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Save,
-                    contentDescription = "Save",
-                    tint = CustomFrontendTheme.colors.accent
-                )
+                if (dailyMacroUiState.isSavingGoals) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = CustomFrontendTheme.colors.accent,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Save,
+                        contentDescription = stringResource(R.string.save_goals),
+                        tint = CustomFrontendTheme.colors.accent
+                    )
+                }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.save_goals),
+                    text = if (dailyMacroUiState.goalsSaved)
+                        stringResource(R.string.goals_saved)
+                    else
+                        stringResource(R.string.save_goals),
                     color = CustomFrontendTheme.colors.defaultText,
                     fontWeight = FontWeight.Bold
                 )
             }
         }
-
     }
 }
 

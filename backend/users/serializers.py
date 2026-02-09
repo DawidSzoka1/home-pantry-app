@@ -18,7 +18,7 @@ class UserSerializer(ImageSerializer):
             'weight',
             'height',
             'birthday',
-            'data_joined',
+            'date_joined',
         ]
 
 

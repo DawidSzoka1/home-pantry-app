@@ -35,19 +35,27 @@ class DailyLog(models.Model):
 
     @property
     def consumed_calories(self):
-        return (self.product.nutiments.calories / 100) * self.amount_consumed
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.calories / 100) * self.amount_consumed
+        return 0
 
     @property
     def consumed_protein(self):
-        return (self.product.nutiments.proteins / 100) * self.amount_consumed
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.protein / 100) * self.amount_consumed
+        return 0
 
     @property
     def consumed_carbohydrates(self):
-        return (self.product.nutiments.carbohydrates / 100) * self.amount_consumed
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.carbohydrates / 100) * self.amount_consumed
+        return 0
 
     @property
     def consumed_fat(self):
-        return (self.product.nutiments.fat / 100) * self.amount_consumed
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.fat / 100) * self.amount_consumed
+        return 0
 
 
 class FullDayLog(models.Model):

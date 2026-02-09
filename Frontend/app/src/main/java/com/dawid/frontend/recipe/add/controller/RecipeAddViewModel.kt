@@ -3,6 +3,12 @@ package com.dawid.frontend.recipe.add.controller
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dawid.frontend.global.apiTools.ApiProvider
+import com.dawid.frontend.inventoryItem.controller.InventoryItem
+import com.dawid.frontend.recipe.IngredientInlineRequest
+import com.dawid.frontend.recipe.RecipeCreateRequest
+import com.dawid.frontend.recipe.service.RecipeService
+import com.dawid.frontend.unit.DefaultUnits
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +32,24 @@ data class IngredientSelectionState(
     val unit: String = "szt"
 )
 
+/**
+ * Data class for storing amount and unit per selected ingredient.
+ */
+data class IngredientAmountData(
+    val amount: String = "1",
+    val unit: String = "g"
+)
+
+/**
+ * State for multi-select ingredient selection from inventory.
+ */
+data class MultiIngredientSelectionState(
+    val selectedItems: Map<Int, InventoryItem> = emptyMap(),
+    val itemAmounts: Map<Int, IngredientAmountData> = emptyMap(),
+    val showAmountEditor: Boolean = false,
+    val currentEditingItemId: Int? = null
+)
+
 
 class RecipeAddViewModel : ViewModel() {
     private val _recipeAddState = MutableStateFlow(RecipeAddState())
@@ -47,18 +71,18 @@ class RecipeAddViewModel : ViewModel() {
         _recipeAddState.update { it.copy(cookTime = newTime) }
     }
 
-    fun updateUsage(newUsage: String) {
-        _recipeAddState.update { it.copy(usage = newUsage) }
-    }
-
     fun updateIsPublished(isPublished: Boolean) {
         _recipeAddState.update { it.copy(isPublished = isPublished) }
+    }
+
+    fun updateServings(servings: String) {
+        _recipeAddState.update { it.copy(servings = servings) }
     }
 
     fun addIngredient(productId: Int?, name: String, amount: String, unit: String) {
         _recipeAddState.update { state ->
             state.copy(
-                ingredients = state.ingredients + Ingredient(
+                ingredients = state.ingredients + IngredientInput(
                     productId = productId,
                     name = name,
                     amount = amount,
@@ -94,15 +118,93 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Save the recipe to the backend.
+     * Creates recipe with ingredients in a single request.
+     */
     fun save() {
         val currentState = _recipeAddState.value
 
-        // Przygotowanie danych dla API (konwersja String -> Int)
-        val cookTimeInt = currentState.cookTime.toIntOrNull() ?: 0
-        val usageInt = currentState.usage.toIntOrNull() ?: 0
+        // Validation
+        if (currentState.name.isBlank()) {
+            _recipeAddState.update { it.copy(saveError = "Recipe name is required") }
+            return
+        }
 
-        // Tu wywołaj metodę z repozytorium/API
-        // repository.createRecipe(..., cookTime = cookTimeInt, usage = usageInt, isPublished = currentState.isPublished ...)
+        viewModelScope.launch {
+            _recipeAddState.update { it.copy(isSaving = true, saveError = null) }
+
+            try {
+                val recipeService = ApiProvider.create<RecipeService>()
+
+                // Prepare ingredients for API
+                val ingredientsRequest = currentState.ingredients
+                    .filter { it.productId != null }
+                    .map { ingredient ->
+                        val unitId = DefaultUnits.defaultList
+                            .find { it.abbreviation == ingredient.unit }?.id
+                            ?: DefaultUnits.GRAM.id
+                        IngredientInlineRequest(
+                            productId = ingredient.productId!!,
+                            amount = ingredient.amount.toDoubleOrNull() ?: 1.0,
+                            unitId = unitId
+                        )
+                    }
+
+                // Create request
+                val request = RecipeCreateRequest(
+                    name = currentState.name,
+                    description = currentState.description.ifBlank { null },
+                    cookTimeMinutes = currentState.cookTime.toIntOrNull(),
+                    servings = currentState.servings.toIntOrNull(),
+                    isPublished = currentState.isPublished,
+                    ingredients = ingredientsRequest.ifEmpty { null }
+                )
+
+                // Call API
+                val response = recipeService.createRecipeWithIngredients(request)
+
+                if (response.isSuccessful) {
+                    val savedRecipe = response.body()
+                    _recipeAddState.update {
+                        it.copy(
+                            isSaving = false,
+                            saveSuccess = true,
+                            savedRecipeId = savedRecipe?.id
+                        )
+                    }
+                } else {
+                    val errorBody = response.errorBody()?.string() ?: "Unknown error"
+                    _recipeAddState.update {
+                        it.copy(
+                            isSaving = false,
+                            saveError = "Failed to save recipe: $errorBody"
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _recipeAddState.update {
+                    it.copy(
+                        isSaving = false,
+                        saveError = "Error: ${e.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Clear save error state.
+     */
+    fun clearSaveError() {
+        _recipeAddState.update { it.copy(saveError = null) }
+    }
+
+    /**
+     * Reset form after successful save.
+     */
+    fun resetForm() {
+        _recipeAddState.value = RecipeAddState()
     }
 
 
@@ -180,5 +282,123 @@ class RecipeAddViewModel : ViewModel() {
 
     fun clearSelection() {
         _ingredientSelectionState.value = IngredientSelectionState() // Reset
+    }
+
+    // ===== MULTI-SELECT INGREDIENT SELECTION =====
+
+    private val _multiSelectionState = MutableStateFlow(MultiIngredientSelectionState())
+    val multiSelectionState: StateFlow<MultiIngredientSelectionState> = _multiSelectionState.asStateFlow()
+
+    /**
+     * Toggle selection of an inventory item.
+     * When selected, initializes with default amount and first available unit.
+     */
+    fun toggleItemSelection(item: InventoryItem) {
+        _multiSelectionState.update { state ->
+            val itemId = item.id ?: return@update state
+            val newSelected = state.selectedItems.toMutableMap()
+            val newAmounts = state.itemAmounts.toMutableMap()
+
+            if (newSelected.containsKey(itemId)) {
+                newSelected.remove(itemId)
+                newAmounts.remove(itemId)
+            } else {
+                newSelected[itemId] = item
+                // Initialize with default amount and unit from product conversions
+                val defaultUnit = getDefaultUnitForProduct(item)
+                newAmounts[itemId] = IngredientAmountData(amount = "1", unit = defaultUnit)
+            }
+            state.copy(selectedItems = newSelected, itemAmounts = newAmounts)
+        }
+    }
+
+    /**
+     * Get default unit for a product based on its conversions.
+     */
+    private fun getDefaultUnitForProduct(item: InventoryItem): String {
+        val conversions = item.product?.conversions
+        return if (!conversions.isNullOrEmpty()) {
+            conversions.keys.firstOrNull() ?: "g"
+        } else {
+            "g"
+        }
+    }
+
+    /**
+     * Get available units for a product.
+     */
+    fun getAvailableUnitsForProduct(item: InventoryItem): List<String> {
+        val conversions = item.product?.conversions
+        return if (!conversions.isNullOrEmpty()) {
+            conversions.keys.toList()
+        } else {
+            listOf("g", "kg", "ml", "l", "szt")
+        }
+    }
+
+    /**
+     * Update amount for a specific selected item.
+     */
+    fun updateItemAmount(itemId: Int, amount: String) {
+        _multiSelectionState.update { state ->
+            val newAmounts = state.itemAmounts.toMutableMap()
+            val current = newAmounts[itemId] ?: IngredientAmountData()
+            newAmounts[itemId] = current.copy(amount = amount)
+            state.copy(itemAmounts = newAmounts)
+        }
+    }
+
+    /**
+     * Update unit for a specific selected item.
+     */
+    fun updateItemUnit(itemId: Int, unit: String) {
+        _multiSelectionState.update { state ->
+            val newAmounts = state.itemAmounts.toMutableMap()
+            val current = newAmounts[itemId] ?: IngredientAmountData()
+            newAmounts[itemId] = current.copy(unit = unit)
+            state.copy(itemAmounts = newAmounts)
+        }
+    }
+
+    /**
+     * Show amount editor for a specific item.
+     */
+    fun showAmountEditorForItem(itemId: Int) {
+        _multiSelectionState.update { it.copy(showAmountEditor = true, currentEditingItemId = itemId) }
+    }
+
+    /**
+     * Hide amount editor.
+     */
+    fun hideAmountEditor() {
+        _multiSelectionState.update { it.copy(showAmountEditor = false, currentEditingItemId = null) }
+    }
+
+    /**
+     * Get set of selected item IDs for UI state.
+     */
+    fun getSelectedItemIds(): Set<Int> {
+        return _multiSelectionState.value.selectedItems.keys
+    }
+
+    /**
+     * Add all selected items as ingredients with their configured amounts and units.
+     */
+    fun addSelectedItemsAsIngredients() {
+        val state = _multiSelectionState.value
+        state.selectedItems.forEach { (itemId, item) ->
+            val productId = item.product?.id
+            val name = item.product?.name ?: ""
+            val amountData = state.itemAmounts[itemId] ?: IngredientAmountData()
+            addIngredient(productId, name, amountData.amount, amountData.unit)
+        }
+        clearMultiSelection()
+    }
+
+    /**
+     * Clear multi-selection state.
+     */
+    fun clearMultiSelection() {
+        _multiSelectionState.value = MultiIngredientSelectionState()
     }
 }

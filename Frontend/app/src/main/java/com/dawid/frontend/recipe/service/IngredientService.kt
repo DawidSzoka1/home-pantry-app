@@ -34,7 +34,7 @@ interface IngredientService {
     @GET("ingredients/")
     suspend fun getByRecipe(
         @Query("recipe") recipeId: Int
-    ): Response<List<Ingredient>>
+    ): Response<PaginatedResponse<Ingredient>>
 
     /**
      * Get a single ingredient by ID.

@@ -1,5 +1,6 @@
 package com.dawid.frontend.recipe
 
+import com.dawid.frontend.unit.Unit
 import com.google.gson.annotations.SerializedName
 
 /**
@@ -11,6 +12,7 @@ data class Recipe(
     val description: String? = null,
     @SerializedName("cook_time_minutes")
     val cookTimeMinutes: Int? = null,
+    val servings: Int? = null,
     @SerializedName("is_published")
     val isPublished: Boolean = false,
     @SerializedName("created_by")
@@ -19,37 +21,65 @@ data class Recipe(
     val lastUsedAt: String? = null,
     @SerializedName("image_url")
     val imageUrl: String? = null,
-    val ingredients: List<Int>? = null
+    val ingredients: List<Ingredient>? = null
 )
 
 /**
- * Recipe create/update request.
+ * Recipe create/update request (basic, without ingredients).
  */
 data class RecipeRequest(
     val name: String,
     val description: String? = null,
     @SerializedName("cook_time_minutes")
     val cookTimeMinutes: Int? = null,
+    val servings: Int? = null,
     @SerializedName("is_published")
     val isPublished: Boolean = false
 )
 
 /**
- * Ingredient in a recipe.
+ * Recipe create request with ingredients inline.
+ * This allows creating a recipe with all its ingredients in a single request.
+ */
+data class RecipeCreateRequest(
+    val name: String,
+    val description: String? = null,
+    @SerializedName("cook_time_minutes")
+    val cookTimeMinutes: Int? = null,
+    val servings: Int? = null,
+    @SerializedName("is_published")
+    val isPublished: Boolean = false,
+    val ingredients: List<IngredientInlineRequest>? = null
+)
+
+/**
+ * Ingredient for inline creation with recipe.
+ */
+data class IngredientInlineRequest(
+    @SerializedName("product")
+    val productId: Int,
+    val amount: Double,
+    @SerializedName("unit_id")
+    val unitId: Int
+)
+
+/**
+ * Ingredient in a recipe (read model).
+ * Backend returns: {"id", "amount", "unit": {nested Unit object}, "product": int FK}
  */
 data class Ingredient(
     val id: Int? = null,
     @SerializedName("product")
     val productId: Int? = null,
-    val product: com.dawid.frontend.inventoryItem.controller.ProductDto? = null,
     @SerializedName("recipe")
     val recipeId: Int? = null,
     val amount: Double,
-    val unit: String
+    val unit: Unit? = null
 )
 
 /**
  * Ingredient create/update request.
+ * Backend expects unit_id (int PK) for writes.
  */
 data class IngredientRequest(
     @SerializedName("product")
@@ -57,5 +87,6 @@ data class IngredientRequest(
     @SerializedName("recipe")
     val recipeId: Int,
     val amount: Double,
-    val unit: String
+    @SerializedName("unit_id")
+    val unitId: Int
 )

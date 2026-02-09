@@ -323,6 +323,11 @@
     <string name="add_ingredient">Dodaj składnik</string>
     <string name="no_ingredients">Brak dodanych składników</string>
     <string name="save_recipe">Zapisz przepis</string>
+    <string name="select_ingredients">Wybierz składniki</string>
+    <string name="selected_count">Wybrano: %d</string>
+    <string name="available_quantity">Dostępne</string>
+    <string name="selected_ingredients">Wybrane składniki</string>
+    <string name="delete">Usuń</string>
     <!-- inventory add strings -->
     <string name="inventory_add_title">Dodaj magazyn</string>
     <string name="warehouse_name">Nazwa magazynu</string>
@@ -351,4 +356,48 @@
     <string name="previous">Poprzedni</string>
     <string name="next">Następny</string>
     <string name="history">Historia</string>
+    <string name="meal_breakfast">Śniadanie</string>
+    <string name="meal_lunch">Obiad</string>
+    <string name="meal_dinner">Kolacja</string>
+    <string name="meal_snack">Przekąska</string>
+    <string name="add_meal">Dodaj posiłek</string>
+    <string name="select_product">Wybierz produkt</string>
+    <string name="amount_grams">Ilość (g)</string>
+    <string name="enter_amount">Podaj ilość</string>
+    <string name="select_meal_type">Typ posiłku</string>
+    <string name="meal_logged">Posiłek zapisany pomyślnie</string>
+    <string name="goals_saved">Cele zapisane pomyślnie</string>
+    <string name="loading">Ładowanie…</string>
+    <string name="no_data_for_day">Brak danych na ten dzień</string>
+    <string name="remaining">Brakuje: %d g</string>
+    <string name="exceeded">Przekroczono o: %d g</string>
+    <!-- macro history strings -->
+    <string name="macro_history_title">Historia makro</string>
+    <string name="period_summary">Podsumowanie okresu</string>
+    <string name="start_date">Początek</string>
+    <string name="end_date">Koniec</string>
+    <string name="select_date_range">Wybierz zakres dat</string>
+    <string name="avg_daily_intake">Średnie dzienne spożycie</string>
+    <string name="goal_achievement">Osiągnięcie celów</string>
+    <string name="avg_percent">Średnio %d%%</string>
+    <string name="kcal_value">%d kcal</string>
+    <string name="grams_value">%dg</string>
+    <string name="below_goal">%dg poniżej celu</string>
+    <string name="above_goal">%dg ponad cel</string>
+    <string name="goal_reached">Cel osiągnięty</string>
+    <string name="popular_this_week">Najpopularniejsze w tym tygodniu</string>
+    <string name="consumed_times">Spożyto %d razy</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Anuluj</string>
+    <string name="no_history_data">Brak danych historycznych dla wybranego zakresu</string>
+    <!-- profile strings -->
+    <string name="gender">Płeć</string>
+    <string name="gender_male">Mężczyzna</string>
+    <string name="gender_female">Kobieta</string>
+    <string name="weight_kg">Waga (kg)</string>
+    <string name="height_cm">Wzrost (cm)</string>
+    <string name="birthday">Data urodzenia</string>
+    <string name="member_since">Członek od %s</string>
+    <string name="profile_saved">Profil zapisany pomyślnie</string>
+    <string name="edit_profile">Edytuj profil</string>
 </resources>

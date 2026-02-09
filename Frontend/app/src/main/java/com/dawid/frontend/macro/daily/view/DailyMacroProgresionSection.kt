@@ -53,7 +53,8 @@ fun DailyMacroProgressionSection(dailyMacroUiState: DailyMacroState) {
 
 @Composable
 fun DailyMacroProgressCard(name: String, color: Color, current: Int, goal: Int) {
-    val progress = (current.toFloat() / goal).coerceIn(0f, 1f)
+    val progress = if (goal > 0) (current.toFloat() / goal).coerceIn(0f, 1f) else 0f
+    val remaining = (goal - current).coerceAtLeast(0)
     Card(
         colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
         shape = RoundedCornerShape(12.dp),
@@ -80,7 +81,7 @@ fun DailyMacroProgressCard(name: String, color: Color, current: Int, goal: Int) 
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "Brakuje: ${(goal - current).coerceAtLeast(0)} g",
+                stringResource(R.string.remaining, remaining),
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.End)

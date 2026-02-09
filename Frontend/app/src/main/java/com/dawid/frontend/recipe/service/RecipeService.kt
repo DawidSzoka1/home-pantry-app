@@ -2,13 +2,18 @@ package com.dawid.frontend.recipe.service
 
 import com.dawid.frontend.global.apiTools.PaginatedResponse
 import com.dawid.frontend.recipe.Recipe
+import com.dawid.frontend.recipe.RecipeCreateRequest
 import com.dawid.frontend.recipe.RecipeRequest
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.QueryMap
@@ -51,10 +56,33 @@ interface RecipeService {
     suspend fun getRecipe(@Path("id") id: Int): Response<Recipe>
 
     /**
-     * Create a new recipe.
+     * Create a new recipe (basic, without ingredients).
      */
     @POST("recipes/")
     suspend fun createRecipe(@Body body: RecipeRequest): Response<Recipe>
+
+    /**
+     * Create a new recipe with ingredients inline.
+     * This is the preferred method for creating recipes with all data at once.
+     */
+    @POST("recipes/")
+    suspend fun createRecipeWithIngredients(@Body body: RecipeCreateRequest): Response<Recipe>
+
+    /**
+     * Create a new recipe with image (multipart).
+     * Use this when uploading an image along with recipe data.
+     */
+    @Multipart
+    @POST("recipes/")
+    suspend fun createRecipeWithImage(
+        @Part("name") name: RequestBody,
+        @Part("description") description: RequestBody?,
+        @Part("cook_time_minutes") cookTimeMinutes: RequestBody?,
+        @Part("servings") servings: RequestBody?,
+        @Part("is_published") isPublished: RequestBody,
+        @Part("ingredients") ingredients: RequestBody?,
+        @Part image: MultipartBody.Part?
+    ): Response<Recipe>
 
     /**
      * Update an existing recipe.
