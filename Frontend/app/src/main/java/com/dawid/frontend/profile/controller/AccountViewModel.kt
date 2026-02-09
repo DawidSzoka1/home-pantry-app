@@ -1,11 +1,14 @@
 package com.dawid.frontend.profile.controller
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.auth.AuthService
 import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
+import com.dawid.frontend.global.cache.CacheManager
+import com.dawid.frontend.global.cache.UserProfileCache
 import com.dawid.frontend.profile.service.UserProfileService
 import com.dawid.frontend.security.CredentialManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,10 +16,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
  * ViewModel for the Account/Profile screen.
  * Manages loading, editing, and saving user profile data.
+ * Uses UserProfileCache for shared profile data.
  */
 class AccountViewModel : ViewModel() {
 
@@ -29,35 +36,33 @@ class AccountViewModel : ViewModel() {
     private val authService = ApiProvider.create<AuthService>()
 
     /**
-     * Load user profile from the API.
+     * Load user profile from cache (fetches from API only if not cached).
      */
     fun loadProfile() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
-            handleApiResponse(
-                call = { profileService.getProfile() },
-                onSuccess = { profile ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            username = profile.username,
-                            email = profile.email,
-                            firstName = profile.firstName,
-                            lastName = profile.lastName,
-                            gender = profile.gender,
-                            weight = if (profile.weight > 0) profile.weight.toString() else "",
-                            height = if (profile.height > 0) profile.height.toString() else "",
-                            birthday = profile.birthday ?: "",
-                            imageUrl = profile.imageUrl,
-                            dateJoined = profile.dateJoined
-                        )
-                    }
-                },
-                getString = getString,
-                onError = { error ->
-                    _state.update { it.copy(isLoading = false, error = error) }
+            UserProfileCache.loadIfNeeded(getString)
+            val profile = UserProfileCache.profile.value
+            if (profile != null) {
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        username = profile.username,
+                        email = profile.email,
+                        firstName = profile.firstName,
+                        lastName = profile.lastName,
+                        gender = profile.gender,
+                        weight = if (profile.weight > 0) profile.weight.toString() else "",
+                        height = if (profile.height > 0) profile.height.toString() else "",
+                        birthday = profile.birthday ?: "",
+                        imageUrl = profile.imageUrl,
+                        dateJoined = profile.dateJoined
+                    )
                 }
-            )
+            } else {
+                val cacheError = UserProfileCache.error.value
+                _state.update { it.copy(isLoading = false, error = cacheError) }
+            }
         }
     }
 
@@ -80,6 +85,7 @@ class AccountViewModel : ViewModel() {
             handleApiResponse(
                 call = { profileService.updateProfile(request) },
                 onSuccess = { profile ->
+                    UserProfileCache.updateCachedProfile(profile)
                     _state.update {
                         it.copy(
                             isSaving = false,
@@ -104,7 +110,7 @@ class AccountViewModel : ViewModel() {
     }
 
     /**
-     * Logout the user: call API, clear tokens, navigate to login.
+     * Logout the user: call API, clear caches and tokens, navigate to login.
      */
     fun logout(context: Context, onLoggedOut: () -> Unit) {
         viewModelScope.launch {
@@ -115,7 +121,6 @@ class AccountViewModel : ViewModel() {
                 },
                 getString = getString,
                 onError = {
-                    // Even on error, clear local tokens
                     clearAndNavigate(context, onLoggedOut)
                 }
             )
@@ -123,9 +128,48 @@ class AccountViewModel : ViewModel() {
     }
 
     private suspend fun clearAndNavigate(context: Context, onLoggedOut: () -> Unit) {
+        CacheManager.clearAll()
         val credentialManager = CredentialManager(context)
         credentialManager.clearTokens()
         onLoggedOut()
+    }
+
+    /**
+     * Upload a profile image from the given URI.
+     */
+    fun uploadProfileImage(context: Context, uri: Uri) {
+        viewModelScope.launch {
+            _state.update { it.copy(isUploadingImage = true, error = null) }
+            try {
+                val contentResolver = context.contentResolver
+                val mimeType = contentResolver.getType(uri) ?: "image/jpeg"
+                val inputStream = contentResolver.openInputStream(uri)
+                val bytes = inputStream?.readBytes() ?: return@launch
+                inputStream.close()
+
+                val requestBody = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+                val part = MultipartBody.Part.createFormData("image", "profile.jpg", requestBody)
+
+                handleApiResponse(
+                    call = { profileService.uploadProfileImage(part) },
+                    onSuccess = { profile ->
+                        UserProfileCache.updateCachedProfile(profile)
+                        _state.update {
+                            it.copy(
+                                isUploadingImage = false,
+                                imageUrl = profile.imageUrl
+                            )
+                        }
+                    },
+                    getString = getString,
+                    onError = { error ->
+                        _state.update { it.copy(isUploadingImage = false, error = error) }
+                    }
+                )
+            } catch (e: Exception) {
+                _state.update { it.copy(isUploadingImage = false, error = e.message) }
+            }
+        }
     }
 
     // --- Field update methods ---

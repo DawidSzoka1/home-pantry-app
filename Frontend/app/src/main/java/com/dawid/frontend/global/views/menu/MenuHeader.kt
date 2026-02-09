@@ -1,8 +1,11 @@
 package com.dawid.frontend.global.views.menu
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,14 +53,31 @@ fun MenuHeader(navController: NavController) {
                 .fillMaxWidth()
                 .clickable { navController.navigate(Screen.Account.route) }
         ) {
-            AsyncImage(
-                model = state.imageUrl,
-                contentDescription = "User Avatar",
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
+            if (state.imageUrl != null) {
+                AsyncImage(
+                    model = state.imageUrl,
+                    contentDescription = stringResource(R.string.profile_picture),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(CustomFrontendTheme.colors.itemCard),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Outlined.Person,
+                        contentDescription = stringResource(R.string.profile_picture),
+                        modifier = Modifier.size(28.dp),
+                        tint = CustomFrontendTheme.colors.textSecondary
+                    )
+                }
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(

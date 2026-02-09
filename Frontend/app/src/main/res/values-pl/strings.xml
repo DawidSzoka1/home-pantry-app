@@ -400,4 +400,10 @@
     <string name="member_since">Członek od %s</string>
     <string name="profile_saved">Profil zapisany pomyślnie</string>
     <string name="edit_profile">Edytuj profil</string>
+    <string name="servings_count">%d porcji</string>
+    <string name="change_photo">Zmień zdjęcie</string>
+    <string name="uploading_image">Przesyłanie zdjęcia…</string>
+    <string name="profile_picture">Zdjęcie profilowe</string>
+    <string name="no_photo_permission">Brak uprawnień do zdjęć</string>
+    <string name="similar_recipes">Podobne przepisy</string>
 </resources>

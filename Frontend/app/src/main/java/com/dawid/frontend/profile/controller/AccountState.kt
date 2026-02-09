@@ -6,6 +6,7 @@ import com.google.gson.annotations.SerializedName
  * User profile data from GET /profile/
  */
 data class UserProfile(
+    val id: Int? = null,
     val username: String = "",
     val email: String = "",
     @SerializedName("first_name")
@@ -44,6 +45,7 @@ data class AccountState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val isEditing: Boolean = false,
+    val isUploadingImage: Boolean = false,
     val error: String? = null,
     val saveSuccess: Boolean = false,
 

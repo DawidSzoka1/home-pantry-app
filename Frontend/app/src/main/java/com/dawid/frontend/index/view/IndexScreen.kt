@@ -15,7 +15,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,32 +36,16 @@ import com.dawid.frontend.ui.theme.WhiteText
 
 @Composable
 fun IndexScreen(
-    indexViewModel: IndexViewModel = IndexViewModel(),
+    indexViewModel: IndexViewModel,
     navController: NavController = rememberNavController()
 ) {
-    // later get from api
-    val recipes = listOf(
-        Recipe(
-            "Sałatka z kurczakiem", "150 kcal",
-            "https://lh3.googleusercontent.com/aida-public/AB6AXuBU2FR12IAAIpYPusjjiResMBGfmXN_AYAa-ZTbnecmYqJXO5cKzL6nlVEEBrMzktf4fZSSwJGUAE8s0Ze1ZGvniU7ngd9Jm7jCx7xbeKqxtQ9up-UkbOHOEsodS-s5XSxu7Z4rJF-fQRhlzIQVcRvk1uvgQ-UZ21f9i-B5P8cMkdWT0WYH-FWNUjby_hVIaOgKmoTO_EI5zcf1QMBl52vBgATzScGju3LTqSqId6w0d91JMXbzAfZ3YtTpER1XIhXIOxUyxtJ5zcDa"
-        ),
-        Recipe(
-            "Pikantne curry", "450 kcal",
-            "https://lh3.googleusercontent.com/aida-public/AB6AXuA-EAQ4sBt97X8ERS99VAX2LBf4M6C-4qZg4SUHGiV8lQHvIRxS1iPTmnAj8dXtLo94uKn6msAEjqFAMj8XpQL38Jve009GJ-MDwkM_7qCd58iUkCXrqyvjDNJkvuRjYiyXKGSV3CZo-Hn_HyrfyNqRMpLPg55Oll0Hh3V4hWGbG2dbJZTIphd7m62Afa0CtilJCQqY-3qDea8rtiWB17ffJpR2Vhg5vdWcHsgV2pgpr6IcLrTIsmNkOKl0y7X2rc0agWwwI-R-oXcC"
-        ),
-        Recipe(
-            "Owsianka z jagodami", "300 kcal",
-            "https://lh3.googleusercontent.com/aida-public/AB6AXuAQwDqQWEojZsnxi19zP2rXXt366_YF2ZH364iFUnse7WxzJQoYHIm7ffs9TBpCTtAH6TEUY1OxvpJQsw2GDQJ8UXtIX5NXNPQ7c43J2NEmdB6kxcVnYtxbsH6uLQaspJzM_usR4mk-09GAMP4hVwRczRhXdju5sqQLt_6lzdol0aT9igNvpGzDnK9tOJzBSbEtJ8ySCm3Yl86pVOQCauKoSg91skZSicbXs5uap76rjSkE-6y1LzYv14p3CiMYKIB-Zmwby_uHmPKO"
-        ),
-        Recipe(
-            "Tosty z awokado", "250 kcal",
-            "https://images.unsplash.com/photo-1604908176997-3b2f3b9a93d5"
-        ),
-        Recipe(
-            "Smoothie truskawkowe", "180 kcal",
-            "https://images.unsplash.com/photo-1572441710534-680b41d4b88e"
-        )
-    )
+    val context = LocalContext.current
+    val state by indexViewModel.state.collectAsState()
+
+    LaunchedEffect(Unit) {
+        indexViewModel.getString = { context.getString(it) }
+        indexViewModel.loadData()
+    }
 
     BaseScreen(
         primaryScreenName = stringResource(R.string.home),
@@ -109,7 +97,9 @@ fun IndexScreen(
                 Spacer(Modifier.height(24.dp))
 
                 RecipesSection(
-                    recipes = recipes, navController = navController
+                    recipes = state.recommendations,
+                    isLoading = state.isLoadingRecommendations,
+                    navController = navController
                 )
             }
         }

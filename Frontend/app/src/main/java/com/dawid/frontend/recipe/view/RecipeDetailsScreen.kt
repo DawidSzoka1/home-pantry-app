@@ -5,23 +5,25 @@ import androidx.navigation.NavController
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RamenDining
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.dawid.frontend.global.views.list.ImageIconSection
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
@@ -29,6 +31,7 @@ import com.dawid.frontend.recipe.controller.RecipeDetailsViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WhiteText
 import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 import androidx.compose.ui.res.stringResource
 
 
@@ -39,25 +42,26 @@ fun RecipeDetailsScreen(
     viewModel: RecipeDetailsViewModel
 ) {
     val context = LocalContext.current
-    viewModel.getString = { it -> context.getString(it) }
+    viewModel.getString = { context.getString(it) }
     val uiState by viewModel.uiState.collectAsState()
+    val isOwnRecipe by viewModel.isOwnRecipe.collectAsState()
+    val similarRecipes by viewModel.similarRecipes.collectAsState()
+    val isLoadingSimilar by viewModel.isLoadingSimilar.collectAsState()
 
     LaunchedEffect(recipeId) {
-        viewModel.loadItem(recipeId)
+        viewModel.loadRecipe(recipeId)
     }
 
-    // TODO: Replace with actual ingredients from API when available
-    val ingredients = remember {
-        listOf(
-            "Makaron spaghetti" to "400 g",
-            "Boczek (Guanciale)" to "150 g",
-            "Żółtka jaj" to "4 szt.",
-            "Ser Pecorino Romano" to "50 g",
-            "Świeżo mielony pieprz" to "do smaku"
-        )
+    // Check ownership and load similar recipes once recipe is loaded
+    LaunchedEffect(uiState.item) {
+        if (uiState.item != null) {
+            viewModel.checkOwnership()
+            viewModel.loadSimilarRecipes(recipeId.toInt())
+        }
     }
 
     val recipe = uiState.item
+    val ingredients = recipe?.ingredients ?: emptyList()
 
     BaseScreen(
         navController = navController,
@@ -88,7 +92,7 @@ fun RecipeDetailsScreen(
                                 color = CustomFrontendTheme.colors.defaultText
                             )
                             Button(
-                                onClick = { viewModel.loadItem(recipeId) },
+                                onClick = { viewModel.loadRecipe(recipeId) },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = CustomFrontendTheme.colors.accent
                                 )
@@ -134,26 +138,52 @@ fun RecipeDetailsScreen(
                                 )
                             }
 
-                            // Cook time info
-                            recipe.cookTimeMinutes?.let { cookTime ->
+                            // Info chips row (cook time + servings)
+                            val hasInfo = recipe.cookTimeMinutes != null || recipe.servings != null
+                            if (hasInfo) {
                                 Row(
                                     modifier = Modifier
-                                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                                        .background(
-                                            CustomFrontendTheme.colors.accent.copy(alpha = 0.1f),
-                                            RoundedCornerShape(8.dp)
-                                        )
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(
-                                        text = stringResource(R.string.preparation_time, cookTime),
-                                        color = CustomFrontendTheme.colors.accent,
-                                        fontWeight = FontWeight.Medium
-                                    )
+                                    recipe.cookTimeMinutes?.let { cookTime ->
+                                        Row(
+                                            modifier = Modifier
+                                                .background(
+                                                    CustomFrontendTheme.colors.accent.copy(alpha = 0.1f),
+                                                    RoundedCornerShape(8.dp)
+                                                )
+                                                .padding(12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.preparation_time, cookTime),
+                                                color = CustomFrontendTheme.colors.accent,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                    recipe.servings?.let { servings ->
+                                        Row(
+                                            modifier = Modifier
+                                                .background(
+                                                    CustomFrontendTheme.colors.accent.copy(alpha = 0.1f),
+                                                    RoundedCornerShape(8.dp)
+                                                )
+                                                .padding(12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.servings_count, servings),
+                                                color = CustomFrontendTheme.colors.accent,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
                                 }
                             }
 
+                            // Ingredients header
                             Text(
                                 text = stringResource(R.string.ingredients),
                                 color = CustomFrontendTheme.colors.defaultText,
@@ -163,26 +193,59 @@ fun RecipeDetailsScreen(
                             )
                         }
 
-                        items(ingredients) { (name, amount) ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                                    .background(
-                                        CustomFrontendTheme.colors.itemCard,
-                                        RoundedCornerShape(8.dp)
-                                    )
-                                    .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                        if (ingredients.isEmpty()) {
+                            item {
                                 Text(
-                                    name,
-                                    color = CustomFrontendTheme.colors.defaultText,
-                                    fontWeight = FontWeight.Medium
+                                    text = stringResource(R.string.no_ingredients),
+                                    color = CustomFrontendTheme.colors.textSecondary,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                                 )
-                                Text(amount, color = CustomFrontendTheme.colors.textSecondary)
                             }
+                        } else {
+                            items(ingredients) { ingredient ->
+                                val name = ingredient.productDetails?.name
+                                    ?: stringResource(R.string.no_name)
+                                val unitAbbr = ingredient.unit?.abbreviation ?: ""
+                                val amountStr = if (ingredient.amount == ingredient.amount.toLong().toDouble()) {
+                                    ingredient.amount.toLong().toString()
+                                } else {
+                                    ingredient.amount.toString()
+                                }
+                                val quantityText = "$amountStr $unitAbbr".trim()
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                                        .background(
+                                            CustomFrontendTheme.colors.itemCard,
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                        .padding(16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        name,
+                                        color = CustomFrontendTheme.colors.defaultText,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        quantityText,
+                                        color = CustomFrontendTheme.colors.textSecondary
+                                    )
+                                }
+                            }
+                        }
+
+                        // Similar recipes section
+                        item {
+                            SimilarRecipesSection(
+                                similarRecipes = similarRecipes,
+                                isLoading = isLoadingSimilar,
+                                navController = navController
+                            )
                         }
                     }
                 }
@@ -190,7 +253,7 @@ fun RecipeDetailsScreen(
         },
         topBar = { SimpleTopBar(navController, stringResource(R.string.recipe_details)) },
         bottomBar = {
-            if (recipe != null) {
+            if (recipe != null && isOwnRecipe) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -201,7 +264,7 @@ fun RecipeDetailsScreen(
                     Button(
                         onClick = { /* TODO: Navigate to edit screen */ },
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .height(56.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.1f),
@@ -213,24 +276,129 @@ fun RecipeDetailsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.edit))
                     }
-
-                    Button(
-                        onClick = { /* TODO: Start cooking mode */ },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = CustomFrontendTheme.colors.accent,
-                            contentColor = WhiteText
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Outlined.PlayCircle, contentDescription = stringResource(R.string.execute))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.execute))
-                    }
                 }
             }
         },
     )
+}
+
+@Composable
+private fun SimilarRecipesSection(
+    similarRecipes: List<com.dawid.frontend.recipe.Recipe>,
+    isLoading: Boolean,
+    navController: NavController
+) {
+    if (isLoading || similarRecipes.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = stringResource(R.string.similar_recipes),
+            color = CustomFrontendTheme.colors.defaultText,
+            fontWeight = FontWeight.Bold,
+            fontSize = MaterialTheme.typography.titleLarge.fontSize,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = CustomFrontendTheme.colors.accent,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        } else {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(similarRecipes, key = { it.id ?: 0 }) { recipe ->
+                    SimilarRecipeCard(
+                        recipe = recipe,
+                        onClick = {
+                            recipe.id?.let {
+                                navController.navigate(Screen.RecipeDetails.route + "/$it")
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimilarRecipeCard(
+    recipe: com.dawid.frontend.recipe.Recipe,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .width(160.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(CustomFrontendTheme.colors.itemCard)
+    ) {
+        if (recipe.imageUrl != null) {
+            AsyncImage(
+                model = recipe.imageUrl,
+                contentDescription = recipe.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16 / 9f)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16 / 9f)
+                    .background(CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.RamenDining,
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp),
+                    tint = CustomFrontendTheme.colors.textSecondary
+                )
+            }
+        }
+        Column(modifier = Modifier.padding(10.dp)) {
+            Text(
+                recipe.name,
+                color = CustomFrontendTheme.colors.defaultText,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            recipe.cookTimeMinutes?.let { time ->
+                Text(
+                    stringResource(R.string.preparation_time, time),
+                    color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Button(
+                onClick = onClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.accent,
+                    contentColor = WhiteText
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    stringResource(R.string.see_recipe),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
 }

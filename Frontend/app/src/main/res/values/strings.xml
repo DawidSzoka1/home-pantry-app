@@ -393,4 +393,10 @@
     <string name="member_since">Member since %s</string>
     <string name="profile_saved">Profile saved successfully</string>
     <string name="edit_profile">Edit profile</string>
+    <string name="servings_count">%d servings</string>
+    <string name="change_photo">Change photo</string>
+    <string name="uploading_image">Uploading image…</string>
+    <string name="profile_picture">Profile picture</string>
+    <string name="no_photo_permission">No permission to access photos</string>
+    <string name="similar_recipes">Similar recipes</string>
 </resources>

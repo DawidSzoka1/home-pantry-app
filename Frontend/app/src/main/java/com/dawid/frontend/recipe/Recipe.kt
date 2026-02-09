@@ -64,13 +64,27 @@ data class IngredientInlineRequest(
 )
 
 /**
+ * Lightweight product info nested in ingredient responses.
+ * Matches backend ProductListSerializer fields.
+ */
+data class ProductSummary(
+    val id: Int,
+    val name: String,
+    val quantity: Int? = null,
+    @SerializedName("image_url")
+    val imageUrl: String? = null
+)
+
+/**
  * Ingredient in a recipe (read model).
- * Backend returns: {"id", "amount", "unit": {nested Unit object}, "product": int FK}
+ * Backend returns: {"id", "amount", "unit": {nested}, "product": int FK, "product_details": {nested}}
  */
 data class Ingredient(
     val id: Int? = null,
     @SerializedName("product")
     val productId: Int? = null,
+    @SerializedName("product_details")
+    val productDetails: ProductSummary? = null,
     @SerializedName("recipe")
     val recipeId: Int? = null,
     val amount: Double,

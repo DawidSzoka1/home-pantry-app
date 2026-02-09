@@ -2,6 +2,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import permissions, status, viewsets
 from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 from users.models import AllTimeStats
 from . import tools
@@ -50,16 +51,28 @@ class LogoutView(APIView):
 
 class ProfileView(APIView):
     authentication_classes = (UserAuthentication,)
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
 
     def get(self, request):
         user = get_user_from_request(request)
-        serializer = UserSerializer(user, many=False)
+        serializer = UserSerializer(user, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        # TODO update user data
         user = get_user_from_request(request)
-        serializer = UserSerializer(user, many=False)
+        serializer = UserSerializer(user, data=request.data, partial=True, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response({
+            'error_code': 'VALIDATION_ERROR',
+            'message': 'Invalid data',
+            'errors': serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    def patch(self, request):
+        """Alias for POST - partial update"""
+        return self.post(request)
 
 
 class AllTimeStatsView(APIView):
@@ -67,8 +80,6 @@ class AllTimeStatsView(APIView):
 
     def get(self, request):
         user = get_user_from_request(request)
-        stats = AllTimeStats.objects.filter(user=user).first()
-        if not stats:
-            stats = AllTimeStats.objects.create(user=user)
-        serializer = AllTimeStatsSerializer(stats, many=False)
-        return Response(serializer, status=status.HTTP_200_OK)
+        stats, _ = AllTimeStats.objects.get_or_create(user=user)
+        serializer = AllTimeStatsSerializer(stats)
+        return Response(serializer.data, status=status.HTTP_200_OK)

@@ -1,6 +1,7 @@
 package com.dawid.frontend.recipe.service
 
 import com.dawid.frontend.global.apiTools.PaginatedResponse
+import com.dawid.frontend.macro.DataWrapper
 import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.recipe.RecipeCreateRequest
 import com.dawid.frontend.recipe.RecipeRequest
@@ -98,6 +99,24 @@ interface RecipeService {
      */
     @DELETE("recipes/{id}/")
     suspend fun deleteRecipe(@Path("id") id: Int): Response<Unit>
+
+    /**
+     * Get personalized recipe recommendations.
+     */
+    @GET("recipes/recommend/")
+    suspend fun getRecommendations(
+        @Query("limit") limit: Int = 10,
+        @Query("exclude_cooked") excludeCooked: Boolean = true
+    ): Response<DataWrapper<List<Recipe>>>
+
+    /**
+     * Get recipes similar to a given recipe.
+     */
+    @GET("recipes/{id}/similar/")
+    suspend fun getSimilarRecipes(
+        @Path("id") id: Int,
+        @Query("limit") limit: Int = 5
+    ): Response<DataWrapper<List<Recipe>>>
 }
 
 /**

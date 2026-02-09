@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
+import com.dawid.frontend.global.cache.MacroGoalsCache
 import com.dawid.frontend.macro.DailyLogRequest
 import com.dawid.frontend.macro.UserMacroGoalsRequest
 import com.dawid.frontend.macro.service.MacroService
@@ -25,7 +26,31 @@ class DailyMacroViewModel : ViewModel() {
     private val macroService = ApiProvider.create<MacroService>()
     private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
+    private var isDataLoaded = false
+
+    init {
+        // Reactively collect goals from cache.
+        // When goals are saved, both DailyMacro and MacroHistory update automatically.
+        viewModelScope.launch {
+            MacroGoalsCache.goals.collect { goals ->
+                if (goals != null) {
+                    _state.update {
+                        it.copy(
+                            goalsId = goals.id,
+                            calorieGoal = goals.calorieGoal,
+                            proteinGoal = goals.proteinGoal,
+                            fatGoal = goals.fatGoal,
+                            carbGoal = goals.carbohydrateGoal
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun loadData() {
+        if (isDataLoaded) return
+        isDataLoaded = true
         loadGoals()
         loadDayData(_state.value.currentDate)
     }
@@ -45,27 +70,7 @@ class DailyMacroViewModel : ViewModel() {
 
     private fun loadGoals() {
         viewModelScope.launch {
-            handleApiResponse(
-                call = { macroService.getGoals() },
-                onSuccess = { paginatedGoals ->
-                    val goals = paginatedGoals.results.firstOrNull()
-                    if (goals != null) {
-                        _state.update {
-                            it.copy(
-                                goalsId = goals.id,
-                                calorieGoal = goals.calorieGoal,
-                                proteinGoal = goals.proteinGoal,
-                                fatGoal = goals.fatGoal,
-                                carbGoal = goals.carbohydrateGoal
-                            )
-                        }
-                    }
-                },
-                getString = getString,
-                onError = { error ->
-                    _state.update { it.copy(error = error) }
-                }
-            )
+            MacroGoalsCache.loadIfNeeded(getString)
         }
     }
 
@@ -128,6 +133,7 @@ class DailyMacroViewModel : ViewModel() {
                 handleApiResponse(
                     call = { macroService.patchGoals(state.goalsId, request) },
                     onSuccess = { goals ->
+                        MacroGoalsCache.updateCachedGoals(goals)
                         _state.update {
                             it.copy(
                                 isSavingGoals = false,
@@ -149,6 +155,7 @@ class DailyMacroViewModel : ViewModel() {
                 handleApiResponse(
                     call = { macroService.createGoals(request) },
                     onSuccess = { goals ->
+                        MacroGoalsCache.updateCachedGoals(goals)
                         _state.update {
                             it.copy(
                                 isSavingGoals = false,

@@ -69,10 +69,14 @@ fun NavigationStack(
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
-    val inventoryViewModel: InventoryViewModel =
-        viewModel(LocalContext.current as ComponentActivity)
-    val recipeViewModel: RecipeViewModel =
-        viewModel(LocalContext.current as ComponentActivity)
+    val activity = LocalContext.current as ComponentActivity
+
+    // Activity-scoped ViewModels — persist across navigation, data is not re-fetched
+    val inventoryViewModel: InventoryViewModel = viewModel(activity)
+    val recipeViewModel: RecipeViewModel = viewModel(activity)
+    val inventoryItemViewModel: InventoryItemViewModel = viewModel(activity)
+    val dailyMacroViewModel: DailyMacroViewModel = viewModel(activity)
+    val macroHistoryViewModel: MacroHistoryViewModel = viewModel(activity)
     NavHost(
         navController = navController,
         startDestination = Screen.Login.route,
@@ -104,8 +108,7 @@ fun NavigationStack(
             )
         }
         composable(route = Screen.InventoryItem.route) {
-            val viewModel: InventoryItemViewModel = viewModel()
-            InventoryItemScreen(viewModel, navController)
+            InventoryItemScreen(inventoryItemViewModel, navController)
         }
         composable(route = Screen.Recipe.route) {
             RecipeScreen(recipeViewModel = recipeViewModel, navController)
@@ -140,8 +143,7 @@ fun NavigationStack(
         }
 
         composable(route = Screen.DailyMacro.route) {
-            val viewModel: DailyMacroViewModel = viewModel()
-            DailyMacroScreen(viewModel, navController)
+            DailyMacroScreen(dailyMacroViewModel, navController)
         }
 
         composable(route = Screen.Notification.route) {
@@ -219,8 +221,7 @@ fun NavigationStack(
         composable(
             route = Screen.MacroHistory.route
         ) {
-            val viewModel: MacroHistoryViewModel = viewModel()
-            MacroHistoryScreen(viewModel = viewModel, navController = navController)
+            MacroHistoryScreen(viewModel = macroHistoryViewModel, navController = navController)
         }
         composable(
             route = Screen.InventoryAdd.route

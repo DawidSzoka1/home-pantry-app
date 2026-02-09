@@ -1,11 +1,10 @@
-from recipe.models import Recipe
+"""
+Recipe utility functions.
 
+This module re-exports recommendation functions for backward compatibility.
+The actual implementation is in recommendation_service.py
+"""
 
-# TODO
-def recommend(user):
-    return Recipe.objects.all()[:5]
+from recipe.recommendation_service import recommend, similar_to
 
-
-# TODO
-def similar_to(user, recipe):
-    return Recipe.objects.all()[:5]
+__all__ = ['recommend', 'similar_to']
