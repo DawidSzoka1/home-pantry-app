@@ -406,4 +406,14 @@
     <string name="profile_picture">Zdjęcie profilowe</string>
     <string name="no_photo_permission">Brak uprawnień do zdjęć</string>
     <string name="similar_recipes">Podobne przepisy</string>
+    <!-- index screen enhanced -->
+    <string name="quick_actions">Szybkie akcje</string>
+    <string name="scan_product">Skanuj</string>
+    <string name="expiring_in_days">Wygasa za %d dni</string>
+    <string name="expiring_tomorrow">Wygasa jutro</string>
+    <string name="expiring_today">Wygasa dziś</string>
+    <string name="expired">Przeterminowane</string>
+    <string name="no_expiring_products">Brak produktów bliskich przeterminowaniu</string>
+    <string name="set_macro_goals">Ustaw dzienne cele makro</string>
+    <string name="calories">Kalorie</string>
 </resources>

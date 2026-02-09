@@ -399,4 +399,14 @@
     <string name="profile_picture">Profile picture</string>
     <string name="no_photo_permission">No permission to access photos</string>
     <string name="similar_recipes">Similar recipes</string>
+    <!-- index screen enhanced -->
+    <string name="quick_actions">Quick actions</string>
+    <string name="scan_product">Scan</string>
+    <string name="expiring_in_days">Expires in %d days</string>
+    <string name="expiring_tomorrow">Expires tomorrow</string>
+    <string name="expiring_today">Expires today</string>
+    <string name="expired">Expired</string>
+    <string name="no_expiring_products">No products expiring soon</string>
+    <string name="set_macro_goals">Set your daily macro goals</string>
+    <string name="calories">Calories</string>
 </resources>
