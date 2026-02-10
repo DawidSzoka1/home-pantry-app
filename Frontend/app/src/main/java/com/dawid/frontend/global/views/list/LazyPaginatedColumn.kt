@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -64,6 +65,9 @@ fun <T> LazyPaginatedColumn(
 ) {
     val listState = rememberLazyListState()
 
+    // Keep latest state reference for derivedStateOf to track
+    val currentState by rememberUpdatedState(state)
+
     // Detect when to load more
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -72,9 +76,9 @@ fun <T> LazyPaginatedColumn(
             val lastVisibleItemIndex = (layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) + 1
 
             lastVisibleItemIndex > (totalItemsNumber - loadMoreThreshold) &&
-                    state.hasNextPage &&
-                    !state.isLoadingMore &&
-                    !state.isLoading
+                    currentState.hasNextPage &&
+                    !currentState.isLoadingMore &&
+                    !currentState.isLoading
         }
     }
 

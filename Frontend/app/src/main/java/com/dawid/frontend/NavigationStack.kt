@@ -57,6 +57,8 @@ import com.dawid.frontend.settings.view.SettingScreen
 import com.dawid.frontend.settings.controller.SettingsViewModel
 import com.dawid.frontend.settings.controller.SettingsViewModelFactory
 import com.dawid.frontend.support.controller.SupportViewModel
+import com.dawid.frontend.support.view.QuestionDetailScreen
+import com.dawid.frontend.support.view.SupportQuestionsScreen
 import com.dawid.frontend.support.view.SupportScreen
 import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
 import com.dawid.frontend.openSourceLicenses.view.OpenSourceLicensesScreen
@@ -77,6 +79,7 @@ fun NavigationStack(
     val inventoryItemViewModel: InventoryItemViewModel = viewModel(activity)
     val dailyMacroViewModel: DailyMacroViewModel = viewModel(activity)
     val macroHistoryViewModel: MacroHistoryViewModel = viewModel(activity)
+    val supportViewModel: SupportViewModel = viewModel(activity)
     NavHost(
         navController = navController,
         startDestination = Screen.Login.route,
@@ -129,8 +132,19 @@ fun NavigationStack(
             TermsOfUseScreen(navController)
         }
         composable(route = Screen.Support.route) {
-            val viewModel: SupportViewModel = viewModel()
-            SupportScreen(viewModel, navController)
+            SupportScreen(supportViewModel, navController)
+        }
+        composable(route = Screen.SupportQuestions.route) {
+            SupportQuestionsScreen(supportViewModel, navController)
+        }
+        composable(
+            route = Screen.SupportQuestionDetail.route + "/{questionId}",
+            arguments = listOf(navArgument("questionId") {
+                type = NavType.StringType
+            })
+        ) { backStackEntry ->
+            val questionId = backStackEntry.arguments?.getString("questionId")?.toIntOrNull() ?: return@composable
+            QuestionDetailScreen(questionId, supportViewModel, navController)
         }
         composable(route = Screen.About.route) {
             AboutScreen(navController)

@@ -42,6 +42,8 @@ import androidx.compose.runtime.setValue
 import com.dawid.frontend.R
 import com.dawid.frontend.global.calendar.CalendarRangePicker
 import com.dawid.frontend.global.calendar.TimeFormat
+import com.dawid.frontend.global.views.list.ProductImage
+import com.dawid.frontend.macro.history.controller.ConsumedProductSummary
 import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
 
 
@@ -354,6 +356,12 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     }
                 }
 
+                // Consumed products list
+                if (uiState.consumedProducts.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    ConsumedProductsSection(products = uiState.consumedProducts)
+                }
+
                 // Error display
                 uiState.error?.let { error ->
                     Spacer(Modifier.height(8.dp))
@@ -375,4 +383,85 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
             )
         },
     )
+}
+
+@Composable
+private fun ConsumedProductsSection(products: List<ConsumedProductSummary>) {
+    Column(
+        Modifier
+            .padding(horizontal = 16.dp)
+            .background(
+                CustomFrontendTheme.colors.itemCard,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(16.dp)
+    ) {
+        Text(
+            stringResource(R.string.eaten_products_recipes),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = CustomFrontendTheme.colors.defaultText
+        )
+        Spacer(Modifier.height(12.dp))
+
+        products.forEach { product ->
+            ConsumedProductRow(product)
+            if (product != products.last()) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = CustomFrontendTheme.colors.borderColor.copy(alpha = 0.3f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConsumedProductRow(product: ConsumedProductSummary) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ProductImage(
+            imageUrl = product.imageUrl,
+            size = 44.dp,
+            shape = RoundedCornerShape(8.dp)
+        )
+
+        Spacer(Modifier.width(12.dp))
+
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = product.productName,
+                color = CustomFrontendTheme.colors.defaultText,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            Text(
+                text = "${product.totalCalories.toInt()} kcal",
+                color = CustomFrontendTheme.colors.textSecondary,
+                fontSize = 12.sp
+            )
+        }
+
+        if (product.count > 1) {
+            Box(
+                modifier = Modifier
+                    .background(
+                        CustomFrontendTheme.colors.accent.copy(alpha = 0.15f),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = "x${product.count}",
+                    color = CustomFrontendTheme.colors.accent,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+            }
+        }
+    }
 }

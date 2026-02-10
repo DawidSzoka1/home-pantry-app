@@ -1,6 +1,7 @@
 package com.dawid.frontend.scanner.service
 
 import com.dawid.frontend.global.apiTools.PaginatedResponse
+import com.dawid.frontend.inventoryItem.controller.InventoryItem
 import com.dawid.frontend.inventoryItem.controller.ProductDto
 import com.google.gson.annotations.SerializedName
 import retrofit2.Response
@@ -17,6 +18,15 @@ import retrofit2.http.Query
  */
 data class FindProductResponse(
     val product: ProductDto?
+)
+
+/**
+ * Response from GET /products/{id}/user-product/.
+ * Contains full product details and all user's inventory instances.
+ */
+data class UserProductResponse(
+    val product: ProductDto,
+    val instances: List<InventoryItem>
 )
 
 /**
@@ -90,4 +100,10 @@ interface ProductService {
      */
     @DELETE("products/{id}/")
     suspend fun deleteProduct(@Path("id") id: Int): Response<Unit>
+
+    /**
+     * Get full product details with all user's inventory instances.
+     */
+    @GET("products/{id}/user-product/")
+    suspend fun getUserProduct(@Path("id") id: Int): Response<UserProductResponse>
 }

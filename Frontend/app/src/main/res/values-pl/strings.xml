@@ -326,8 +326,11 @@
     <string name="select_ingredients">Wybierz składniki</string>
     <string name="selected_count">Wybrano: %d</string>
     <string name="available_quantity">Dostępne</string>
+    <string name="quantity">Ilość</string>
     <string name="selected_ingredients">Wybrane składniki</string>
     <string name="delete">Usuń</string>
+    <string name="delete_item_title">Usunąć produkt?</string>
+    <string name="delete_item_message">Czy na pewno chcesz usunąć %1$s %2$s ze swojej spiżarni? Tej operacji nie można cofnąć.</string>
     <!-- inventory add strings -->
     <string name="inventory_add_title">Dodaj magazyn</string>
     <string name="warehouse_name">Nazwa magazynu</string>
@@ -416,4 +419,30 @@
     <string name="no_expiring_products">Brak produktów bliskich przeterminowaniu</string>
     <string name="set_macro_goals">Ustaw dzienne cele makro</string>
     <string name="calories">Kalorie</string>
+    <!-- product details strings -->
+    <string name="details_package">Opakowanie</string>
+    <string name="details_serving_size">Porcja</string>
+    <string name="details_sugar">Cukry</string>
+    <string name="details_fiber">Błonnik</string>
+    <string name="details_allergens">Alergeny</string>
+    <string name="allergens_no_info">Brak informacji o alergenach</string>
+    <string name="details_units">Przeliczniki jednostek</string>
+    <!-- support strings -->
+    <string name="support_my_questions">Moje pytania</string>
+    <string name="support_view_questions">Zobacz moje pytania</string>
+    <string name="support_no_questions">Nie wysłałeś jeszcze żadnych pytań.</string>
+    <string name="support_question_detail">Szczegóły pytania</string>
+    <string name="support_answers">Odpowiedzi</string>
+    <string name="support_no_answers">Brak odpowiedzi. Poczekaj na odpowiedź administratora.</string>
+    <string name="support_send_success">Twoje pytanie zostało wysłane pomyślnie!</string>
+    <string name="support_type_general">Ogólne</string>
+    <string name="support_type_bug">Zgłoszenie błędu</string>
+    <string name="support_type_feature">Propozycja funkcji</string>
+    <string name="support_type_account">Problem z kontem</string>
+    <string name="support_type_other">Inne</string>
+    <string name="support_status_new">Nowe</string>
+    <string name="support_status_in_progress">W trakcie</string>
+    <string name="support_status_replied">Odpowiedziano</string>
+    <string name="support_status_resolved">Rozwiązane</string>
+    <string name="support_status_closed">Zamknięte</string>
 </resources>

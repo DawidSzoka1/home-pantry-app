@@ -319,8 +319,11 @@
     <string name="select_ingredients">Select Ingredients</string>
     <string name="selected_count">Selected: %d</string>
     <string name="available_quantity">Available</string>
+    <string name="quantity">Amount</string>
     <string name="selected_ingredients">Selected ingredients</string>
     <string name="delete">Delete</string>
+    <string name="delete_item_title">Remove product?</string>
+    <string name="delete_item_message">Are you sure you want to remove %1$s %2$s from your pantry? This action cannot be undone.</string>
     <!-- inventory add strings -->
     <string name="inventory_add_title">Add Warehouse</string>
     <string name="warehouse_name">Warehouse name</string>
@@ -409,4 +412,30 @@
     <string name="no_expiring_products">No products expiring soon</string>
     <string name="set_macro_goals">Set your daily macro goals</string>
     <string name="calories">Calories</string>
+    <!-- product details strings -->
+    <string name="details_package">Package</string>
+    <string name="details_serving_size">Serving size</string>
+    <string name="details_sugar">Sugar</string>
+    <string name="details_fiber">Fiber</string>
+    <string name="details_allergens">Allergens</string>
+    <string name="allergens_no_info">No allergen information available</string>
+    <string name="details_units">Unit conversions</string>
+    <!-- support strings -->
+    <string name="support_my_questions">My questions</string>
+    <string name="support_view_questions">View my questions</string>
+    <string name="support_no_questions">You haven\'t submitted any questions yet.</string>
+    <string name="support_question_detail">Question details</string>
+    <string name="support_answers">Answers</string>
+    <string name="support_no_answers">No answers yet. Please wait for admin response.</string>
+    <string name="support_send_success">Your question has been sent successfully!</string>
+    <string name="support_type_general">General</string>
+    <string name="support_type_bug">Bug Report</string>
+    <string name="support_type_feature">Feature Request</string>
+    <string name="support_type_account">Account Issue</string>
+    <string name="support_type_other">Other</string>
+    <string name="support_status_new">New</string>
+    <string name="support_status_in_progress">In Progress</string>
+    <string name="support_status_replied">Replied</string>
+    <string name="support_status_resolved">Resolved</string>
+    <string name="support_status_closed">Closed</string>
 </resources>

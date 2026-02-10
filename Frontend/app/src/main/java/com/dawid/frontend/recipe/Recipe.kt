@@ -70,7 +70,7 @@ data class IngredientInlineRequest(
 data class ProductSummary(
     val id: Int,
     val name: String,
-    val quantity: Int? = null,
+    val quantity: String? = null,
     @SerializedName("image_url")
     val imageUrl: String? = null
 )

@@ -4,6 +4,17 @@ import com.dawid.frontend.macro.FullDayLog
 import com.dawid.frontend.macro.UserMacroGoals
 import org.threeten.bp.LocalDate
 
+data class ConsumedProductSummary(
+    val productId: Int,
+    val productName: String,
+    val imageUrl: String?,
+    val count: Int,
+    val totalCalories: Double,
+    val totalProtein: Double,
+    val totalCarbs: Double,
+    val totalFat: Double
+)
+
 /**
  * UI state for the Macro History screen.
  */
@@ -57,4 +68,24 @@ data class MacroHistoryState(
 
     val carbsData: List<Float>
         get() = fullDayLogs.map { it.totalCarbohydrates.toFloat() }
+
+    val consumedProducts: List<ConsumedProductSummary>
+        get() {
+            val allLogs = fullDayLogs.flatMap { it.dailyLogs }
+            return allLogs.groupBy { it.product }
+                .map { (productId, logs) ->
+                    val details = logs.firstNotNullOfOrNull { it.productDetails }
+                    ConsumedProductSummary(
+                        productId = productId,
+                        productName = details?.name ?: "—",
+                        imageUrl = details?.imageUrl,
+                        count = logs.size,
+                        totalCalories = logs.sumOf { it.consumedCalories },
+                        totalProtein = logs.sumOf { it.consumedProtein },
+                        totalCarbs = logs.sumOf { it.consumedCarbohydrates },
+                        totalFat = logs.sumOf { it.consumedFat }
+                    )
+                }
+                .sortedByDescending { it.count }
+        }
 }

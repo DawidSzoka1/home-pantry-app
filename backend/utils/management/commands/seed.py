@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.contrib.auth import get_user_model
@@ -5,10 +7,12 @@ import random
 
 from users.keycloak_global_objects import KEYCLOAK_ADMIN
 from inventory.factories import InventoryFactory, InventoryItemFactory
+from inventory.models import InventoryItem
 from products.factories import (
     ProductFactory, NutrimentsFactory, AllergenFactory, UnitFactory
 )
 from products.models import Allergen, Unit, Product
+from macros.models import UserMacroGoals, FullDayLog, DailyLog
 from recipe.factories import (
     RecipeFactory, IngredientFactory, IngredientRecipeFactory,
     RecipeCategoryFactory, RecipeTagFactory,
@@ -150,6 +154,12 @@ class Command(BaseCommand):
                 self.stdout.write('Creating user interactions...')
                 self._create_user_interactions(user, recipes)
 
+                self.stdout.write('Creating shared inventory items (same product in multiple inventories)...')
+                shared_count = self._create_shared_inventory_items(user, products)
+
+                self.stdout.write('Creating macro goals and daily logs...')
+                macro_stats = self._create_macros_data(user, products)
+
                 self.stdout.write(self.style.SUCCESS(
                     f'\n{"="*50}\n'
                     f'Seed completed successfully!\n'
@@ -166,10 +176,17 @@ class Command(BaseCommand):
                     f'  - {len(tags)} recipe tags\n'
                     f'  - {num_inventories} inventories\n'
                     f'  - {len(products)} products\n'
+                    f'  - {shared_count} shared inventory items\n'
                     f'  - {len(recipes)} recipes\n'
                     f'  - User dietary profile\n'
                     f'  - User preferences (products, categories, tags)\n'
                     f'  - User recipe interactions\n'
+                    f'  - Macro goals (cal: {macro_stats["calorie_goal"]}, '
+                    f'prot: {macro_stats["protein_goal"]}g, '
+                    f'fat: {macro_stats["fat_goal"]}g, '
+                    f'carb: {macro_stats["carbohydrate_goal"]}g)\n'
+                    f'  - {macro_stats["full_day_logs"]} full day logs\n'
+                    f'  - {macro_stats["daily_logs"]} daily logs\n'
                     f'{"="*50}'
                 ))
 
@@ -504,3 +521,133 @@ class Command(BaseCommand):
                     recipe=recipe,
                     interaction_type='dislike'
                 )
+
+    def _create_shared_inventory_items(self, user, products):
+        """Create the same product in multiple inventories with different dates."""
+        from inventory.models import Inventory
+
+        inventories = list(Inventory.objects.filter(user=user))
+        if len(inventories) < 2 or len(products) < 3:
+            return 0
+
+        # Pick 3 products to share across inventories
+        shared_products = random.sample(products, k=min(3, len(products)))
+        created = 0
+        today = date.today()
+
+        for product in shared_products:
+            for inv in inventories:
+                # Skip if this product already exists in this inventory
+                if InventoryItem.objects.filter(
+                    user=user, product=product, inventory=inv
+                ).exists():
+                    continue
+
+                days_ago = random.randint(1, 90)
+                exp_offset = random.randint(7, 180)
+
+                InventoryItem.objects.create(
+                    inventory=inv,
+                    product=product,
+                    user=user,
+                    quantity=round(random.uniform(1, 15), 2),
+                    unit_of_measure=random.choice(['szt', 'kg', 'opakowanie', 'g']),
+                    expiration_date=today + timedelta(days=exp_offset),
+                )
+                # Override auto_now_add created_at
+                item = InventoryItem.objects.filter(
+                    user=user, product=product, inventory=inv
+                ).last()
+                InventoryItem.objects.filter(pk=item.pk).update(
+                    created_at=today - timedelta(days=days_ago)
+                )
+                created += 1
+
+        return created
+
+    def _create_macros_data(self, user, products):
+        """Create macro goals, full day logs and daily logs for the last 14 days."""
+        # Macro goals
+        goals, _ = UserMacroGoals.objects.get_or_create(
+            user=user,
+            defaults={
+                'calorie_goal': 2200,
+                'protein_goal': 120,
+                'fat_goal': 70,
+                'carbohydrate_goal': 280,
+            }
+        )
+
+        # Products with nutriments for realistic logs
+        products_with_nutri = [
+            p for p in products if hasattr(p, 'nutriments')
+        ]
+        # Reload to ensure nutriments relation
+        if not products_with_nutri:
+            products_with_nutri = list(
+                Product.objects.filter(nutriments__isnull=False)[:10]
+            )
+        if not products_with_nutri:
+            return {
+                'calorie_goal': goals.calorie_goal,
+                'protein_goal': goals.protein_goal,
+                'fat_goal': goals.fat_goal,
+                'carbohydrate_goal': goals.carbohydrate_goal,
+                'full_day_logs': 0,
+                'daily_logs': 0,
+            }
+
+        today = date.today()
+        total_full_day_logs = 0
+        total_daily_logs = 0
+
+        meal_types = ['breakfast', 'lunch', 'dinner', 'snack']
+
+        for day_offset in range(14):
+            log_date = today - timedelta(days=day_offset)
+
+            full_day_log, created = FullDayLog.objects.get_or_create(
+                user=user,
+                date=log_date,
+            )
+            if not created:
+                continue
+
+            total_full_day_logs += 1
+
+            # 3-6 meals per day
+            num_meals = random.randint(3, 6)
+            meals_today = 0
+
+            for meal_type in meal_types:
+                # Each meal type gets 1-2 entries (except snack which is optional)
+                if meal_type == 'snack' and random.random() < 0.4:
+                    continue
+
+                entries = 1 if meal_type == 'snack' else random.randint(1, 2)
+                for _ in range(entries):
+                    if meals_today >= num_meals:
+                        break
+
+                    product = random.choice(products_with_nutri)
+                    # Realistic serving sizes (50-400g)
+                    amount = round(random.uniform(50, 400), 1)
+
+                    DailyLog.objects.create(
+                        user=user,
+                        product=product,
+                        amount_consumed=amount,
+                        meal_type=meal_type,
+                        full_day_log=full_day_log,
+                    )
+                    meals_today += 1
+                    total_daily_logs += 1
+
+        return {
+            'calorie_goal': goals.calorie_goal,
+            'protein_goal': goals.protein_goal,
+            'fat_goal': goals.fat_goal,
+            'carbohydrate_goal': goals.carbohydrate_goal,
+            'full_day_logs': total_full_day_logs,
+            'daily_logs': total_daily_logs,
+        }
