@@ -16,6 +16,16 @@ import retrofit2.http.QueryMap
 interface InventoryItemService {
 
     /**
+     * Get all inventory items with full product details for meal logging.
+     * Uses for_meal=true to get nutriments and brand in the product data.
+     */
+    @GET("inventory-item/")
+    suspend fun getAllForMealLog(
+        @Query("page_size") pageSize: Int = 200,
+        @Query("for_meal") forMeal: Boolean = true
+    ): Response<PaginatedResponse<InventoryItem>>
+
+    /**
      * Get all inventory items (without pagination).
      */
     @GET("inventory-item/")

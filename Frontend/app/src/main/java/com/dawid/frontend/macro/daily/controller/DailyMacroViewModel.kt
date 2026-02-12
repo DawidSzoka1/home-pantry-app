@@ -281,4 +281,8 @@ class DailyMacroViewModel : ViewModel() {
     fun clearGoalsSaved() {
         _state.update { it.copy(goalsSaved = false) }
     }
+
+    fun forceRefresh() {
+        loadDayData(_state.value.currentDate)
+    }
 }

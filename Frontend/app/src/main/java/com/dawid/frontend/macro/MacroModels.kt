@@ -80,7 +80,24 @@ data class DailyLogRequest(
     @SerializedName("amount_consumed")
     val amountConsumed: Double,
     @SerializedName("meal_type")
-    val mealType: String
+    val mealType: String,
+    @SerializedName("inventory_item_id")
+    val inventoryItemId: Int? = null
+)
+
+/**
+ * Request body for logging a recipe as a meal.
+ * Backend explodes recipe ingredients into individual DailyLog entries.
+ */
+data class LogRecipeRequest(
+    @SerializedName("recipe_id")
+    val recipeId: Int,
+    @SerializedName("servings_consumed")
+    val servingsConsumed: Double,
+    @SerializedName("meal_type")
+    val mealType: String,
+    @SerializedName("deduct_from_inventory")
+    val deductFromInventory: Boolean = true
 )
 
 /**

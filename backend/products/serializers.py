@@ -59,6 +59,14 @@ class ProductSerializer(ImageSerializer):
         return value
 
 
+class ProductMealSerializer(ImageSerializer):
+    nutriments = NutrimentsSerializer(read_only=True)
+
+    class Meta:
+        model = models.Product
+        fields = ['id', 'name', 'brand', 'barcode', 'quantity', 'image', 'image_url', 'nutriments']
+
+
 class ProductListSerializer(ImageSerializer):
     class Meta:
         model = models.Product

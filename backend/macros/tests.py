@@ -1,18 +1,16 @@
 from decimal import Decimal
 from unittest.mock import patch
 from django.test import TestCase
-from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 
 from users.models import User
-from products.models import Product, Nutriments
+from products.models import Product, Nutriments, Unit, ProductUnitConversion
+from inventory.models import Inventory, InventoryItem
+from recipe.models import Recipe, Ingredient, IngredientRecipe
 from macros.models import UserMacroGoals, DailyLog, FullDayLog
-
-
-class MockUser:
-    """Helper to mock user authentication"""
-    pass
+from macros.services import get_ingredient_amount_in_grams, deduct_from_inventory, log_recipe_as_meal
 
 
 def mock_get_user(request, token=None):
@@ -115,16 +113,97 @@ class DailyLogTestCase(APITestCase):
 
     @patch('macros.views.get_user_from_request', mock_get_user)
     def test_create_daily_log(self):
-        """Test creating a new daily log"""
+        """Test creating a new daily log via perform_create (auto user + full_day_log)"""
         data = {
             'product': self.product.id,
             'amount_consumed': '200',
             'meal_type': 'lunch',
-            'full_day_log': self.full_day_log.id
         }
         response = self.client.post('/macros/daily-logs/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(DailyLog.objects.count(), 2)
+        new_log = DailyLog.objects.latest('id')
+        self.assertEqual(new_log.user, self.user)
+        self.assertIsNotNone(new_log.full_day_log)
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    def test_create_daily_log_with_inventory_deduction(self):
+        """Test creating daily log with inventory_item_id deducts from inventory"""
+        inventory = Inventory.objects.create(name='Fridge', user=self.user)
+        item = InventoryItem.objects.create(
+            inventory=inventory,
+            product=self.product,
+            quantity=Decimal('500'),
+            unit_of_measure='g',
+            user=self.user
+        )
+        data = {
+            'product': self.product.id,
+            'amount_consumed': '200',
+            'meal_type': 'lunch',
+            'inventory_item_id': item.id,
+        }
+        response = self.client.post('/macros/daily-logs/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, Decimal('300'))
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    def test_create_daily_log_inventory_deduction_deletes_empty_item(self):
+        """Test that inventory item is deleted when quantity reaches 0"""
+        inventory = Inventory.objects.create(name='Fridge', user=self.user)
+        item = InventoryItem.objects.create(
+            inventory=inventory,
+            product=self.product,
+            quantity=Decimal('100'),
+            unit_of_measure='g',
+            user=self.user
+        )
+        data = {
+            'product': self.product.id,
+            'amount_consumed': '150',
+            'meal_type': 'lunch',
+            'inventory_item_id': item.id,
+        }
+        response = self.client.post('/macros/daily-logs/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertFalse(InventoryItem.objects.filter(id=item.id).exists())
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    def test_create_daily_log_inventory_cascades_to_other_items(self):
+        """Test that deduction cascades across multiple inventory items when preferred item is insufficient"""
+        inventory = Inventory.objects.create(name='Fridge', user=self.user)
+        # Preferred item: only 60g, expires sooner
+        preferred = InventoryItem.objects.create(
+            inventory=inventory,
+            product=self.product,
+            quantity=Decimal('60'),
+            unit_of_measure='g',
+            user=self.user,
+            expiration_date='2025-06-01'
+        )
+        # Second item: 300g, expires later
+        other = InventoryItem.objects.create(
+            inventory=inventory,
+            product=self.product,
+            quantity=Decimal('300'),
+            unit_of_measure='g',
+            user=self.user,
+            expiration_date='2025-12-01'
+        )
+        data = {
+            'product': self.product.id,
+            'amount_consumed': '200',
+            'meal_type': 'lunch',
+            'inventory_item_id': preferred.id,
+        }
+        response = self.client.post('/macros/daily-logs/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        # Preferred item (60g) fully consumed -> deleted
+        self.assertFalse(InventoryItem.objects.filter(id=preferred.id).exists())
+        # Remaining 140g cascaded to other item: 300 - 140 = 160
+        other.refresh_from_db()
+        self.assertEqual(other.quantity, Decimal('160'))
 
     @patch('macros.views.get_user_from_request', mock_get_user)
     def test_daily_log_consumed_values(self):
@@ -143,6 +222,169 @@ class DailyLogTestCase(APITestCase):
         response = self.client.delete(f'/macros/daily-logs/{self.daily_log.id}/')
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(DailyLog.objects.count(), 0)
+
+
+class LogRecipeTestCase(APITestCase):
+    """Tests for POST /daily-logs/log-recipe/"""
+
+    def setUp(self):
+        self.user = User.objects.create(
+            username='testuser',
+            email='test@test.com',
+            keycloak_id='test-keycloak-id'
+        )
+        self.gram_unit = Unit.objects.create(name='gram', abbreviation='g', is_base_unit=True)
+        self.tbsp_unit = Unit.objects.create(name='tablespoon', abbreviation='tbsp', is_base_unit=False)
+
+        self.product_rice = Product.objects.create(name='Rice', brand='Generic', barcode='111')
+        Nutriments.objects.create(
+            product=self.product_rice,
+            calories=Decimal('130'), protein=Decimal('2.7'),
+            carbohydrates=Decimal('28'), fat=Decimal('0.3'),
+        )
+
+        self.product_oil = Product.objects.create(name='Olive Oil', brand='Generic', barcode='222')
+        Nutriments.objects.create(
+            product=self.product_oil,
+            calories=Decimal('884'), protein=Decimal('0'),
+            carbohydrates=Decimal('0'), fat=Decimal('100'),
+        )
+        # 1 tbsp olive oil = 14g
+        ProductUnitConversion.objects.create(
+            product=self.product_oil, unit=self.tbsp_unit, weight=Decimal('14')
+        )
+
+        self.recipe = Recipe.objects.create(
+            name='Simple Rice', description='Easy rice', cook_time_minutes=20,
+            servings=2, created_by=self.user
+        )
+        # 200g rice
+        self.ingredient_rice = Ingredient.objects.create(
+            amount=Decimal('200'), unit=self.gram_unit, product=self.product_rice
+        )
+        IngredientRecipe.objects.create(
+            ingredient=self.ingredient_rice, recipe=self.recipe, instructions='Cook rice'
+        )
+        # 2 tbsp olive oil
+        self.ingredient_oil = Ingredient.objects.create(
+            amount=Decimal('2'), unit=self.tbsp_unit, product=self.product_oil
+        )
+        IngredientRecipe.objects.create(
+            ingredient=self.ingredient_oil, recipe=self.recipe, instructions='Add oil'
+        )
+
+        self.client = APIClient()
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    @patch('macros.services.get_user_from_request', mock_get_user)
+    def test_log_recipe_creates_daily_logs(self):
+        """Test that logging a recipe creates DailyLog entries for each ingredient"""
+        data = {
+            'recipe_id': self.recipe.id,
+            'servings_consumed': '1',
+            'meal_type': 'lunch',
+            'deduct_from_inventory': False,
+        }
+        response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(len(response.data['data']), 2)
+        self.assertEqual(DailyLog.objects.filter(user=self.user, meal_type='lunch').count(), 2)
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    @patch('macros.services.get_user_from_request', mock_get_user)
+    def test_log_recipe_calculates_amounts_correctly(self):
+        """Test amount calculation: 1 serving out of 2 = ratio 0.5"""
+        data = {
+            'recipe_id': self.recipe.id,
+            'servings_consumed': '1',
+            'meal_type': 'lunch',
+            'deduct_from_inventory': False,
+        }
+        response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        # ratio = 1/2 = 0.5
+        # rice: 200g * 0.5 = 100g
+        rice_log = DailyLog.objects.get(product=self.product_rice)
+        self.assertEqual(rice_log.amount_consumed, Decimal('100.00'))
+
+        # oil: 2 tbsp * 14g/tbsp = 28g, 28g * 0.5 = 14g
+        oil_log = DailyLog.objects.get(product=self.product_oil)
+        self.assertEqual(oil_log.amount_consumed, Decimal('14.00'))
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    @patch('macros.services.get_user_from_request', mock_get_user)
+    def test_log_recipe_with_inventory_deduction(self):
+        """Test that logging a recipe deducts from inventory"""
+        inventory = Inventory.objects.create(name='Pantry', user=self.user)
+        rice_item = InventoryItem.objects.create(
+            inventory=inventory, product=self.product_rice,
+            quantity=Decimal('500'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-12-31'
+        )
+        oil_item = InventoryItem.objects.create(
+            inventory=inventory, product=self.product_oil,
+            quantity=Decimal('100'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-12-31'
+        )
+
+        data = {
+            'recipe_id': self.recipe.id,
+            'servings_consumed': '2',
+            'meal_type': 'dinner',
+            'deduct_from_inventory': True,
+        }
+        response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        # ratio = 2/2 = 1.0
+        # rice: 200g deducted from 500g -> 300g left
+        rice_item.refresh_from_db()
+        self.assertEqual(rice_item.quantity, Decimal('300.00'))
+
+        # oil: 2 tbsp * 14g = 28g deducted from 100g -> 72g left
+        oil_item.refresh_from_db()
+        self.assertEqual(oil_item.quantity, Decimal('72.00'))
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    def test_log_recipe_not_found(self):
+        """Test 404 when recipe doesn't exist"""
+        data = {
+            'recipe_id': 99999,
+            'servings_consumed': '1',
+            'meal_type': 'lunch',
+        }
+        response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.data['error_code'], 'RECIPE_NOT_FOUND')
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    def test_log_recipe_invalid_meal_type(self):
+        """Test validation error for invalid meal type"""
+        data = {
+            'recipe_id': self.recipe.id,
+            'servings_consumed': '1',
+            'meal_type': 'brunch',
+        }
+        response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data['error_code'], 'VALIDATION_ERROR')
+
+    @patch('macros.views.get_user_from_request', mock_get_user)
+    def test_log_recipe_creates_full_day_log(self):
+        """Test that logging a recipe creates FullDayLog for today if not exists"""
+        today = timezone.now().date()
+        self.assertFalse(FullDayLog.objects.filter(user=self.user, date=today).exists())
+
+        data = {
+            'recipe_id': self.recipe.id,
+            'servings_consumed': '1',
+            'meal_type': 'breakfast',
+            'deduct_from_inventory': False,
+        }
+        response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(FullDayLog.objects.filter(user=self.user, date=today).exists())
 
 
 class FullDayLogTestCase(APITestCase):
@@ -231,11 +473,7 @@ class FullDayLogTestCase(APITestCase):
     @patch('macros.views.get_user_from_request', mock_get_user)
     def test_get_from_to_action(self):
         """Test from-to date range endpoint"""
-        # Create another full day log for a different date
-        full_day_log2 = FullDayLog.objects.create(
-            user=self.user,
-            date='2024-01-16'
-        )
+        FullDayLog.objects.create(user=self.user, date='2024-01-16')
         response = self.client.get('/macros/full-daily-log/from/2024-01-14/to/2024-01-17/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('data', response.data)
@@ -314,3 +552,231 @@ class DailyLogModelTestCase(TestCase):
         self.assertEqual(log.consumed_protein, 0)
         self.assertEqual(log.consumed_carbohydrates, 0)
         self.assertEqual(log.consumed_fat, 0)
+
+
+class ServiceTestCase(TestCase):
+    """Tests for macros/services.py functions"""
+
+    def setUp(self):
+        self.user = User.objects.create(
+            username='testuser', email='test@test.com', keycloak_id='test-kc-id'
+        )
+        self.gram_unit = Unit.objects.create(name='gram', abbreviation='g', is_base_unit=True)
+        self.tbsp_unit = Unit.objects.create(name='tablespoon', abbreviation='tbsp', is_base_unit=False)
+        self.product = Product.objects.create(name='Flour', brand='Generic', barcode='333')
+        Nutriments.objects.create(
+            product=self.product,
+            calories=Decimal('364'), protein=Decimal('10'),
+            carbohydrates=Decimal('76'), fat=Decimal('1'),
+        )
+
+    def test_get_ingredient_amount_base_unit(self):
+        """Test that base unit returns raw amount"""
+        ingredient = Ingredient.objects.create(
+            amount=Decimal('250'), unit=self.gram_unit, product=self.product
+        )
+        result = get_ingredient_amount_in_grams(ingredient)
+        self.assertEqual(result, Decimal('250'))
+
+    def test_get_ingredient_amount_with_conversion(self):
+        """Test that non-base unit uses ProductUnitConversion"""
+        ProductUnitConversion.objects.create(
+            product=self.product, unit=self.tbsp_unit, weight=Decimal('8')
+        )
+        ingredient = Ingredient.objects.create(
+            amount=Decimal('3'), unit=self.tbsp_unit, product=self.product
+        )
+        result = get_ingredient_amount_in_grams(ingredient)
+        self.assertEqual(result, Decimal('24'))  # 3 * 8 = 24g
+
+    def test_get_ingredient_amount_no_conversion(self):
+        """Test fallback: non-base unit without conversion returns raw amount"""
+        ingredient = Ingredient.objects.create(
+            amount=Decimal('5'), unit=self.tbsp_unit, product=self.product
+        )
+        result = get_ingredient_amount_in_grams(ingredient)
+        self.assertEqual(result, Decimal('5'))
+
+    def test_get_ingredient_amount_null_unit(self):
+        """Test that null unit returns raw amount"""
+        ingredient = Ingredient.objects.create(
+            amount=Decimal('100'), unit=None, product=self.product
+        )
+        result = get_ingredient_amount_in_grams(ingredient)
+        self.assertEqual(result, Decimal('100'))
+
+    def test_deduct_from_inventory_fefo(self):
+        """Test FEFO deduction: shortest expiry first"""
+        inventory = Inventory.objects.create(name='Pantry', user=self.user)
+        item1 = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('50'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-06-01'
+        )
+        item2 = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('200'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-12-01'
+        )
+
+        deduct_from_inventory(self.user, self.product, Decimal('80'))
+
+        # item1 (50g, earlier expiry) should be fully consumed and deleted
+        self.assertFalse(InventoryItem.objects.filter(id=item1.id).exists())
+        # item2 should have 200 - 30 = 170g remaining
+        item2.refresh_from_db()
+        self.assertEqual(item2.quantity, Decimal('170'))
+
+    def test_deduct_from_inventory_exact_amount(self):
+        """Test deduction of exact inventory amount deletes item"""
+        inventory = Inventory.objects.create(name='Pantry', user=self.user)
+        item = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('100'), unit_of_measure='g', user=self.user,
+        )
+        deduct_from_inventory(self.user, self.product, Decimal('100'))
+        self.assertFalse(InventoryItem.objects.filter(id=item.id).exists())
+
+    def test_deduct_with_preferred_item_cascades(self):
+        """Test that preferred_item_id is used first, then cascades to FEFO"""
+        inventory = Inventory.objects.create(name='Pantry', user=self.user)
+        # Item with later expiry but chosen as preferred
+        preferred = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('30'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-12-01'
+        )
+        # Item with earlier expiry (FEFO would pick this first normally)
+        earlier = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('100'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-06-01'
+        )
+
+        deduct_from_inventory(self.user, self.product, Decimal('50'), preferred_item_id=preferred.id)
+
+        # Preferred (30g) fully consumed -> deleted
+        self.assertFalse(InventoryItem.objects.filter(id=preferred.id).exists())
+        # Remaining 20g cascaded to earlier expiry item: 100 - 20 = 80
+        earlier.refresh_from_db()
+        self.assertEqual(earlier.quantity, Decimal('80'))
+
+    def test_deduct_preferred_item_sufficient(self):
+        """Test that when preferred item has enough, no cascade happens"""
+        inventory = Inventory.objects.create(name='Pantry', user=self.user)
+        preferred = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('200'), unit_of_measure='g', user=self.user,
+        )
+        other = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('100'), unit_of_measure='g', user=self.user,
+        )
+
+        deduct_from_inventory(self.user, self.product, Decimal('50'), preferred_item_id=preferred.id)
+
+        preferred.refresh_from_db()
+        self.assertEqual(preferred.quantity, Decimal('150'))
+        other.refresh_from_db()
+        self.assertEqual(other.quantity, Decimal('100'))  # untouched
+
+    def test_deduct_cascades_across_three_items(self):
+        """Test cascade across 3 items when amount exceeds all individual items"""
+        inventory = Inventory.objects.create(name='Pantry', user=self.user)
+        item1 = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('30'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-03-01'
+        )
+        item2 = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('40'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-06-01'
+        )
+        item3 = InventoryItem.objects.create(
+            inventory=inventory, product=self.product,
+            quantity=Decimal('100'), unit_of_measure='g', user=self.user,
+            expiration_date='2025-12-01'
+        )
+
+        deduct_from_inventory(self.user, self.product, Decimal('90'))
+
+        # item1 (30g) -> deleted
+        self.assertFalse(InventoryItem.objects.filter(id=item1.id).exists())
+        # item2 (40g) -> deleted (30+40=70, remaining 20)
+        self.assertFalse(InventoryItem.objects.filter(id=item2.id).exists())
+        # item3: 100 - 20 = 80
+        item3.refresh_from_db()
+        self.assertEqual(item3.quantity, Decimal('80'))
+
+    def test_log_recipe_as_meal_not_found(self):
+        """Test that non-existent recipe returns error"""
+        logs, error = log_recipe_as_meal(self.user, 99999, Decimal('1'), 'lunch')
+        self.assertIsNone(logs)
+        self.assertEqual(error, 'RECIPE_NOT_FOUND')
+
+    def test_log_recipe_as_meal_creates_logs(self):
+        """Test that log_recipe_as_meal creates correct DailyLog entries"""
+        recipe = Recipe.objects.create(
+            name='Test Recipe', description='Test', cook_time_minutes=10,
+            servings=1, created_by=self.user
+        )
+        ingredient = Ingredient.objects.create(
+            amount=Decimal('100'), unit=self.gram_unit, product=self.product
+        )
+        IngredientRecipe.objects.create(
+            ingredient=ingredient, recipe=recipe, instructions='Mix'
+        )
+
+        logs, error = log_recipe_as_meal(
+            self.user, recipe.id, Decimal('1'), 'dinner', deduct_inventory=False
+        )
+        self.assertIsNone(error)
+        self.assertEqual(len(logs), 1)
+        self.assertEqual(logs[0].amount_consumed, Decimal('100'))
+        self.assertEqual(logs[0].meal_type, 'dinner')
+
+
+class LogRecipeSerializerTestCase(TestCase):
+    """Tests for LogRecipeRequestSerializer"""
+
+    def test_valid_data(self):
+        from macros.serializers import LogRecipeRequestSerializer
+        data = {
+            'recipe_id': 1,
+            'servings_consumed': '2.5',
+            'meal_type': 'lunch',
+            'deduct_from_inventory': True,
+        }
+        serializer = LogRecipeRequestSerializer(data=data)
+        self.assertTrue(serializer.is_valid())
+
+    def test_invalid_meal_type(self):
+        from macros.serializers import LogRecipeRequestSerializer
+        data = {
+            'recipe_id': 1,
+            'servings_consumed': '1',
+            'meal_type': 'brunch',
+        }
+        serializer = LogRecipeRequestSerializer(data=data)
+        self.assertFalse(serializer.is_valid())
+        self.assertIn('meal_type', serializer.errors)
+
+    def test_missing_required_fields(self):
+        from macros.serializers import LogRecipeRequestSerializer
+        serializer = LogRecipeRequestSerializer(data={})
+        self.assertFalse(serializer.is_valid())
+        self.assertIn('recipe_id', serializer.errors)
+        self.assertIn('servings_consumed', serializer.errors)
+        self.assertIn('meal_type', serializer.errors)
+
+    def test_default_deduct_from_inventory(self):
+        from macros.serializers import LogRecipeRequestSerializer
+        data = {
+            'recipe_id': 1,
+            'servings_consumed': '1',
+            'meal_type': 'breakfast',
+        }
+        serializer = LogRecipeRequestSerializer(data=data)
+        self.assertTrue(serializer.is_valid())
+        self.assertTrue(serializer.validated_data['deduct_from_inventory'])

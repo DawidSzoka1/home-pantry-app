@@ -5,13 +5,12 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.response import Response
 
-from macros.serializers import DailyLogSerializer, UserMacroGoalsSerializer, FullDayLogSerializer
+from macros.serializers import DailyLogSerializer, UserMacroGoalsSerializer, FullDayLogSerializer, \
+    LogRecipeRequestSerializer
+from macros.services import get_or_create_today_log, log_recipe_as_meal, deduct_from_inventory
 from users.tools import get_user_from_request
 
 from macros.models import DailyLog, UserMacroGoals, FullDayLog
-
-
-# Create your views here.
 
 
 class DailyLogViewSet(viewsets.ModelViewSet):
@@ -24,6 +23,51 @@ class DailyLogViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = get_user_from_request(self.request)
         return DailyLog.objects.filter(user=user).select_related('product')
+
+    def perform_create(self, serializer):
+        user = get_user_from_request(self.request)
+        full_day_log = get_or_create_today_log(user)
+
+        inventory_item_id = self.request.data.get('inventory_item_id')
+        daily_log = serializer.save(user=user, full_day_log=full_day_log)
+
+        if inventory_item_id:
+            deduct_from_inventory(
+                user=user,
+                product=daily_log.product,
+                amount=daily_log.amount_consumed,
+                preferred_item_id=int(inventory_item_id)
+            )
+
+    @action(detail=False, methods=['POST'], url_path='log-recipe', url_name='log-recipe')
+    def log_recipe(self, request):
+        """Log an entire recipe as a meal, creating DailyLog entries for each ingredient."""
+        serializer = LogRecipeRequestSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response({
+                'error_code': 'VALIDATION_ERROR',
+                'message': serializer.errors
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        user = get_user_from_request(request)
+        data = serializer.validated_data
+
+        logs, error = log_recipe_as_meal(
+            user=user,
+            recipe_id=data['recipe_id'],
+            servings_consumed=data['servings_consumed'],
+            meal_type=data['meal_type'],
+            deduct_inventory=data['deduct_from_inventory']
+        )
+
+        if error == 'RECIPE_NOT_FOUND':
+            return Response({
+                'error_code': 'RECIPE_NOT_FOUND',
+                'message': 'Recipe not found'
+            }, status=status.HTTP_404_NOT_FOUND)
+
+        result_serializer = DailyLogSerializer(logs, many=True, context={'request': request})
+        return Response({'data': result_serializer.data}, status=status.HTTP_201_CREATED)
 
     @action(detail=False, methods=['GET'], url_path=r'by-date/(?P<date>\d{4}-\d{2}-\d{2})', url_name='by-date')
     def get_by_date(self, request, date=None):

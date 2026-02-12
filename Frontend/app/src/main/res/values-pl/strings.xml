@@ -393,6 +393,28 @@
     <string name="ok">OK</string>
     <string name="cancel">Anuluj</string>
     <string name="no_history_data">Brak danych historycznych dla wybranego zakresu</string>
+    <!-- add meal screen strings -->
+    <string name="add_meal_title">Zaloguj posiłek</string>
+    <string name="tab_products">Produkty</string>
+    <string name="tab_recipes">Przepisy</string>
+    <string name="tab_scan">Skanuj</string>
+    <string name="search_products">Szukaj produktów…</string>
+    <string name="search_recipes">Szukaj przepisów…</string>
+    <string name="no_products_found">Nie znaleziono produktów</string>
+    <string name="no_recipes_found">Nie znaleziono przepisów</string>
+    <string name="per_serving">na porcję</string>
+    <string name="servings_consumed">Porcje</string>
+    <string name="nutrition_preview">Podgląd wartości odżywczych</string>
+    <string name="log_meal">Zaloguj posiłek</string>
+    <string name="logging_meal">Logowanie…</string>
+    <string name="meal_logged_success">Posiłek zalogowany pomyślnie</string>
+    <string name="scan_to_add">Zeskanuj kod kreskowy aby dodać produkt</string>
+    <string name="product_not_found">Nie znaleziono produktu</string>
+    <string name="scan_again">Skanuj ponownie</string>
+    <string name="use_this_product">Użyj tego produktu</string>
+    <string name="deduct_from_inventory">Odejmij z magazynu</string>
+    <string name="no_deduction">Nie odejmuj</string>
+    <string name="expires">Wygasa</string>
     <!-- profile strings -->
     <string name="gender">Płeć</string>
     <string name="gender_male">Mężczyzna</string>

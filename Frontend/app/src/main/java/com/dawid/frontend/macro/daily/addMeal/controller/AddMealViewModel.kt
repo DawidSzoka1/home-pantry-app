@@ -1,0 +1,394 @@
+package com.dawid.frontend.macro.daily.addMeal.controller
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.dawid.frontend.global.apiTools.ApiProvider
+import com.dawid.frontend.global.apiTools.handleApiResponse
+import com.dawid.frontend.inventoryItem.controller.ProductDto
+import com.dawid.frontend.inventoryItem.service.InventoryItemService
+import com.dawid.frontend.macro.DailyLogRequest
+import com.dawid.frontend.macro.LogRecipeRequest
+import com.dawid.frontend.macro.MealType
+import com.dawid.frontend.macro.service.MacroService
+import com.dawid.frontend.recipe.Recipe
+import com.dawid.frontend.recipe.service.RecipeService
+import com.dawid.frontend.scanner.service.ProductService
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class AddMealViewModel : ViewModel() {
+
+    lateinit var getString: ((Int) -> String)
+
+    private val _state = MutableStateFlow(AddMealState())
+    val state: StateFlow<AddMealState> = _state.asStateFlow()
+
+    private val macroService = ApiProvider.create<MacroService>()
+    private val productService = ApiProvider.create<ProductService>()
+    private val recipeService = ApiProvider.create<RecipeService>()
+    private val inventoryItemService = ApiProvider.create<InventoryItemService>()
+
+
+    // --- Tab ---
+
+    fun selectTab(tab: AddMealTab) {
+        _state.update { it.copy(activeTab = tab) }
+    }
+
+    // --- Initial Data Loading ---
+
+    fun loadInitialData() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoadingInitialData = true) }
+            val inventoryDeferred = async { loadInventoryProducts() }
+            val recipesDeferred = async { loadAllRecipes() }
+            inventoryDeferred.await()
+            recipesDeferred.await()
+            _state.update { it.copy(isLoadingInitialData = false) }
+        }
+    }
+
+    private suspend fun loadInventoryProducts() {
+        handleApiResponse(
+            call = { inventoryItemService.getAllForMealLog() },
+            onSuccess = { response ->
+                val items = response.results
+                val grouped = items
+                    .filter { it.product != null }
+                    .groupBy { it.product!!.id }
+                    .mapValues { (_, inventoryItems) ->
+                        Pair(inventoryItems.first().product!!, inventoryItems)
+                    }
+                val deduplicatedProducts = grouped.values.map { it.first }
+                _state.update {
+                    it.copy(
+                        inventoryProductMap = grouped,
+                        inventoryProducts = deduplicatedProducts,
+                        filteredProducts = deduplicatedProducts
+                    )
+                }
+            },
+            getString = getString,
+            onError = { error ->
+                _state.update { it.copy(error = error) }
+            }
+        )
+    }
+
+    private suspend fun loadAllRecipes() {
+        handleApiResponse(
+            call = { recipeService.getAllPaginated(pageSize = 200, filters = emptyMap()) },
+            onSuccess = { response ->
+                _state.update {
+                    it.copy(
+                        allRecipes = response.results,
+                        filteredRecipes = response.results
+                    )
+                }
+            },
+            getString = getString,
+            onError = { error ->
+                _state.update { it.copy(error = error) }
+            }
+        )
+    }
+
+    // --- Product Search (local filter only) ---
+
+    fun onProductSearchChanged(query: String) {
+        _state.update { it.copy(productSearchQuery = query) }
+
+        if (query.isBlank()) {
+            _state.update { it.copy(filteredProducts = it.inventoryProducts) }
+            return
+        }
+
+        val queryLower = query.lowercase()
+        val localFiltered = _state.value.inventoryProducts.filter { product ->
+            product.name.lowercase().contains(queryLower) ||
+                    (product.brand?.lowercase()?.contains(queryLower) == true)
+        }
+        _state.update { it.copy(filteredProducts = localFiltered) }
+    }
+
+    // --- Recipe Search (local filter only) ---
+
+    fun onRecipeSearchChanged(query: String) {
+        _state.update { it.copy(recipeSearchQuery = query) }
+
+        if (query.isBlank()) {
+            _state.update { it.copy(filteredRecipes = it.allRecipes) }
+            return
+        }
+
+        val queryLower = query.lowercase()
+        val filtered = _state.value.allRecipes.filter { recipe ->
+            recipe.name.lowercase().contains(queryLower)
+        }
+        _state.update { it.copy(filteredRecipes = filtered) }
+    }
+
+    // --- Selection ---
+
+    fun selectProduct(product: ProductDto) {
+        val nut = product.nutriments
+        val preloadedInstances = _state.value.inventoryProductMap[product.id]?.second
+
+        if (preloadedInstances != null) {
+            val shortestExpiry = preloadedInstances
+                .filter { !it.expirationDate.isNullOrBlank() }
+                .minByOrNull { it.expirationDate!! }
+                ?: preloadedInstances.firstOrNull()
+            _state.update {
+                it.copy(
+                    selection = MealSelection.ProductSelection(product),
+                    showConfirmation = true,
+                    amount = "100",
+                    isLoadingInstances = false,
+                    inventoryInstances = preloadedInstances,
+                    selectedInventoryItemId = shortestExpiry?.id,
+                    previewCalories = nut?.calories ?: 0.0,
+                    previewProtein = nut?.protein ?: 0.0,
+                    previewFat = nut?.fat ?: 0.0,
+                    previewCarbs = nut?.carbohydrates ?: 0.0
+                )
+            }
+        } else {
+            _state.update {
+                it.copy(
+                    selection = MealSelection.ProductSelection(product),
+                    showConfirmation = true,
+                    amount = "100",
+                    isLoadingInstances = true,
+                    inventoryInstances = emptyList(),
+                    selectedInventoryItemId = null,
+                    previewCalories = nut?.calories ?: 0.0,
+                    previewProtein = nut?.protein ?: 0.0,
+                    previewFat = nut?.fat ?: 0.0,
+                    previewCarbs = nut?.carbohydrates ?: 0.0
+                )
+            }
+            loadInventoryInstances(product.id)
+        }
+    }
+
+    fun selectRecipe(recipe: Recipe) {
+        val servings = (recipe.servings ?: 1).coerceAtLeast(1)
+        _state.update {
+            it.copy(
+                selection = MealSelection.RecipeSelection(recipe),
+                showConfirmation = true,
+                amount = "1",
+                inventoryInstances = emptyList(),
+                selectedInventoryItemId = null,
+                isLoadingInstances = false,
+                previewCalories = (recipe.totalCalories ?: 0.0) / servings,
+                previewProtein = (recipe.totalProtein ?: 0.0) / servings,
+                previewFat = (recipe.totalFat ?: 0.0) / servings,
+                previewCarbs = (recipe.totalCarbs ?: 0.0) / servings
+            )
+        }
+    }
+
+    private fun loadInventoryInstances(productId: Int) {
+        viewModelScope.launch {
+            handleApiResponse(
+                call = { productService.getUserProduct(productId) },
+                onSuccess = { response ->
+                    val instances = response.instances
+                    val shortestExpiry = instances
+                        .filter { !it.expirationDate.isNullOrBlank() }
+                        .minByOrNull { it.expirationDate!! }
+                        ?: instances.firstOrNull()
+                    _state.update {
+                        it.copy(
+                            inventoryInstances = instances,
+                            selectedInventoryItemId = shortestExpiry?.id,
+                            isLoadingInstances = false
+                        )
+                    }
+                },
+                getString = getString,
+                onError = {
+                    _state.update {
+                        it.copy(isLoadingInstances = false, inventoryInstances = emptyList())
+                    }
+                }
+            )
+        }
+    }
+
+    // --- Barcode ---
+
+    fun onBarcodeDetected(barcode: String) {
+        if (_state.value.isScanningLookup) return
+        viewModelScope.launch {
+            _state.update { it.copy(isScanningLookup = true, scannerError = null, scannedProduct = null) }
+            handleApiResponse(
+                call = { productService.findByBarcode(barcode) },
+                onSuccess = { response ->
+                    val product = response.product
+                    if (product != null) {
+                        _state.update { it.copy(scannedProduct = product, isScanningLookup = false) }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                isScanningLookup = false,
+                                scannerError = barcode
+                            )
+                        }
+                    }
+                },
+                getString = getString,
+                onError = { error ->
+                    _state.update { it.copy(isScanningLookup = false, scannerError = error) }
+                }
+            )
+        }
+    }
+
+    fun useScannedProduct() {
+        val product = _state.value.scannedProduct ?: return
+        selectProduct(product)
+    }
+
+    fun resetScan() {
+        _state.update { it.copy(scannedProduct = null, scannerError = null, isScanningLookup = false) }
+    }
+
+    // --- Confirmation ---
+
+    fun updateAmount(amount: String) {
+        _state.update { it.copy(amount = amount) }
+        recalculatePreview()
+    }
+
+    fun updateMealType(mealType: MealType) {
+        _state.update { it.copy(selectedMealType = mealType) }
+    }
+
+    fun selectInventoryItem(itemId: Int?) {
+        _state.update { it.copy(selectedInventoryItemId = itemId) }
+    }
+
+    fun dismissConfirmation() {
+        _state.update {
+            it.copy(
+                showConfirmation = false,
+                selection = null,
+                amount = "",
+                inventoryInstances = emptyList(),
+                selectedInventoryItemId = null,
+                previewCalories = 0.0,
+                previewProtein = 0.0,
+                previewFat = 0.0,
+                previewCarbs = 0.0
+            )
+        }
+    }
+
+    private fun recalculatePreview() {
+        val s = _state.value
+        val amountVal = s.amount.toDoubleOrNull() ?: return
+
+        when (val sel = s.selection) {
+            is MealSelection.ProductSelection -> {
+                val nut = sel.product.nutriments ?: return
+                val factor = amountVal / 100.0
+                _state.update {
+                    it.copy(
+                        previewCalories = (nut.calories ?: 0.0) * factor,
+                        previewProtein = (nut.protein ?: 0.0) * factor,
+                        previewFat = (nut.fat ?: 0.0) * factor,
+                        previewCarbs = (nut.carbohydrates ?: 0.0) * factor
+                    )
+                }
+            }
+
+            is MealSelection.RecipeSelection -> {
+                val recipe = sel.recipe
+                val servings = (recipe.servings ?: 1).coerceAtLeast(1)
+                val factor = amountVal / servings
+                _state.update {
+                    it.copy(
+                        previewCalories = (recipe.totalCalories ?: 0.0) * factor,
+                        previewProtein = (recipe.totalProtein ?: 0.0) * factor,
+                        previewFat = (recipe.totalFat ?: 0.0) * factor,
+                        previewCarbs = (recipe.totalCarbs ?: 0.0) * factor
+                    )
+                }
+            }
+
+            null -> {}
+        }
+    }
+
+    // --- Submit ---
+
+    fun submitMeal() {
+        val s = _state.value
+        val amountVal = s.amount.toDoubleOrNull() ?: return
+
+        viewModelScope.launch {
+            _state.update { it.copy(isSubmitting = true, error = null) }
+
+            when (val sel = s.selection) {
+                is MealSelection.ProductSelection -> {
+                    handleApiResponse(
+                        call = {
+                            macroService.createDailyLog(
+                                DailyLogRequest(
+                                    product = sel.product.id,
+                                    amountConsumed = amountVal,
+                                    mealType = s.selectedMealType.value,
+                                    inventoryItemId = s.selectedInventoryItemId
+                                )
+                            )
+                        },
+                        onSuccess = {
+                            _state.update { it.copy(isSubmitting = false, submitSuccess = true) }
+                        },
+                        getString = getString,
+                        onError = { error ->
+                            _state.update { it.copy(isSubmitting = false, error = error) }
+                        }
+                    )
+                }
+
+                is MealSelection.RecipeSelection -> {
+                    handleApiResponse(
+                        call = {
+                            macroService.logRecipe(
+                                LogRecipeRequest(
+                                    recipeId = sel.recipe.id!!,
+                                    servingsConsumed = amountVal,
+                                    mealType = s.selectedMealType.value,
+                                    deductFromInventory = true
+                                )
+                            )
+                        },
+                        onSuccess = {
+                            _state.update { it.copy(isSubmitting = false, submitSuccess = true) }
+                        },
+                        getString = getString,
+                        onError = { error ->
+                            _state.update { it.copy(isSubmitting = false, error = error) }
+                        }
+                    )
+                }
+
+                null -> {
+                    _state.update { it.copy(isSubmitting = false) }
+                }
+            }
+        }
+    }
+
+    fun clearError() {
+        _state.update { it.copy(error = null) }
+    }
+}

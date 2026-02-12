@@ -62,7 +62,8 @@ class RecipeListSerializer(ImageSerializer):
         fields = [
             'id', 'name', 'image', 'description', 'image_url',
             'cook_time_minutes', 'servings', 'difficulty',
-            'category', 'tags', 'total_calories'
+            'category', 'tags', 'total_calories', 'total_protein',
+            'total_carbs', 'total_fat'
         ]
 
 

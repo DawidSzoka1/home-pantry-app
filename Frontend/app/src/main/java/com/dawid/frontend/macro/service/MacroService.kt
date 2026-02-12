@@ -5,6 +5,7 @@ import com.dawid.frontend.macro.DailyLog
 import com.dawid.frontend.macro.DailyLogRequest
 import com.dawid.frontend.macro.DataWrapper
 import com.dawid.frontend.macro.FullDayLog
+import com.dawid.frontend.macro.LogRecipeRequest
 import com.dawid.frontend.macro.UserMacroGoals
 import com.dawid.frontend.macro.UserMacroGoalsRequest
 import retrofit2.Response
@@ -52,6 +53,11 @@ interface MacroService {
     suspend fun deleteDailyLog(
         @Path("id") id: Int
     ): Response<Unit>
+
+    @POST("daily-logs/log-recipe/")
+    suspend fun logRecipe(
+        @Body body: LogRecipeRequest
+    ): Response<DataWrapper<List<DailyLog>>>
 
     // --- Full Day Logs ---
 

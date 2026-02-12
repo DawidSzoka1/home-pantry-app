@@ -21,6 +21,8 @@ class InventoryItemViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == 'list':
+            if self.request.query_params.get('for_meal') == 'true':
+                return serializers.InventoryItemMealSerializer
             return serializers.InventoryItemListSerializer
 
         return serializers.InventoryItemSerializer

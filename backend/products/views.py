@@ -35,8 +35,8 @@ class ProductViewSet(viewsets.ModelViewSet):
         if self.action == 'list':
             return (models.Product.objects.all().select_related('nutriments')
             .prefetch_related(
-                'product_allergens__allergen',
-                'conversions__unit'
+                'allergens__allergen',
+                'productunitconversion_set__unit'
             ))
 
         return models.Product.objects.all()

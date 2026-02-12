@@ -21,7 +21,15 @@ data class Recipe(
     val lastUsedAt: String? = null,
     @SerializedName("image_url")
     val imageUrl: String? = null,
-    val ingredients: List<Ingredient>? = null
+    val ingredients: List<Ingredient>? = null,
+    @SerializedName("total_calories")
+    val totalCalories: Double? = null,
+    @SerializedName("total_protein")
+    val totalProtein: Double? = null,
+    @SerializedName("total_carbs")
+    val totalCarbs: Double? = null,
+    @SerializedName("total_fat")
+    val totalFat: Double? = null
 )
 
 /**

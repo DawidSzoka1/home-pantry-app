@@ -40,6 +40,8 @@ import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
 import com.dawid.frontend.inventoryItem.add.view.InventoryItemAddScreen
 import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
 import com.dawid.frontend.inventoryItem.view.InventoryItemDetailsScreen
+import com.dawid.frontend.macro.daily.addMeal.controller.AddMealViewModel
+import com.dawid.frontend.macro.daily.addMeal.view.AddMealScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
 import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
@@ -158,6 +160,11 @@ fun NavigationStack(
 
         composable(route = Screen.DailyMacro.route) {
             DailyMacroScreen(dailyMacroViewModel, navController)
+        }
+
+        composable(route = Screen.AddMeal.route) {
+            val viewModel: AddMealViewModel = viewModel()
+            AddMealScreen(viewModel, navController, permissionDataStore)
         }
 
         composable(route = Screen.Notification.route) {

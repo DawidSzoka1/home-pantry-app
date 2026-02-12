@@ -49,6 +49,17 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
         dailyMacroViewModel.loadData()
     }
 
+    // Refresh when returning from AddMeal screen
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    LaunchedEffect(Unit) {
+        savedStateHandle?.getStateFlow("meal_added", false)?.collect { added ->
+            if (added) {
+                dailyMacroViewModel.forceRefresh()
+                savedStateHandle["meal_added"] = false
+            }
+        }
+    }
+
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
@@ -155,7 +166,8 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                 dailyMacroUiState = dailyMacroUiState,
                 onPreviousDay = { dailyMacroViewModel.goToPreviousDay() },
                 onNextDay = { dailyMacroViewModel.goToNextDay() },
-                onHistoryClick = { navController.navigate(Screen.MacroHistory.route) }
+                onHistoryClick = { navController.navigate(Screen.MacroHistory.route) },
+                onAddMealClick = { navController.navigate(Screen.AddMeal.route) }
             )
         },
     )
@@ -305,7 +317,8 @@ fun DailyMacroTopBar(
     dailyMacroUiState: DailyMacroState,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
-    onHistoryClick: () -> Unit
+    onHistoryClick: () -> Unit,
+    onAddMealClick: () -> Unit = {}
 ) {
     val dateText = if (dailyMacroUiState.isToday) {
         stringResource(
@@ -352,6 +365,13 @@ fun DailyMacroTopBar(
                         CustomFrontendTheme.colors.textSecondary
                     else
                         CustomFrontendTheme.colors.defaultText
+                )
+            }
+            IconButton(onClick = onAddMealClick) {
+                Icon(
+                    Icons.Outlined.Add,
+                    contentDescription = stringResource(R.string.add_meal),
+                    tint = CustomFrontendTheme.colors.defaultText
                 )
             }
             IconButton(onClick = onHistoryClick) {

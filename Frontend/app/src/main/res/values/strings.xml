@@ -386,6 +386,28 @@
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="no_history_data">No history data for selected range</string>
+    <!-- add meal screen strings -->
+    <string name="add_meal_title">Log a meal</string>
+    <string name="tab_products">Products</string>
+    <string name="tab_recipes">Recipes</string>
+    <string name="tab_scan">Scan</string>
+    <string name="search_products">Search products…</string>
+    <string name="search_recipes">Search recipes…</string>
+    <string name="no_products_found">No products found</string>
+    <string name="no_recipes_found">No recipes found</string>
+    <string name="per_serving">per serving</string>
+    <string name="servings_consumed">Servings</string>
+    <string name="nutrition_preview">Nutrition preview</string>
+    <string name="log_meal">Log meal</string>
+    <string name="logging_meal">Logging…</string>
+    <string name="meal_logged_success">Meal logged successfully</string>
+    <string name="scan_to_add">Scan a barcode to add a product</string>
+    <string name="product_not_found">Product not found</string>
+    <string name="scan_again">Scan again</string>
+    <string name="use_this_product">Use this product</string>
+    <string name="deduct_from_inventory">Deduct from inventory</string>
+    <string name="no_deduction">Don\'t deduct</string>
+    <string name="expires">Expires</string>
     <!-- profile strings -->
     <string name="gender">Gender</string>
     <string name="gender_male">Male</string>

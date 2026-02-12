@@ -24,11 +24,16 @@ class DailyLogSerializer(serializers.ModelSerializer):
     consumed_carbohydrates = serializers.SerializerMethodField()
     consumed_fat = serializers.SerializerMethodField()
     product_details = serializers.SerializerMethodField()
+    inventory_item_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = models.DailyLog
         fields = '__all__'
-        read_only_fields = ('user', 'id')
+        read_only_fields = ('user', 'id', 'full_day_log')
+
+    def create(self, validated_data):
+        validated_data.pop('inventory_item_id', None)
+        return super().create(validated_data)
 
     def get_consumed_calories(self, obj):
         return float(obj.consumed_calories)
@@ -71,3 +76,10 @@ class FullDayLogSerializer(serializers.ModelSerializer):
 
     def get_total_fats(self, obj):
         return sum(log.consumed_fat for log in obj.day_logs.all())
+
+
+class LogRecipeRequestSerializer(serializers.Serializer):
+    recipe_id = serializers.IntegerField()
+    servings_consumed = serializers.DecimalField(max_digits=10, decimal_places=2)
+    meal_type = serializers.ChoiceField(choices=models.DailyLog.MEAL_CHOICES)
+    deduct_from_inventory = serializers.BooleanField(default=True)

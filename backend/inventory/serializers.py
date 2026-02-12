@@ -33,6 +33,18 @@ class InventoryItemSerializer(serializers.ModelSerializer):
         return []
 
 
+class InventoryItemMealSerializer(serializers.ModelSerializer):
+    product = serializers.SerializerMethodField()
+
+    class Meta:
+        model = models.InventoryItem
+        exclude = ('user',)
+
+    def get_product(self, obj):
+        from products.serializers import ProductMealSerializer
+        return ProductMealSerializer(obj.product, many=False).data
+
+
 class InventoryItemListSerializer(serializers.ModelSerializer):
     product = serializers.SerializerMethodField()
 
