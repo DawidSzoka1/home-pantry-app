@@ -17,6 +17,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,15 +95,30 @@ fun SearchBarWithFilter(
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.Search,
-                        contentDescription = null
+                        contentDescription = null,
+                        tint = CustomFrontendTheme.colors.textSecondary
                     )
                 },
-                placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                placeholder = {
+                    Text(
+                        stringResource(R.string.search_placeholder),
+                        color = CustomFrontendTheme.colors.textSecondary
+                    )
+                },
                 modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
+                    focusedTextColor = CustomFrontendTheme.colors.defaultText,
+                    cursorColor = CustomFrontendTheme.colors.accent,
+                    focusedBorderColor = CustomFrontendTheme.colors.accent,
+                    unfocusedBorderColor = CustomFrontendTheme.colors.borderColor,
+                    focusedContainerColor = CustomFrontendTheme.colors.itemCard,
+                    unfocusedContainerColor = CustomFrontendTheme.colors.itemCard
+                )
             )
         }
 

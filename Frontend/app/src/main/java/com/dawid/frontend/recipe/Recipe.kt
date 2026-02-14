@@ -29,7 +29,56 @@ data class Recipe(
     @SerializedName("total_carbs")
     val totalCarbs: Double? = null,
     @SerializedName("total_fat")
-    val totalFat: Double? = null
+    val totalFat: Double? = null,
+    val nutrition: NutritionInfo? = null
+)
+
+data class NutritionInfo(
+    val servings: Int,
+    val total: NutritionValues,
+    @SerializedName("per_serving")
+    val perServing: NutritionValues,
+    val ingredients: List<IngredientNutrition> = emptyList(),
+    @SerializedName("health_score")
+    val healthScore: Int,
+    @SerializedName("health_grade")
+    val healthGrade: String
+)
+
+data class NutritionValues(
+    @SerializedName("weight_grams")
+    val weightGrams: String = "0",
+    val calories: String = "0",
+    val protein: String = "0",
+    val fat: String = "0",
+    @SerializedName("saturated_fat")
+    val saturatedFat: String = "0",
+    val carbohydrates: String = "0",
+    val sugar: String = "0",
+    val fiber: String = "0",
+    val salt: String = "0"
+)
+
+data class IngredientNutrition(
+    @SerializedName("ingredient_id")
+    val ingredientId: Int,
+    @SerializedName("product_id")
+    val productId: Int,
+    @SerializedName("product_name")
+    val productName: String,
+    val amount: String,
+    val unit: String,
+    @SerializedName("weight_grams")
+    val weightGrams: String = "0",
+    val calories: String = "0",
+    val protein: String = "0",
+    val fat: String = "0",
+    @SerializedName("saturated_fat")
+    val saturatedFat: String = "0",
+    val carbohydrates: String = "0",
+    val sugar: String = "0",
+    val fiber: String = "0",
+    val salt: String = "0"
 )
 
 /**

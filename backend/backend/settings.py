@@ -172,6 +172,21 @@ IMAGE_MAX_SIZE = (800, 800)  # Max dimensions for uploaded images
 IMAGE_QUALITY = 85  # JPEG quality (1-100)
 IMAGE_THUMBNAIL_SIZE = (200, 200)  # Thumbnail dimensions
 
+# Email configuration
+EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = env('EMAIL_HOST', default='localhost')
+EMAIL_PORT = env.int('EMAIL_PORT', default=587)
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@homepantry.app')
+
+# Frontend deep link base URL
+FRONTEND_URL = env('FRONTEND_URL', default='homepantry://')
+
+# Password reset token expiry (minutes)
+PASSWORD_RESET_TOKEN_EXPIRY = 15
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

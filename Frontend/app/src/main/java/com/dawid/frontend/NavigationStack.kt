@@ -31,11 +31,15 @@ import com.dawid.frontend.auth.register.view.RegisterScreen
 import com.dawid.frontend.auth.register.controller.RegisterViewModel
 import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.forgotPassword.view.ForgotPasswordScreen
+import com.dawid.frontend.resetPassword.controller.ResetPasswordViewModel
+import com.dawid.frontend.resetPassword.view.ResetPasswordScreen
 import com.dawid.frontend.global.permission.PermissionDataStore
 import com.dawid.frontend.inventory.controller.InventoryAddViewModel
 import com.dawid.frontend.inventory.controller.InventoryDetailsViewModel
+import com.dawid.frontend.inventory.controller.InventoryLogViewModel
 import com.dawid.frontend.inventory.view.InventoryAddScreen
 import com.dawid.frontend.inventory.view.InventoryDetailsScreen
+import com.dawid.frontend.inventory.view.InventoryLogScreen
 import com.dawid.frontend.inventoryItem.add.controller.InventoryItemAddViewModel
 import com.dawid.frontend.inventoryItem.add.view.InventoryItemAddScreen
 import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
@@ -69,11 +73,18 @@ import com.dawid.frontend.openSourceLicenses.view.OpenSourceLicensesScreen
 @Composable
 fun NavigationStack(
     modifier: Modifier = Modifier,
-    permissionDataStore: PermissionDataStore
+    permissionDataStore: PermissionDataStore,
+    deepLinkResetToken: String? = null
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val activity = LocalContext.current as ComponentActivity
+
+    LaunchedEffect(deepLinkResetToken) {
+        deepLinkResetToken?.let { token ->
+            navController.navigate(Screen.ResetPassword.route + "?token=$token")
+        }
+    }
 
     // Activity-scoped ViewModels — persist across navigation, data is not re-fetched
     val inventoryViewModel: InventoryViewModel = viewModel(activity)
@@ -129,6 +140,21 @@ fun NavigationStack(
         composable(route = Screen.ForgotPassword.route) {
             val viewModel: ForgotPasswordViewModel = viewModel()
             ForgotPasswordScreen(viewModel, navController)
+        }
+        composable(
+            route = Screen.ResetPassword.route + "?token={token}",
+            arguments = listOf(navArgument("token") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            })
+        ) { backStackEntry ->
+            val viewModel: ResetPasswordViewModel = viewModel()
+            val token = backStackEntry.arguments?.getString("token")
+            LaunchedEffect(token) {
+                token?.let { viewModel.setToken(it) }
+            }
+            ResetPasswordScreen(viewModel, navController)
         }
         composable(route = Screen.TermOfUse.route) {
             TermsOfUseScreen(navController)
@@ -249,6 +275,10 @@ fun NavigationStack(
         ) {
             val viewModel: InventoryAddViewModel = viewModel()
             InventoryAddScreen(navController = navController, viewModel=viewModel)
+        }
+        composable(route = Screen.InventoryLog.route) {
+            val viewModel: InventoryLogViewModel = viewModel()
+            InventoryLogScreen(viewModel = viewModel, navController = navController)
         }
         composable(
             route = Screen.InventoryDetails.route + "/{inventoryId}",

@@ -4,6 +4,7 @@ from rest_framework import serializers
 from utils.images import compress_image
 from products.serializers import UnitSerializer, ProductListSerializer
 from products.models import Unit
+from .nutrition_service import calculate_recipe_nutrition
 
 
 # ============== RECIPE SERIALIZERS ==============
@@ -22,6 +23,7 @@ class RecipeTagSerializer(serializers.ModelSerializer):
 
 class RecipeSerializer(ImageSerializer):
     ingredients = serializers.SerializerMethodField()
+    nutrition = serializers.SerializerMethodField()
     category = RecipeCategorySerializer(read_only=True)
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=models.RecipeCategory.objects.all(),
@@ -46,6 +48,9 @@ class RecipeSerializer(ImageSerializer):
     def get_ingredients(self, obj):
         ingredients = obj.ingredients.all()
         return IngredientSerializer(ingredients, many=True).data
+
+    def get_nutrition(self, obj):
+        return calculate_recipe_nutrition(obj)
 
     def validate_image(self, value):
         if value:

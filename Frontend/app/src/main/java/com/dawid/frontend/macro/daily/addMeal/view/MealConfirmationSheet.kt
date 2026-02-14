@@ -23,6 +23,7 @@ import com.dawid.frontend.macro.daily.addMeal.controller.AddMealState
 import com.dawid.frontend.macro.daily.addMeal.controller.AddMealViewModel
 import com.dawid.frontend.macro.daily.addMeal.controller.MealSelection
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import androidx.compose.foundation.horizontalScroll
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +63,7 @@ fun MealConfirmationSheet(
 
             // Amount input
             val amountLabel = when (state.selection) {
-                is MealSelection.ProductSelection -> stringResource(R.string.amount_grams)
+                is MealSelection.ProductSelection -> stringResource(R.string.amount_unit_label, state.selectedUnit)
                 is MealSelection.RecipeSelection -> stringResource(R.string.servings_consumed)
                 null -> ""
             }
@@ -83,6 +84,36 @@ fun MealConfirmationSheet(
                     unfocusedLabelColor = CustomFrontendTheme.colors.textSecondary
                 )
             )
+
+            // Unit picker chips (for products with conversions)
+            if (state.selection is MealSelection.ProductSelection && state.availableUnits.size > 1) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.unit_label),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    state.availableUnits.keys.forEach { unit ->
+                        FilterChip(
+                            selected = state.selectedUnit == unit,
+                            onClick = { viewModel.selectUnit(unit) },
+                            label = { Text(unit, fontSize = 13.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CustomFrontendTheme.colors.accent,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -113,6 +144,34 @@ fun MealConfirmationSheet(
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = CustomFrontendTheme.colors.accent,
                             selectedLabelColor = Color.White
+                        )
+                    )
+                }
+            }
+
+            // Deduct from inventory toggle (for recipes)
+            if (state.selection is MealSelection.RecipeSelection) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { viewModel.toggleDeductFromInventory() }
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        stringResource(R.string.deduct_inventory_toggle),
+                        color = CustomFrontendTheme.colors.defaultText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Switch(
+                        checked = state.deductFromInventory,
+                        onCheckedChange = { viewModel.toggleDeductFromInventory() },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = CustomFrontendTheme.colors.accent
                         )
                     )
                 }

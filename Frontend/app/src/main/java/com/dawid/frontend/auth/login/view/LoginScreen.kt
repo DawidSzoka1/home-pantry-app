@@ -44,8 +44,8 @@ import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.genericTextFields.OutlinedPasswordField
 import com.dawid.frontend.global.views.genericTextFields.OutlinedTextFieldWithIcon
 import com.dawid.frontend.auth.login.controller.LoginViewModel
-import com.dawid.frontend.global.views.SuccessMessage
 import com.dawid.frontend.global.views.errorMessages.ErrorBanner
+import com.dawid.frontend.global.views.snackbar.SnackbarManager
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.ErrorColor
 
@@ -58,9 +58,9 @@ fun LoginScreen(
     loginViewModel.getString = { it -> context.getString(it) }
     val loginUiState by loginViewModel.loginState.collectAsState()
     if (loginUiState.success) {
+        SnackbarManager.showMessage(context.getString(R.string.login_success))
         navController.navigate(route = Screen.Home.route)
     }
-    val message = Screen.Args.REGISTER_SUCCESS
 
 
 
@@ -183,14 +183,6 @@ fun LoginScreen(
                 text = stringResource(R.string.app_version_copyright),
                 color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 10.sp
-            )
-        }
-        if (message != "") {
-            SuccessMessage(
-                message = message,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 16.dp)
             )
         }
     }

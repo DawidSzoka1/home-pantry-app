@@ -11,6 +11,7 @@ from . import models
 from . import serializers
 from . import filters
 from .recommendation_service import RecommendationService
+from .nutrition_service import update_recipe_cached_totals
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
@@ -38,7 +39,26 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = get_user_from_request(self.request)
-        serializer.save(created_by=user)
+        recipe = serializer.save(created_by=user)
+        update_recipe_cached_totals(recipe)
+
+    def perform_update(self, serializer):
+        recipe = serializer.save()
+        update_recipe_cached_totals(recipe)
+
+    @action(detail=True, methods=['POST'], url_path='recalculate-nutrition')
+    def recalculate_nutrition(self, request, pk=None):
+        """Recalculate cached nutritional totals from ingredients."""
+        recipe = self.get_object()
+        update_recipe_cached_totals(recipe)
+        recipe.refresh_from_db()
+        return Response({
+            'message': 'Nutrition recalculated',
+            'total_calories': recipe.total_calories,
+            'total_protein': recipe.total_protein,
+            'total_carbs': recipe.total_carbs,
+            'total_fat': recipe.total_fat,
+        })
 
     @action(detail=True, methods=['POST'], url_path='upload-image')
     def upload_image(self, request, pk=None):
@@ -191,6 +211,24 @@ class IngredientViewSet(viewsets.ModelViewSet):
     ordering_fields = ('product__name',)
     ordering = ('amount',)
     search_fields = ['product__name', 'product__brand']
+
+    def _recalculate_related_recipes(self, ingredient):
+        for recipe in ingredient.recipes.all():
+            update_recipe_cached_totals(recipe)
+
+    def perform_create(self, serializer):
+        ingredient = serializer.save()
+        self._recalculate_related_recipes(ingredient)
+
+    def perform_update(self, serializer):
+        ingredient = serializer.save()
+        self._recalculate_related_recipes(ingredient)
+
+    def perform_destroy(self, instance):
+        recipes = list(instance.recipes.all())
+        instance.delete()
+        for recipe in recipes:
+            update_recipe_cached_totals(recipe)
 
 
 class RecipeCategoryViewSet(viewsets.ModelViewSet):

@@ -70,7 +70,9 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
         )
         MenuItem(
             icon = Icons.Outlined.History,
-            label = stringResource(R.string.inventory_history)
+            label = stringResource(R.string.inventory_history),
+            selected = currentRoute == Screen.InventoryLog.route,
+            onClick = { navController.navigate(route = Screen.InventoryLog.route) }
         )
 
         HorizontalDivider(
@@ -116,6 +118,6 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
             color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f)
         )
 
-        DrawerLogout()
+        DrawerLogout(navController)
     }
 }

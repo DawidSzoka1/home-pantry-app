@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -275,12 +276,21 @@ private fun TextFilterItem(
             textValue = newValue
             onValueChanged(newValue.takeIf { it.isNotBlank() })
         },
-        label = { Text(label) },
+        label = { Text(label, color = CustomFrontendTheme.colors.textSecondary) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp),
         singleLine = true,
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(8.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
+            focusedTextColor = CustomFrontendTheme.colors.defaultText,
+            cursorColor = CustomFrontendTheme.colors.accent,
+            focusedBorderColor = CustomFrontendTheme.colors.accent,
+            unfocusedBorderColor = CustomFrontendTheme.colors.borderColor,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent
+        )
     )
 }
 
@@ -300,12 +310,21 @@ private fun NumberFilterItem(
             textValue = newValue.filter { it.isDigit() }
             onValueChanged(textValue.toIntOrNull())
         },
-        label = { Text(label) },
+        label = { Text(label, color = CustomFrontendTheme.colors.textSecondary) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp),
         singleLine = true,
         shape = RoundedCornerShape(8.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
+            focusedTextColor = CustomFrontendTheme.colors.defaultText,
+            cursorColor = CustomFrontendTheme.colors.accent,
+            focusedBorderColor = CustomFrontendTheme.colors.accent,
+            unfocusedBorderColor = CustomFrontendTheme.colors.borderColor,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent
+        )
     )
 }

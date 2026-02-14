@@ -55,3 +55,43 @@ class InventoryItemListSerializer(serializers.ModelSerializer):
     def get_product(self, obj):
         product = ProductListSerializer(obj.product, many=False).data
         return product
+
+
+# ---- Lightweight inline serializers for InventoryLog ----
+
+class _LogProductSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    image_url = serializers.SerializerMethodField()
+
+    def get_image_url(self, obj):
+        if obj.image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            return obj.image.url
+        return None
+
+
+class _LogInventorySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    icon_name = serializers.CharField()
+
+
+class _LogRecipeSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
+class InventoryLogSerializer(serializers.ModelSerializer):
+    product = _LogProductSerializer(read_only=True)
+    inventory = _LogInventorySerializer(read_only=True)
+    recipe = _LogRecipeSerializer(read_only=True)
+
+    class Meta:
+        model = models.InventoryLog
+        fields = (
+            'id', 'change_type', 'product', 'inventory', 'recipe',
+            'quantity_change', 'quantity_after', 'unit_of_measure', 'created_at',
+        )

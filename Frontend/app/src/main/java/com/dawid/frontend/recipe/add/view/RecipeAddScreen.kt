@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.dawid.frontend.global.permission.PermissionDataStore
@@ -24,6 +25,7 @@ import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.global.views.snackbar.SnackbarManager
 import com.dawid.frontend.R
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,9 +47,12 @@ fun RecipeAddScreen(
     var showIngredientDialog by remember { mutableStateOf(false) }
     val recipeAddTitle = stringResource(R.string.recipe_add_title)
 
+    val context = LocalContext.current
+
     // Handle save success - navigate back
     LaunchedEffect(recipeAddUiState.saveSuccess) {
         if (recipeAddUiState.saveSuccess) {
+            SnackbarManager.showMessage(context.getString(R.string.recipe_added_success))
             recipeAddViewModel.resetForm()
             navController.popBackStack()
         }

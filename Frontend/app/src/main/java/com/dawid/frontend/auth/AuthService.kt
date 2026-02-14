@@ -22,8 +22,37 @@ interface AuthService {
 
     @POST("auth/logout/")
     suspend fun logout(): Response<LogoutResponse>
+
+    @POST("auth/change-password/")
+    suspend fun changePassword(@Body body: ChangePasswordRequest): Response<MessageResponse>
+
+    @POST("auth/forgot-password/")
+    suspend fun forgotPassword(@Body body: ForgotPasswordRequest): Response<MessageResponse>
+
+    @POST("auth/reset-password/")
+    suspend fun resetPassword(@Body body: ResetPasswordRequest): Response<MessageResponse>
 }
 
 data class LogoutResponse(
     val message: String?
+)
+
+data class MessageResponse(
+    val message: String?
+)
+
+data class ChangePasswordRequest(
+    val current_password: String,
+    val new_password: String,
+    val new_password_confirm: String
+)
+
+data class ForgotPasswordRequest(
+    val email: String
+)
+
+data class ResetPasswordRequest(
+    val token: String,
+    val new_password: String,
+    val new_password_confirm: String
 )

@@ -75,6 +75,70 @@ class ProfileView(APIView):
         return self.post(request)
 
 
+class ChangePasswordView(APIView):
+    authentication_classes = (UserAuthentication,)
+
+    def post(self, request):
+        user = get_user_from_request(request)
+        data = request.data
+        current_password = data.get('current_password')
+        new_password = data.get('new_password')
+        new_password_confirm = data.get('new_password_confirm')
+
+        if not current_password or not new_password or not new_password_confirm:
+            return Response(
+                {'error_code': 'VALIDATION_ERROR', 'message': 'All fields are required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if new_password != new_password_confirm:
+            from users.exceptions import PasswordMismatch
+            raise PasswordMismatch()
+
+        tools.change_password(user, current_password, new_password)
+        return Response({'message': 'Password changed successfully'}, status=status.HTTP_200_OK)
+
+
+class ForgotPasswordView(APIView):
+    permission_classes = (permissions.AllowAny,)
+    authentication_classes = []
+
+    def post(self, request):
+        email = request.data.get('email')
+        if not email:
+            return Response(
+                {'error_code': 'VALIDATION_ERROR', 'message': 'Email is required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        tools.request_password_reset(email)
+        return Response(
+            {'message': 'If an account with this email exists, a reset link has been sent'},
+            status=status.HTTP_200_OK,
+        )
+
+
+class ResetPasswordView(APIView):
+    permission_classes = (permissions.AllowAny,)
+    authentication_classes = []
+
+    def post(self, request):
+        data = request.data
+        token = data.get('token')
+        new_password = data.get('new_password')
+        new_password_confirm = data.get('new_password_confirm')
+
+        if not token or not new_password or not new_password_confirm:
+            return Response(
+                {'error_code': 'VALIDATION_ERROR', 'message': 'All fields are required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if new_password != new_password_confirm:
+            from users.exceptions import PasswordMismatch
+            raise PasswordMismatch()
+
+        tools.reset_password(token, new_password)
+        return Response({'message': 'Password reset successfully'}, status=status.HTTP_200_OK)
+
+
 class AllTimeStatsView(APIView):
     authentication_classes = (UserAuthentication,)
 

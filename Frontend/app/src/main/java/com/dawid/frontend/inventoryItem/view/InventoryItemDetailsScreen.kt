@@ -47,10 +47,14 @@ import com.dawid.frontend.inventoryItem.controller.InventoryItemDetailsViewModel
 import com.dawid.frontend.inventoryItem.controller.NutrimentsDto
 import com.dawid.frontend.inventoryItem.controller.ProductDto
 import com.dawid.frontend.inventoryItem.controller.getExpiryStatus
+import com.dawid.frontend.macro.MealType
+import com.dawid.frontend.macro.daily.addMeal.view.NutritionPreviewCard
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.ErrorRed
 import com.dawid.frontend.ui.theme.SuccessGreen
 import com.dawid.frontend.ui.theme.WarningOrange
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import org.threeten.bp.LocalDate
 import org.threeten.bp.format.DateTimeFormatter
 import org.threeten.bp.temporal.ChronoUnit
@@ -72,9 +76,18 @@ fun InventoryItemDetailsScreen(
         productId.toIntOrNull()?.let { viewModel.loadProductDetails(it) }
     }
 
-    LaunchedEffect(state.deleteSuccess) {
-        if (state.deleteSuccess) {
-            viewModel.clearDeleteSuccess()
+    // Navigate back when last instance is deleted
+    LaunchedEffect(state.deleteSuccessNoInstances) {
+        if (state.deleteSuccessNoInstances) {
+            viewModel.clearDeleteSuccessNoInstances()
+            navController.popBackStack()
+        }
+    }
+
+    // Close use-product sheet on success
+    LaunchedEffect(state.useProductSuccess) {
+        if (state.useProductSuccess) {
+            viewModel.dismissUseProduct()
         }
     }
 
@@ -107,9 +120,10 @@ fun InventoryItemDetailsScreen(
                 Button(
                     onClick = {
                         val item = itemToDelete!!
+                        val deleteMsg = context.getString(R.string.item_deleted_success)
                         itemToDelete = null
                         productId.toIntOrNull()?.let { pid ->
-                            item.id?.let { viewModel.deleteInstance(it, pid) }
+                            item.id?.let { viewModel.deleteInstance(it, pid, deleteMsg) }
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
@@ -199,11 +213,25 @@ fun InventoryItemDetailsScreen(
         },
         bottomBar = {
             BottomActionBar(
-                CustomFrontendTheme.colors.accent,
-                CustomFrontendTheme.colors.background
+                primaryColor = CustomFrontendTheme.colors.accent,
+                darkBackground = CustomFrontendTheme.colors.background,
+                onUseClick = { viewModel.showUseProduct() }
             )
         }
     )
+
+    // Use product bottom sheet
+    if (state.showUseProductSheet) {
+        UseProductSheet(
+            state = state,
+            onDismiss = { viewModel.dismissUseProduct() },
+            onAmountChange = { viewModel.updateUseProductAmount(it) },
+            onUnitChange = { viewModel.selectUseProductUnit(it) },
+            onMealTypeChange = { viewModel.updateUseProductMealType(it) },
+            onInstanceChange = { viewModel.selectUseProductInstance(it) },
+            onSubmit = { viewModel.submitUseProduct(context.getString(R.string.product_used_success)) }
+        )
+    }
 }
 
 // ─── Product header with image ───────────────────────────────────────────────
@@ -818,7 +846,7 @@ fun MacroItem(value: String, label: String, unit: String, color: Color, modifier
 }
 
 @Composable
-fun BottomActionBar(primaryColor: Color, darkBackground: Color) {
+fun BottomActionBar(primaryColor: Color, darkBackground: Color, onUseClick: () -> Unit = {}) {
     Box(
         modifier = Modifier
             .background(
@@ -843,7 +871,7 @@ fun BottomActionBar(primaryColor: Color, darkBackground: Color) {
                 Text(stringResource(R.string.edit_product), fontWeight = FontWeight.Bold)
             }
             Button(
-                onClick = { },
+                onClick = onUseClick,
                 modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
@@ -878,5 +906,250 @@ private fun formatQuantity(qty: Double): String {
         qty.toLong().toString()
     } else {
         String.format("%.1f", qty)
+    }
+}
+
+// ─── Use Product Sheet ──────────────────────────────────────────────────────
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun UseProductSheet(
+    state: InventoryItemDetailsState,
+    onDismiss: () -> Unit,
+    onAmountChange: (String) -> Unit,
+    onUnitChange: (String) -> Unit,
+    onMealTypeChange: (MealType) -> Unit,
+    onInstanceChange: (Int?) -> Unit,
+    onSubmit: () -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = CustomFrontendTheme.colors.itemCard,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = CustomFrontendTheme.colors.textSecondary) }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            // Header
+            Text(
+                text = state.product?.name ?: "",
+                color = CustomFrontendTheme.colors.defaultText,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                maxLines = 2
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Amount input
+            OutlinedTextField(
+                value = state.useProductAmount,
+                onValueChange = onAmountChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.amount_unit_label, state.useProductUnit)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = CustomFrontendTheme.colors.accent,
+                    unfocusedBorderColor = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.3f),
+                    focusedTextColor = CustomFrontendTheme.colors.defaultText,
+                    unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
+                    focusedLabelColor = CustomFrontendTheme.colors.accent,
+                    unfocusedLabelColor = CustomFrontendTheme.colors.textSecondary
+                )
+            )
+
+            // Unit picker
+            if (state.useProductAvailableUnits.size > 1) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.unit_label),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    state.useProductAvailableUnits.keys.forEach { unit ->
+                        FilterChip(
+                            selected = state.useProductUnit == unit,
+                            onClick = { onUnitChange(unit) },
+                            label = { Text(unit, fontSize = 13.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CustomFrontendTheme.colors.accent,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Meal type selector
+            Text(
+                stringResource(R.string.select_meal_type),
+                color = CustomFrontendTheme.colors.defaultText,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MealType.entries.forEach { mealType ->
+                    val label = when (mealType) {
+                        MealType.BREAKFAST -> stringResource(R.string.meal_breakfast)
+                        MealType.LUNCH -> stringResource(R.string.meal_lunch)
+                        MealType.DINNER -> stringResource(R.string.meal_dinner)
+                        MealType.SNACK -> stringResource(R.string.meal_snack)
+                    }
+                    FilterChip(
+                        selected = state.useProductMealType == mealType,
+                        onClick = { onMealTypeChange(mealType) },
+                        label = { Text(label, fontSize = 12.sp) },
+                        modifier = Modifier.weight(1f),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = CustomFrontendTheme.colors.accent,
+                            selectedLabelColor = Color.White
+                        )
+                    )
+                }
+            }
+
+            // Inventory instance selector
+            if (state.instances.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.deduct_from_inventory),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // No deduction option
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onInstanceChange(null) }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = state.useProductSelectedInstanceId == null,
+                        onClick = { onInstanceChange(null) },
+                        colors = RadioButtonDefaults.colors(
+                            selectedColor = CustomFrontendTheme.colors.accent
+                        )
+                    )
+                    Text(
+                        stringResource(R.string.no_deduction),
+                        color = CustomFrontendTheme.colors.textSecondary,
+                        fontSize = 14.sp
+                    )
+                }
+
+                state.instances.forEach { item ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onInstanceChange(item.id) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = state.useProductSelectedInstanceId == item.id,
+                            onClick = { onInstanceChange(item.id) },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = CustomFrontendTheme.colors.accent
+                            )
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "${formatQuantity(item.quantity)} ${item.unitOfMeasure ?: "g"}",
+                                color = CustomFrontendTheme.colors.defaultText,
+                                fontSize = 14.sp
+                            )
+                            if (!item.expirationDate.isNullOrBlank()) {
+                                Text(
+                                    "${stringResource(R.string.expires)}: ${formatDateDisplay(item.expirationDate)}",
+                                    color = CustomFrontendTheme.colors.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Nutrition preview
+            Text(
+                stringResource(R.string.nutrition_preview),
+                color = CustomFrontendTheme.colors.defaultText,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            NutritionPreviewCard(
+                calories = state.useProductPreviewCalories,
+                protein = state.useProductPreviewProtein,
+                fat = state.useProductPreviewFat,
+                carbs = state.useProductPreviewCarbs
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Submit button
+            Button(
+                onClick = onSubmit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                enabled = !state.isUseProductSubmitting && state.useProductAmount.toDoubleOrNull() != null && (state.useProductAmount.toDoubleOrNull() ?: 0.0) > 0,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.accent
+                )
+            ) {
+                if (state.isUseProductSubmitting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.logging_meal))
+                } else {
+                    Text(
+                        stringResource(R.string.log_meal),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            // Error
+            state.error?.let { error ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = error,
+                    color = ErrorRed,
+                    fontSize = 13.sp
+                )
+            }
+        }
     }
 }

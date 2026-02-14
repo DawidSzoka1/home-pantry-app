@@ -26,6 +26,13 @@ object ErrorMapper {
         "INVALID_TOKEN" -> R.string.error_invalid_token
         "INVALID_USER" -> R.string.error_invalid_user
 
+        // Password management errors
+        "INVALID_CURRENT_PASSWORD" -> R.string.error_invalid_current_password
+        "KEYCLOAK_PASSWORD_CHANGE_FAILED" -> R.string.error_password_change_failed
+        "INVALID_RESET_TOKEN" -> R.string.error_invalid_reset_token
+        "RESET_TOKEN_EXPIRED" -> R.string.error_reset_token_expired
+        "EMAIL_SEND_FAILED" -> R.string.error_email_send_failed
+
         // Keycloak errors
         "KEYCLOAK_UNAVAILABLE" -> R.string.error_keycloak_unavailable
         "KEYCLOAK_USER_CREATION_FAILED" -> R.string.error_keycloak_user_creation_failed

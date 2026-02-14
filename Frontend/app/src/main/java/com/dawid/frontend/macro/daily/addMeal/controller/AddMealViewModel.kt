@@ -138,6 +138,16 @@ class AddMealViewModel : ViewModel() {
         val nut = product.nutriments
         val preloadedInstances = _state.value.inventoryProductMap[product.id]?.second
 
+        // Build available units: always include "g" + conversions from product
+        val units = buildMap {
+            put("g", 1.0)
+            product.conversions?.forEach { (name, gramsPerUnit) ->
+                // Use lowercase abbreviation for display
+                val abbr = unitNameToAbbreviation(name)
+                put(abbr, gramsPerUnit)
+            }
+        }
+
         if (preloadedInstances != null) {
             val shortestExpiry = preloadedInstances
                 .filter { !it.expirationDate.isNullOrBlank() }
@@ -148,6 +158,8 @@ class AddMealViewModel : ViewModel() {
                     selection = MealSelection.ProductSelection(product),
                     showConfirmation = true,
                     amount = "100",
+                    selectedUnit = "g",
+                    availableUnits = units,
                     isLoadingInstances = false,
                     inventoryInstances = preloadedInstances,
                     selectedInventoryItemId = shortestExpiry?.id,
@@ -163,6 +175,8 @@ class AddMealViewModel : ViewModel() {
                     selection = MealSelection.ProductSelection(product),
                     showConfirmation = true,
                     amount = "100",
+                    selectedUnit = "g",
+                    availableUnits = units,
                     isLoadingInstances = true,
                     inventoryInstances = emptyList(),
                     selectedInventoryItemId = null,
@@ -174,6 +188,19 @@ class AddMealViewModel : ViewModel() {
             }
             loadInventoryInstances(product.id)
         }
+    }
+
+    private fun unitNameToAbbreviation(name: String): String = when (name.lowercase()) {
+        "kilogram" -> "kg"
+        "sztuka" -> "szt"
+        "mililitr" -> "ml"
+        "litr" -> "l"
+        "opakowanie" -> "op"
+        "łyżka" -> "łyżka"
+        "łyżeczka" -> "łyżeczka"
+        "szklanka" -> "szkl"
+        "plaster" -> "plaster"
+        else -> name.lowercase()
     }
 
     fun selectRecipe(recipe: Recipe) {
@@ -271,6 +298,15 @@ class AddMealViewModel : ViewModel() {
         _state.update { it.copy(selectedMealType = mealType) }
     }
 
+    fun selectUnit(unit: String) {
+        _state.update { it.copy(selectedUnit = unit) }
+        recalculatePreview()
+    }
+
+    fun toggleDeductFromInventory() {
+        _state.update { it.copy(deductFromInventory = !it.deductFromInventory) }
+    }
+
     fun selectInventoryItem(itemId: Int?) {
         _state.update { it.copy(selectedInventoryItemId = itemId) }
     }
@@ -281,6 +317,9 @@ class AddMealViewModel : ViewModel() {
                 showConfirmation = false,
                 selection = null,
                 amount = "",
+                selectedUnit = "g",
+                availableUnits = emptyMap(),
+                deductFromInventory = true,
                 inventoryInstances = emptyList(),
                 selectedInventoryItemId = null,
                 previewCalories = 0.0,
@@ -298,7 +337,9 @@ class AddMealViewModel : ViewModel() {
         when (val sel = s.selection) {
             is MealSelection.ProductSelection -> {
                 val nut = sel.product.nutriments ?: return
-                val factor = amountVal / 100.0
+                val gramsPerUnit = s.availableUnits[s.selectedUnit] ?: 1.0
+                val amountInGrams = amountVal * gramsPerUnit
+                val factor = amountInGrams / 100.0
                 _state.update {
                     it.copy(
                         previewCalories = (nut.calories ?: 0.0) * factor,
@@ -338,12 +379,15 @@ class AddMealViewModel : ViewModel() {
 
             when (val sel = s.selection) {
                 is MealSelection.ProductSelection -> {
+                    // Convert to grams using the selected unit
+                    val gramsPerUnit = s.availableUnits[s.selectedUnit] ?: 1.0
+                    val amountInGrams = amountVal * gramsPerUnit
                     handleApiResponse(
                         call = {
                             macroService.createDailyLog(
                                 DailyLogRequest(
                                     product = sel.product.id,
-                                    amountConsumed = amountVal,
+                                    amountConsumed = amountInGrams,
                                     mealType = s.selectedMealType.value,
                                     inventoryItemId = s.selectedInventoryItemId
                                 )
@@ -367,7 +411,7 @@ class AddMealViewModel : ViewModel() {
                                     recipeId = sel.recipe.id!!,
                                     servingsConsumed = amountVal,
                                     mealType = s.selectedMealType.value,
-                                    deductFromInventory = true
+                                    deductFromInventory = s.deductFromInventory
                                 )
                             )
                         },

@@ -31,6 +31,7 @@ import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.inventory.controller.InventoryAddViewModel
 import com.dawid.frontend.inventory.controller.InventoryViewModel
+import com.dawid.frontend.global.views.snackbar.SnackbarManager
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.R
 import androidx.compose.ui.res.stringResource
@@ -164,6 +165,7 @@ fun InventoryAddScreen(
         bottomBar = {
             AddBottomBar(title = if (uiState.isLoading) stringResource(R.string.saving) else stringResource(R.string.save_warehouse)) {
                 viewModel.saveInventory {
+                    SnackbarManager.showMessage(context.getString(R.string.warehouse_added_success))
                     navController.previousBackStackEntry
                         ?.savedStateHandle
                         ?.set("refresh_inventory", true)

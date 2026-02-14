@@ -64,7 +64,10 @@
     <string name="enter_current_password">Wprowadź obecne hasło</string>
     <string name="enter_new_password">Wprowadź nowe hasło</string>
     <string name="enter_confirm_new_password">Potwierdź nowe hasło</string>
-    <string name="logout">Wygloguj się</string>
+    <string name="logout">Wyloguj się</string>
+    <string name="logout_confirm">Czy na pewno chcesz się wylogować?</string>
+    <string name="yes">Tak</string>
+    <string name="no">Nie</string>
     <string name="manage_privacy">Zarządzanie prywatnością</string>
     <string name="welcome_back">Witaj z powrotem!!!</string>
     <string name="login_to_continue">Zaloguje się, aby kontunować</string>
@@ -181,6 +184,24 @@
     <string name="daily_macro">Dzienne Makro</string>
     <string name="macro_history">Historia Makro</string>
     <string name="inventory_history">Historia Magazynu</string>
+    <!-- inventory log strings -->
+    <string name="inventory_log_empty">Brak historii magazynu</string>
+    <string name="inventory_log_empty_desc">Zmiany w magazynie pojawią się tutaj</string>
+    <string name="log_type_added">Dodano</string>
+    <string name="log_type_removed">Usunięto</string>
+    <string name="log_type_increased">Zwiększono</string>
+    <string name="log_type_decreased">Zmniejszono</string>
+    <string name="log_type_recipe_used">Użyto w przepisie</string>
+    <string name="log_added_desc">Dodano %1$s%2$s %3$s do %4$s</string>
+    <string name="log_removed_desc">Usunięto %1$s z %2$s</string>
+    <string name="log_increased_desc">Zwiększono %1$s o %2$s%3$s</string>
+    <string name="log_decreased_desc">Użyto %1$s%2$s %3$s</string>
+    <string name="log_recipe_used_desc">Użyto %1$s%2$s %3$s do %4$s</string>
+    <string name="log_quantity_after">Pozostało: %1$s%2$s</string>
+    <string name="log_item_depleted">Produkt wyczerpany</string>
+    <string name="filter_change_type">Typ zmiany</string>
+    <string name="sort_newest">Od najnowszych</string>
+    <string name="sort_oldest">Od najstarszych</string>
     <!-- daily macro strings  -->
     <string name="set_daily_goals">Ustaw dzienne cele</string>
     <string name="kcal_daily">Kalorie dzienne</string>
@@ -272,6 +293,20 @@
     <string name="error_refresh_token_invalid">Token odświeżania jest nieprawidłowy</string>
     <string name="error_unknown">Wystąpił nieoczekiwany błąd</string>
     <string name="error_validation">Błąd walidacji</string>
+    <string name="error_invalid_current_password">Obecne hasło jest nieprawidłowe</string>
+    <string name="error_password_change_failed">Nie udało się zmienić hasła</string>
+    <string name="error_invalid_reset_token">Nieprawidłowy lub już użyty token resetowania</string>
+    <string name="error_reset_token_expired">Token resetowania wygasł, poproś o nowy</string>
+    <string name="error_email_send_failed">Nie udało się wysłać e-maila</string>
+    <!-- password management strings -->
+    <string name="password_changed_success">Hasło zostało zmienione</string>
+    <string name="password_reset_success">Hasło zostało zresetowane</string>
+    <string name="forgot_password_email_sent">Jeśli konto z tym adresem e-mail istnieje, link do resetowania został wysłany</string>
+    <string name="reset_password">Resetuj hasło</string>
+    <string name="reset_token">Token resetowania</string>
+    <string name="enter_reset_token">Wprowadź token resetowania z e-maila</string>
+    <string name="reset_password_desc">Wprowadź token z e-maila i ustaw nowe hasło.</string>
+    <string name="password_requirements">Hasło musi zawierać co najmniej 8 znaków, jedną wielką literę, jedną małą literę i jedną cyfrę.</string>
     <!-- common strings -->
     <string name="back">Wstecz</string>
     <string name="app_version">Wersja aplikacji 1.0.0</string>
@@ -449,6 +484,26 @@
     <string name="details_allergens">Alergeny</string>
     <string name="allergens_no_info">Brak informacji o alergenach</string>
     <string name="details_units">Przeliczniki jednostek</string>
+    <!-- recipe nutrition strings -->
+    <string name="nutrition_per_serving">Wartości odżywcze na porcję</string>
+    <string name="health_score_label">Ocena zdrowotna</string>
+    <string name="saturated_fat_label">Tł. nasycone</string>
+    <string name="salt_label">Sól</string>
+    <string name="ingredient_nutrition">Składniki - wartości odżywcze</string>
+    <!-- cook recipe strings -->
+    <string name="cook_recipe">Ugotuj przepis</string>
+    <string name="cooking_recipe">Gotowanie…</string>
+    <string name="use_recipe_servings">Ile porcji?</string>
+    <string name="deduct_inventory_toggle">Odejmij składniki z magazynu</string>
+    <string name="unit_label">Jednostka</string>
+    <string name="recipe_logged">Przepis został zalogowany</string>
+    <string name="amount_unit_label">Ilość (%s)</string>
+    <string name="product_used_success">Produkt zalogowany pomyślnie</string>
+    <string name="item_deleted_success">Produkt usunięty pomyślnie</string>
+    <string name="warehouse_added_success">Magazyn dodany pomyślnie</string>
+    <string name="recipe_added_success">Przepis dodany pomyślnie</string>
+    <string name="login_success">Zalogowano pomyślnie</string>
+    <string name="logout_success">Wylogowano pomyślnie</string>
     <!-- support strings -->
     <string name="support_my_questions">Moje pytania</string>
     <string name="support_view_questions">Zobacz moje pytania</string>

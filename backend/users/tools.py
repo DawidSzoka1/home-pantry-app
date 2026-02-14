@@ -1,4 +1,7 @@
+import logging
+
 import jwt
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from jwt import PyJWKClient
@@ -6,9 +9,13 @@ from jwt import PyJWKClient
 from users.exceptions import (
     PasswordMismatch, UsernameTaken, EmailTaken, UserDoesNotExist,
     UsernameEmpty, PasswordEmpty, TokenMissing, InvalidTokenHeader,
-    TokenExpired, InvalidToken, KeycloakUnavailable, InvalidUser
+    TokenExpired, InvalidToken, KeycloakUnavailable, InvalidUser,
+    InvalidCurrentPassword, InvalidResetToken, ResetTokenExpired, EmailSendFailed
 )
+from utils.email import send_templated_email
 from .keycloak_global_objects import KEYCLOAK_ADMIN, KEYCLOAK_USER, JWKS_URL
+
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 jwks_client = PyJWKClient(JWKS_URL)
@@ -135,3 +142,76 @@ def logout_user(user):
     """
     admin_token = KEYCLOAK_ADMIN.admin_token()
     KEYCLOAK_USER.logout(user, admin_token)
+
+
+def change_password(user, current_password, new_password):
+    """
+    Change an authenticated user's password.
+    Verifies the current password via Keycloak login, then updates to the new one.
+    """
+    from users.exceptions import InvalidCredentials
+    try:
+        KEYCLOAK_USER.login(user.username, current_password)
+    except InvalidCredentials:
+        raise InvalidCurrentPassword()
+    KEYCLOAK_ADMIN.change_user_password(user.keycloak_id, new_password)
+
+
+def request_password_reset(email):
+    """
+    Generate a password reset token and send a reset email.
+    Always returns successfully to prevent email enumeration.
+    """
+    from users.models import PasswordResetToken
+
+    try:
+        user = User.objects.get(email=email)
+    except User.DoesNotExist:
+        return
+
+    PasswordResetToken.objects.filter(user=user, used=False).update(used=True)
+
+    reset_token = PasswordResetToken.objects.create(user=user)
+
+    frontend_url = getattr(settings, 'FRONTEND_URL', 'homepantry://')
+    reset_url = f"{frontend_url}reset-password?token={reset_token.token}"
+
+    try:
+        send_templated_email(
+            to=user.email,
+            subject='Home Pantry - Password Reset',
+            template_name='emails/password_reset.html',
+            context={
+                'username': user.username,
+                'token': str(reset_token.token),
+                'reset_url': reset_url,
+                'expiry_minutes': settings.PASSWORD_RESET_TOKEN_EXPIRY,
+            },
+        )
+    except Exception:
+        logger.exception("Failed to send password reset email to %s", email)
+        raise EmailSendFailed()
+
+
+def reset_password(token_str, new_password):
+    """
+    Reset a user's password using a valid reset token.
+    """
+    from users.models import PasswordResetToken
+
+    try:
+        reset_token = PasswordResetToken.objects.select_related('user').get(token=token_str)
+    except PasswordResetToken.DoesNotExist:
+        raise InvalidResetToken()
+
+    if reset_token.used:
+        raise InvalidResetToken()
+
+    from django.utils import timezone
+    if timezone.now() >= reset_token.expires_at:
+        raise ResetTokenExpired()
+
+    KEYCLOAK_ADMIN.change_user_password(reset_token.user.keycloak_id, new_password)
+
+    reset_token.used = True
+    reset_token.save(update_fields=['used'])

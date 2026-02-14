@@ -49,6 +49,9 @@ data class AddMealState(
     // Confirmation fields
     val amount: String = "",
     val selectedMealType: MealType = MealType.SNACK,
+    val selectedUnit: String = "g",
+    val availableUnits: Map<String, Double> = emptyMap(),
+    val deductFromInventory: Boolean = true,
 
     // Inventory deduction
     val inventoryInstances: List<InventoryItem> = emptyList(),

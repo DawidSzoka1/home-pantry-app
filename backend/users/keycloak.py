@@ -3,7 +3,7 @@ import requests
 
 from users.exceptions import (
     InvalidCredentials, UnknownError, KeycloakUserCreationFailed,
-    KeycloakLogoutFailed, RefreshTokenInvalid
+    KeycloakLogoutFailed, RefreshTokenInvalid, KeycloakPasswordChangeFailed
 )
 
 
@@ -90,6 +90,28 @@ class KeycloakAdmin(KeycloakSettings):
                 raise KeycloakUserCreationFailed()
         user_id = response.headers['location'].split('/')[-1]
         return user_id
+
+    def change_user_password(self, keycloak_user_id, new_password):
+        """Update a user's password via the Keycloak Admin API."""
+        url = f'{self.server_url}admin/realms/{self.realm_name}/users/{keycloak_user_id}'
+        payload = {
+            'credentials': [{
+                'type': 'password',
+                'value': new_password,
+                'temporary': False,
+            }]
+        }
+        admin_token = self.admin_token()
+        response = requests.put(
+            url,
+            data=json.dumps(payload),
+            headers={
+                'Authorization': f'Bearer {admin_token}',
+                'Content-Type': 'application/json',
+            }
+        )
+        if response.status_code != 204:
+            raise KeycloakPasswordChangeFailed()
 
 
 class KeycloakUser(KeycloakSettings):

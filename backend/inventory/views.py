@@ -1,15 +1,12 @@
-from django.shortcuts import render
-
-from . import models
-from rest_framework import status, viewsets
+from rest_framework import viewsets
+from rest_framework.mixins import ListModelMixin, RetrieveModelMixin
 from django_filters.rest_framework import DjangoFilterBackend
-from users.tools import get_user_from_request
 from rest_framework.filters import OrderingFilter, SearchFilter
-from . import serializers
-from . import filters
 
+from . import models, serializers, filters
+from .services import log_inventory_change
+from users.tools import get_user_from_request
 
-# Create your views here.
 
 class InventoryItemViewSet(viewsets.ModelViewSet):
     queryset = models.InventoryItem.objects.all().select_related('product', 'inventory')
@@ -33,7 +30,46 @@ class InventoryItemViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = get_user_from_request(self.request)
-        serializer.save(user=user)
+        item = serializer.save(user=user)
+        log_inventory_change(
+            user=user,
+            product=item.product,
+            inventory=item.inventory,
+            change_type='ADDED',
+            quantity_change=item.quantity,
+            quantity_after=item.quantity,
+            unit_of_measure=item.unit_of_measure,
+        )
+
+    def perform_update(self, serializer):
+        old_quantity = serializer.instance.quantity
+        item = serializer.save()
+        new_quantity = item.quantity
+
+        if new_quantity != old_quantity:
+            diff = new_quantity - old_quantity
+            change_type = 'INCREASED' if diff > 0 else 'DECREASED'
+            log_inventory_change(
+                user=item.user,
+                product=item.product,
+                inventory=item.inventory,
+                change_type=change_type,
+                quantity_change=abs(diff),
+                quantity_after=new_quantity,
+                unit_of_measure=item.unit_of_measure,
+            )
+
+    def perform_destroy(self, instance):
+        log_inventory_change(
+            user=instance.user,
+            product=instance.product,
+            inventory=instance.inventory,
+            change_type='REMOVED',
+            quantity_change=instance.quantity,
+            quantity_after=None,
+            unit_of_measure=instance.unit_of_measure,
+        )
+        instance.delete()
 
 
 class InventoryViewSet(viewsets.ModelViewSet):
@@ -52,3 +88,19 @@ class InventoryViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         user = get_user_from_request(self.request)
         serializer.save(user=user)
+
+
+class InventoryLogViewSet(ListModelMixin, RetrieveModelMixin, viewsets.GenericViewSet):
+    """Read-only viewset for inventory change history."""
+    queryset = models.InventoryLog.objects.all().select_related(
+        'product', 'inventory', 'recipe'
+    )
+    serializer_class = serializers.InventoryLogSerializer
+    filter_backends = (DjangoFilterBackend, OrderingFilter)
+    filterset_class = filters.InventoryLogFilter
+    ordering_fields = ('created_at',)
+    ordering = ('-created_at',)
+
+    def get_queryset(self):
+        user = get_user_from_request(self.request)
+        return super().get_queryset().filter(user=user)

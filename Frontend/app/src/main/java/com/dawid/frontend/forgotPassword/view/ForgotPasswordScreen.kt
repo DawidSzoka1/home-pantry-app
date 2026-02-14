@@ -16,15 +16,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -32,6 +32,8 @@ import com.dawid.frontend.forgotPassword.controller.ForgotPasswordViewModel
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.R
 import com.dawid.frontend.Screen
+import com.dawid.frontend.global.views.SuccessMessage
+import com.dawid.frontend.global.views.errorMessages.ErrorBanner
 import com.dawid.frontend.global.views.genericTextFields.OutlinedTextFieldWithIcon
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
@@ -43,7 +45,16 @@ fun ForgotPasswordScreen(
     forgotPasswordViewModel: ForgotPasswordViewModel,
     navController: NavController
 ) {
-    val forgotPasswordState by forgotPasswordViewModel.forgotPasswordState.collectAsState()
+    val context = LocalContext.current
+    forgotPasswordViewModel.getString = { context.getString(it) }
+    val state by forgotPasswordViewModel.forgotPasswordState.collectAsState()
+
+    LaunchedEffect(state.success) {
+        if (state.success) {
+            kotlinx.coroutines.delay(2000)
+            navController.navigate(Screen.ResetPassword.route)
+        }
+    }
 
     BaseScreen(
         primaryScreenName = "",
@@ -57,8 +68,7 @@ fun ForgotPasswordScreen(
                 color = CustomFrontendTheme.colors.background
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -80,16 +90,20 @@ fun ForgotPasswordScreen(
 
                         Spacer(modifier = Modifier.height(32.dp))
 
+                        if (!state.error.isNullOrEmpty()) {
+                            ErrorBanner(message = state.error!!)
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+
                         OutlinedTextFieldWithIcon(
-                            value = forgotPasswordState.email,
+                            value = state.email,
                             onValueChange = { forgotPasswordViewModel.onEmailChange(it) },
                             label = stringResource(R.string.e_mail),
                             placeholder = stringResource(R.string.put_email),
                             icon = Icons.Default.Email,
-                            isError = !forgotPasswordState.error.isNullOrEmpty(),
-                            errorMessage = forgotPasswordState.error
+                            isError = !state.error.isNullOrEmpty(),
+                            errorMessage = null
                         )
-
 
                         Spacer(modifier = Modifier.height(48.dp))
 
@@ -100,6 +114,7 @@ fun ForgotPasswordScreen(
                                 contentColor = WhiteText
                             ),
                             shape = RoundedCornerShape(12.dp),
+                            enabled = !state.isLoading,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp)
@@ -113,9 +128,16 @@ fun ForgotPasswordScreen(
                         }
 
                         Spacer(modifier = Modifier.height(48.dp))
-
                     }
 
+                    if (state.success) {
+                        SuccessMessage(
+                            message = stringResource(R.string.forgot_password_email_sent),
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 16.dp)
+                        )
+                    }
                 }
             }
         },
@@ -127,6 +149,4 @@ fun ForgotPasswordScreen(
         },
         bottomBar = {}
     )
-
-
 }

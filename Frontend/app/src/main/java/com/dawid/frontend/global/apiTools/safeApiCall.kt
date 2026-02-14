@@ -19,7 +19,9 @@ suspend fun <T> safeApiCall(call: suspend () -> Response<T>): Resource<T> {
         if (body != null) {
             return Resource.Success(body)
         }
-        return Resource.Error(ApiError.unknown(response.code()))
+        // Handle successful responses with no body (e.g. 204 No Content from DELETE)
+        @Suppress("UNCHECKED_CAST")
+        return Resource.Success(Unit as T)
     } catch (e: IOException) {
         Log.e("API ERROR", "Network error: ${e.message}")
         return Resource.NetworkError
