@@ -24,6 +24,7 @@ class RecipeTagSerializer(serializers.ModelSerializer):
 class RecipeSerializer(ImageSerializer):
     ingredients = serializers.SerializerMethodField()
     nutrition = serializers.SerializerMethodField()
+    availability = serializers.SerializerMethodField()
     category = RecipeCategorySerializer(read_only=True)
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=models.RecipeCategory.objects.all(),
@@ -47,10 +48,20 @@ class RecipeSerializer(ImageSerializer):
 
     def get_ingredients(self, obj):
         ingredients = obj.ingredients.all()
-        return IngredientSerializer(ingredients, many=True).data
+        return IngredientSerializer(ingredients, many=True, context=self.context).data
 
     def get_nutrition(self, obj):
         return calculate_recipe_nutrition(obj)
+
+    def get_availability(self, obj):
+        request = self.context.get('request')
+        if not request or not request.user or not request.user.is_authenticated:
+            return None
+        from .availability_service import build_user_inventory_map, check_recipe_availability
+        from users.tools import get_user_from_request
+        user = get_user_from_request(request)
+        inventory_map = build_user_inventory_map(user)
+        return check_recipe_availability(obj, inventory_map)
 
     def validate_image(self, value):
         if value:
@@ -61,6 +72,8 @@ class RecipeSerializer(ImageSerializer):
 class RecipeListSerializer(ImageSerializer):
     category = RecipeCategorySerializer(read_only=True)
     tags = RecipeTagSerializer(many=True, read_only=True)
+    can_make = serializers.SerializerMethodField()
+    missing_ingredients_count = serializers.SerializerMethodField()
 
     class Meta:
         model = models.Recipe
@@ -68,8 +81,19 @@ class RecipeListSerializer(ImageSerializer):
             'id', 'name', 'image', 'description', 'image_url',
             'cook_time_minutes', 'servings', 'difficulty',
             'category', 'tags', 'total_calories', 'total_protein',
-            'total_carbs', 'total_fat'
+            'total_carbs', 'total_fat',
+            'can_make', 'missing_ingredients_count',
         ]
+
+    def get_can_make(self, obj):
+        availability = self.context.get('availability_map', {})
+        data = availability.get(obj.id)
+        return data['can_make'] if data else None
+
+    def get_missing_ingredients_count(self, obj):
+        availability = self.context.get('availability_map', {})
+        data = availability.get(obj.id)
+        return data['missing_ingredients_count'] if data else None
 
 
 class IngredientSerializer(serializers.ModelSerializer):

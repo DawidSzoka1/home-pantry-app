@@ -6,6 +6,23 @@ from utils.images import get_product_image_path
 
 # Create your models here.
 
+class ProductImage(models.Model):
+    class ImageType(models.TextChoices):
+        FRONT = 'front', 'Front'
+        BACK = 'back', 'Back'
+        NUTRITION = 'nutrition', 'Nutrition'
+        LABEL = 'label', 'Label'
+        OTHER = 'other', 'Other'
+
+    product = models.ForeignKey('Product', on_delete=models.CASCADE, related_name='additional_images')
+    image = models.ImageField(upload_to=get_product_image_path)
+    image_type = models.CharField(max_length=20, choices=ImageType.choices, default=ImageType.OTHER)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order']
+
+
 class Product(models.Model):
     name = models.CharField(max_length=100)
     brand = models.CharField(max_length=100)

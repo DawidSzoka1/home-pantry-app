@@ -1,8 +1,14 @@
 package com.dawid.frontend.macro.daily.addMeal.view
 
 import android.graphics.Rect
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -12,13 +18,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.R
@@ -41,7 +51,7 @@ fun ScannerTab(
     var imageHeight by remember { mutableStateOf(1) }
     var enlarged by remember { mutableStateOf(false) }
 
-    val showResult = state.scannedProduct != null || state.scannerError != null || state.isScanningLookup
+    val showResult = state.scannerError != null || state.isScanningLookup
 
     LaunchedEffect(lastDetectedBarcode) {
         if (lastDetectedBarcode.isNotEmpty()) {
@@ -51,7 +61,7 @@ fun ScannerTab(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Camera preview (always active behind overlays)
+        // Camera preview
         BarcodeScanner(
             modifier = Modifier
                 .fillMaxSize()
@@ -84,51 +94,19 @@ fun ScannerTab(
             )
         }
 
-        // Scanner overlay with corner markers (when no result)
+        // Scanner overlay with viewfinder (same as main scanner)
         if (!showResult) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.3f))
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(modifier = Modifier.height(40.dp))
-
-                Text(
-                    stringResource(R.string.point_camera_at_barcode),
-                    color = Color.White.copy(alpha = 0.9f),
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.75f)
-                        .aspectRatio(1f)
-                        .padding(8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    ScannerCornerMeal(Alignment.TopStart, Modifier.align(Alignment.TopStart))
-                    ScannerCornerMeal(Alignment.TopEnd, Modifier.align(Alignment.TopEnd))
-                    ScannerCornerMeal(Alignment.BottomStart, Modifier.align(Alignment.BottomStart))
-                    ScannerCornerMeal(Alignment.BottomEnd, Modifier.align(Alignment.BottomEnd))
-                }
-            }
+            MealScannerOverlay()
         }
 
-        // Result overlay (scanning, found, or error)
+        // Result overlay (loading or error)
         if (showResult) {
-            // Dark overlay
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.7f))
             )
 
-            // Bottom card
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -141,7 +119,6 @@ fun ScannerTab(
             ) {
                 when {
                     state.isScanningLookup -> {
-                        // Loading
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -161,84 +138,7 @@ fun ScannerTab(
                         }
                     }
 
-                    state.scannedProduct != null -> {
-                        // Product found
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                Icons.Filled.QrCode2,
-                                contentDescription = null,
-                                tint = CustomFrontendTheme.colors.accent,
-                                modifier = Modifier.size(48.dp)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = state.scannedProduct.name,
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                textAlign = TextAlign.Center
-                            )
-                            if (!state.scannedProduct.brand.isNullOrBlank()) {
-                                Text(
-                                    text = state.scannedProduct.brand,
-                                    color = Color(0xFF888888),
-                                    fontSize = 14.sp
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            val calories = state.scannedProduct.nutriments?.calories?.toInt() ?: 0
-                            Text(
-                                text = "$calories kcal / 100g",
-                                color = CustomFrontendTheme.colors.accent,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 16.sp
-                            )
-                            Spacer(modifier = Modifier.height(24.dp))
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Button(
-                                    onClick = { viewModel.useScannedProduct() },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(50),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF53D22D)
-                                    )
-                                ) {
-                                    Text(
-                                        stringResource(R.string.use_this_product),
-                                        color = Color.Black,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                                Button(
-                                    onClick = {
-                                        viewModel.resetScan()
-                                        lastDetectedBarcode = ""
-                                        detectedBox = null
-                                    },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(50),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF2A2A2A)
-                                    )
-                                ) {
-                                    Text(
-                                        stringResource(R.string.scan_again),
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-                    }
-
                     state.scannerError != null -> {
-                        // Not found / error
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -301,31 +201,129 @@ fun ScannerTab(
 }
 
 @Composable
-private fun ScannerCornerMeal(
-    alignment: Alignment,
-    modifier: Modifier,
-    color: Color = Color.White,
-    size: Dp = 32.dp,
-    strokeWidth: Dp = 3.dp
-) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .shadow(
-                elevation = 8.dp,
-                shape = RoundedCornerShape(12.dp),
-                clip = false
-            )
-            .border(
-                width = strokeWidth,
-                color = color,
-                shape = when (alignment) {
-                    Alignment.TopStart -> RoundedCornerShape(topStart = 12.dp)
-                    Alignment.TopEnd -> RoundedCornerShape(topEnd = 12.dp)
-                    Alignment.BottomStart -> RoundedCornerShape(bottomStart = 12.dp)
-                    Alignment.BottomEnd -> RoundedCornerShape(bottomEnd = 12.dp)
-                    else -> RoundedCornerShape(0.dp)
-                }
-            )
+private fun MealScannerOverlay() {
+    val infiniteTransition = rememberInfiniteTransition(label = "scanLine")
+    val scanLineProgress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2500, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "scanLineProgress"
     )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val canvasWidth = size.width
+            val canvasHeight = size.height
+
+            val viewfinderWidth = canvasWidth * 0.75f
+            val viewfinderHeight = viewfinderWidth * 0.6f
+            val left = (canvasWidth - viewfinderWidth) / 2
+            val top = canvasHeight * 0.25f
+
+            // Dark overlay
+            drawRect(
+                color = Color.Black.copy(alpha = 0.5f),
+                size = size
+            )
+
+            // Clear cutout
+            drawRoundRect(
+                color = Color.Transparent,
+                topLeft = Offset(left, top),
+                size = Size(viewfinderWidth, viewfinderHeight),
+                cornerRadius = CornerRadius(24f, 24f),
+                blendMode = androidx.compose.ui.graphics.BlendMode.Clear
+            )
+
+            // Corner brackets
+            val cornerLength = 40f
+            val cornerStroke = Stroke(width = 5f)
+            val accentColor = Color.White
+
+            // Top-left
+            drawPath(
+                path = Path().apply {
+                    moveTo(left, top + cornerLength)
+                    lineTo(left, top + 12f)
+                    quadraticTo(left, top, left + 12f, top)
+                    lineTo(left + cornerLength, top)
+                },
+                color = accentColor,
+                style = cornerStroke
+            )
+            // Top-right
+            drawPath(
+                path = Path().apply {
+                    moveTo(left + viewfinderWidth - cornerLength, top)
+                    lineTo(left + viewfinderWidth - 12f, top)
+                    quadraticTo(left + viewfinderWidth, top, left + viewfinderWidth, top + 12f)
+                    lineTo(left + viewfinderWidth, top + cornerLength)
+                },
+                color = accentColor,
+                style = cornerStroke
+            )
+            // Bottom-left
+            drawPath(
+                path = Path().apply {
+                    moveTo(left, top + viewfinderHeight - cornerLength)
+                    lineTo(left, top + viewfinderHeight - 12f)
+                    quadraticTo(left, top + viewfinderHeight, left + 12f, top + viewfinderHeight)
+                    lineTo(left + cornerLength, top + viewfinderHeight)
+                },
+                color = accentColor,
+                style = cornerStroke
+            )
+            // Bottom-right
+            drawPath(
+                path = Path().apply {
+                    moveTo(left + viewfinderWidth - cornerLength, top + viewfinderHeight)
+                    lineTo(left + viewfinderWidth - 12f, top + viewfinderHeight)
+                    quadraticTo(
+                        left + viewfinderWidth,
+                        top + viewfinderHeight,
+                        left + viewfinderWidth,
+                        top + viewfinderHeight - 12f
+                    )
+                    lineTo(left + viewfinderWidth, top + viewfinderHeight - cornerLength)
+                },
+                color = accentColor,
+                style = cornerStroke
+            )
+
+            // Animated scan line
+            val scanLineY = top + (viewfinderHeight * scanLineProgress)
+            val lineInset = 16f
+            drawLine(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        Color(0xFF4299E1).copy(alpha = 0.8f),
+                        Color(0xFF4299E1),
+                        Color(0xFF4299E1).copy(alpha = 0.8f),
+                        Color.Transparent
+                    ),
+                    startX = left + lineInset,
+                    endX = left + viewfinderWidth - lineInset
+                ),
+                start = Offset(left + lineInset, scanLineY),
+                end = Offset(left + viewfinderWidth - lineInset, scanLineY),
+                strokeWidth = 3f
+            )
+        }
+
+        // Instruction text
+        Text(
+            stringResource(R.string.point_camera_at_barcode),
+            color = Color.White,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 60.dp)
+        )
+    }
 }

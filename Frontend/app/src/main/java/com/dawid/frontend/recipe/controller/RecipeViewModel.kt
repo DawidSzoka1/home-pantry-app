@@ -46,6 +46,12 @@ class RecipeViewModel(application: Application) : BasePaginatedViewModel<Recipe>
                 labelResId = R.string.filter_published_only,
                 type = FilterType.TOGGLE,
                 value = false
+            ),
+            FilterItem(
+                key = "can_make",
+                labelResId = R.string.filter_can_make,
+                type = FilterType.TOGGLE,
+                value = false
             )
         )
     )

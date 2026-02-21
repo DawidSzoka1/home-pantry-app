@@ -315,11 +315,38 @@
     <string name="no_name">No name</string>
     <string name="product_count">%d product</string>
     <string name="products_count">%d products</string>
+    <!-- inventory stats strings -->
+    <string name="stats_total_items">Total items</string>
+    <string name="stats_unique_products">Unique products</string>
+    <string name="stats_expired">Expired</string>
+    <string name="stats_expiring_soon">Expiring soon</string>
+    <string name="stats_nutrition">Nutrition estimate</string>
+    <string name="stats_kcal">kcal</string>
+    <string name="stats_protein">Protein</string>
+    <string name="stats_fat">Fat</string>
+    <string name="stats_carbs">Carbs</string>
+    <string name="stats_top_products">Top products</string>
+    <string name="stats_items_count">%d items</string>
+    <string name="stats_activity">Activity (30 days)</string>
+    <string name="stats_added">Added</string>
+    <string name="stats_removed">Removed</string>
+    <string name="stats_recipes_used">Recipes used</string>
+    <string name="stats_nutriscore">NutriScore distribution</string>
+    <string name="stats_no_nutrition_data">No nutrition data available</string>
+    <string name="stats_nearest_expiry">Nearest expiry: %s</string>
     <!-- scanner strings -->
     <string name="scanner">Scanner</string>
     <string name="no_camera_access">No camera access</string>
     <string name="enter_code_manually">Enter code manually</string>
+    <string name="enter_barcode_hint">Enter barcode number</string>
+    <string name="search_product">Search product</string>
     <string name="point_camera_at_barcode">Point camera at barcode</string>
+    <string name="searching_product">Searching for product…</string>
+    <string name="is_this_product">Is this the product?</string>
+    <string name="product_not_found_desc">We couldn\'t find this product in our database.\nYou can add it manually.</string>
+    <string name="yes_add_to_inventory">Yes, add to inventory</string>
+    <string name="no_scan_again">No, scan again</string>
+    <string name="add_product_manually">Add product manually</string>
     <!-- inventory item add strings -->
     <string name="item_add">Add product</string>
     <string name="barcode">Barcode</string>
@@ -336,6 +363,21 @@
     <string name="target_warehouse">Target warehouse</string>
     <string name="select_warehouse">Select warehouse</string>
     <string name="add_item">Add item</string>
+    <string name="quantity_and_unit">Quantity and unit</string>
+    <string name="quantity_label">Quantity</string>
+    <string name="calories_label">Calories</string>
+    <string name="select_date">Select date</string>
+    <string name="confirm">Confirm</string>
+    <string name="item_added_success">Product added successfully</string>
+    <string name="product_required">Product is required</string>
+    <string name="product_name_required">Product name is required</string>
+    <string name="brand_label">Brand</string>
+    <string name="brand_placeholder">e.g. Own brand</string>
+    <string name="barcode_placeholder">Enter barcode</string>
+    <string name="barcode_not_found">Product not found for this barcode</string>
+    <string name="instances_label">pcs.</string>
+    <string name="quantity_required">Enter a valid quantity</string>
+    <string name="inventory_required">Select a warehouse</string>
     <!-- recipe add strings -->
     <string name="recipe_add_title">Add Recipe</string>
     <string name="recipe_name">Recipe name</string>
@@ -477,6 +519,12 @@
     <string name="details_allergens">Allergens</string>
     <string name="allergens_no_info">No allergen information available</string>
     <string name="details_units">Unit conversions</string>
+    <!-- product image type labels -->
+    <string name="image_type_front">Front</string>
+    <string name="image_type_back">Back</string>
+    <string name="image_type_nutrition">Nutrition label</string>
+    <string name="image_type_label">Ingredients</string>
+    <string name="image_type_other">Other</string>
     <!-- recipe nutrition strings -->
     <string name="nutrition_per_serving">Nutrition per serving</string>
     <string name="health_score_label">Health Score</string>
@@ -515,4 +563,64 @@
     <string name="support_status_replied">Replied</string>
     <string name="support_status_resolved">Resolved</string>
     <string name="support_status_closed">Closed</string>
+
+    <!-- Recipe Availability -->
+    <string name="can_make_recipe">Can make this recipe</string>
+    <string name="missing_count">-%d missing</string>
+    <string name="all_ingredients_available">You have all the ingredients!</string>
+    <string name="missing_ingredients_message">Missing %d ingredient(s)</string>
+    <string name="missing_amount_label">Missing: %s g</string>
+    <string name="filter_can_make">Can make from inventory</string>
+    <!-- macro goals strings -->
+    <string name="macro_goals_title">Macro Goals</string>
+    <string name="protein_goal_label">Protein goal</string>
+    <string name="fat_goal_label">Fat goal</string>
+    <string name="carbs_goal_label">Carbohydrates goal</string>
+    <!-- extended nutriments strings -->
+    <string name="sugar_label">Sugar</string>
+    <string name="fiber_label">Fiber</string>
+    <string name="sodium_label">Sodium</string>
+    <string name="caffeine_label">Caffeine</string>
+    <string name="cholesterol_label">Cholesterol</string>
+    <string name="sugar_goal_label">Sugar goal</string>
+    <string name="saturated_fat_goal_label">Saturated fat goal</string>
+    <string name="fiber_goal_label">Fiber goal</string>
+    <string name="salt_goal_label">Salt goal</string>
+    <string name="sodium_goal_label">Sodium goal</string>
+    <string name="caffeine_goal_label">Caffeine goal</string>
+    <string name="cholesterol_goal_label">Cholesterol goal</string>
+    <string name="nutriscore_label">NutriScore</string>
+    <string name="nutriscore_avg_day">Average for the day</string>
+    <string name="nutriscore_avg_period">Average for the period</string>
+    <string name="nova_group_label">NOVA Group</string>
+    <string name="nova_group_desc">Food processing level</string>
+    <string name="extended_nutrients_label">Extended nutrients</string>
+    <string name="recipe_generator_title">Recipe Generator</string>
+    <string name="select_inventories">Select inventories</string>
+    <string name="all_inventories">All inventories</string>
+    <string name="recipe_count">Number of recipes</string>
+    <string name="generate">Generate</string>
+    <string name="generating">Generating…</string>
+    <string name="regenerate">Generate again</string>
+    <string name="generated_summary">%1$d recipes · %2$d products available · %3$d candidates</string>
+    <string name="no_recipes_generated">No matching recipes found</string>
+    <string name="no_recipes_generated_hint">Try selecting different inventories or restocking your pantry with more products.</string>
+    <string name="inventories_selected_count">%1$d inventories selected</string>
+    <string name="only_show_makeable">Only show recipes I can make</string>
+    <string name="only_show_makeable_hint">Non-expired products in sufficient quantity</string>
+    <string name="recipes_fallback_warning">No fully makeable recipes found. These recipes require some missing ingredients — you may not have everything, but they\'re the best available options.</string>
+    <!-- notification list/detail strings -->
+    <string name="notifications_empty">No notifications yet</string>
+    <string name="notifications_empty_hint">You\'ll see alerts about expiring products, low stock, and new recipes here.</string>
+    <string name="notifications_mark_all_read">Mark all as read</string>
+    <string name="notification_detail_title">Notification</string>
+    <string name="notification_type_low_stock">Low Stock</string>
+    <string name="notification_type_expiry">Expiry Warning</string>
+    <string name="notification_type_goal">Goal Achieved</string>
+    <string name="notification_type_recipe">New Recipe</string>
+    <string name="notification_type_other">Notification</string>
+    <string name="notification_received">Read</string>
+    <string name="notification_unread">Unread</string>
+    <string name="notification_sent_at">Sent</string>
+    <string name="notification_received_at">Read</string>
 </resources>

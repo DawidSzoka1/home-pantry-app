@@ -1,5 +1,13 @@
-from .models import Product, Nutriments, Allergen, ProductAllergen, Unit, ProductUnitConversion
+import io
+import logging
+
+import requests
 from django.db import transaction
+
+from utils.images import compress_image
+from .models import Product, Nutriments, Allergen, ProductAllergen, Unit, ProductUnitConversion, ProductImage
+
+logger = logging.getLogger(__name__)
 
 
 class ProductService:
@@ -59,6 +67,59 @@ class ProductService:
         )
 
     @staticmethod
+    def _download_and_compress(url):
+        """Download image from URL and return compressed InMemoryUploadedFile, or None on failure."""
+        try:
+            resp = requests.get(url, timeout=10)
+            resp.raise_for_status()
+            return compress_image(io.BytesIO(resp.content))
+        except Exception as e:
+            logger.warning("Nie udało się pobrać zdjęcia (%s): %s", url, e)
+            return None
+
+    @staticmethod
+    def fetch_product_image(data):
+        """Pobiera główne zdjęcie produktu z Open Food Facts.
+
+        Sprawdza kolejno: image_front_url, image_url, image_front_small_url.
+        W razie błędu sieciowego zwraca None — produkt jest tworzony bez zdjęcia.
+        """
+        image_url = (
+            data.get('image_front_url') or
+            data.get('image_url') or
+            data.get('image_front_small_url')
+        )
+        if not image_url:
+            return None
+        return ProductService._download_and_compress(image_url)
+
+    @staticmethod
+    def fetch_additional_images(product, data):
+        """Pobiera dodatkowe zdjęcia produktu z Open Food Facts (tył, etykieta odżywcza).
+
+        Tworzy rekordy ProductImage dla każdego dostępnego zdjęcia.
+        Uruchamiane poza transakcją — błędy HTTP nie przerywają zapisu produktu.
+        """
+        extra = [
+            (data.get('image_back_url') or data.get('image_back_small_url'), ProductImage.ImageType.BACK),
+            (data.get('image_nutrition_url') or data.get('image_nutrition_small_url'), ProductImage.ImageType.NUTRITION),
+            (data.get('image_ingredients_url'), ProductImage.ImageType.LABEL),
+        ]
+        order = 0
+        for url, image_type in extra:
+            if not url:
+                continue
+            compressed = ProductService._download_and_compress(url)
+            if compressed:
+                ProductImage.objects.create(
+                    product=product,
+                    image=compressed,
+                    image_type=image_type,
+                    order=order,
+                )
+                order += 1
+
+    @staticmethod
     def create_product(data, barcode):
         """Tworzy produkt na podstawie danych z Open Food Facts"""
         nutriments_data = data.get('nutriments', {})
@@ -86,5 +147,13 @@ class ProductService:
             )
             ProductService.add_allergen(product, allergens_ingredients.split(','))
             ProductService.add_allergen(product, allergen_data)
+
+        # Pobieranie zdjęć poza transakcją — żądania HTTP nie blokują połączenia z DB
+        image = ProductService.fetch_product_image(data)
+        if image:
+            product.image = image
+            product.save(update_fields=['image'])
+
+        ProductService.fetch_additional_images(product, data)
 
         return product

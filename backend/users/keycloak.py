@@ -91,6 +91,21 @@ class KeycloakAdmin(KeycloakSettings):
         user_id = response.headers['location'].split('/')[-1]
         return user_id
 
+    def get_user_id_by_username(self, username):
+        """Return the Keycloak UUID for an existing user, or None if not found."""
+        url = f'{self.server_url}admin/realms/{self.realm_name}/users'
+        admin_token = self.admin_token()
+        response = requests.get(
+            url,
+            params={'username': username, 'exact': 'true'},
+            headers={'Authorization': f'Bearer {admin_token}'},
+        )
+        if response.status_code == 200:
+            users = response.json()
+            if users:
+                return users[0]['id']
+        return None
+
     def change_user_password(self, keycloak_user_id, new_password):
         """Update a user's password via the Keycloak Admin API."""
         url = f'{self.server_url}admin/realms/{self.realm_name}/users/{keycloak_user_id}'

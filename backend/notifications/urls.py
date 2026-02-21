@@ -1,7 +1,7 @@
+from rest_framework import routers
 from . import views
 
-from rest_framework import routers
-
 router = routers.DefaultRouter()
+router.register(r'notifications', views.NotificationViewSet, basename='notification')
 
 urlpatterns = router.urls

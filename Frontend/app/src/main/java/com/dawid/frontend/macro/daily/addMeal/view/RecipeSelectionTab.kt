@@ -1,6 +1,5 @@
 package com.dawid.frontend.macro.daily.addMeal.view
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,14 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.dawid.frontend.R
 import com.dawid.frontend.macro.daily.addMeal.controller.AddMealState
 import com.dawid.frontend.macro.daily.addMeal.controller.AddMealViewModel
-import com.dawid.frontend.recipe.Recipe
+import com.dawid.frontend.recipe.view.RecipeItemCard
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
@@ -107,82 +103,15 @@ fun RecipeSelectionTab(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(vertical = 4.dp)
                 ) {
                     items(state.filteredRecipes, key = { it.id ?: 0 }) { recipe ->
-                        RecipeSearchCard(
+                        RecipeItemCard(
                             recipe = recipe,
                             onClick = { viewModel.selectRecipe(recipe) }
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RecipeSearchCard(
-    recipe: Recipe,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                Icons.Outlined.RestaurantMenu,
-                contentDescription = null,
-                tint = CustomFrontendTheme.colors.accent,
-                modifier = Modifier.size(32.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = recipe.name,
-                    color = CustomFrontendTheme.colors.defaultText,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Row {
-                    recipe.servings?.let { servings ->
-                        Text(
-                            text = "$servings ${stringResource(R.string.servings_consumed).lowercase()}",
-                            color = CustomFrontendTheme.colors.textSecondary,
-                            fontSize = 12.sp
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-                    recipe.ingredients?.let { ingredients ->
-                        Text(
-                            text = "${ingredients.size} ${stringResource(R.string.ingredients)}",
-                            color = CustomFrontendTheme.colors.textSecondary,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            val calories = recipe.totalCalories?.toInt() ?: 0
-            if (calories > 0) {
-                Text(
-                    text = "$calories kcal",
-                    color = CustomFrontendTheme.colors.accent,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
-                )
             }
         }
     }

@@ -1,7 +1,9 @@
 package com.dawid.frontend.profile.controller
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import com.dawid.frontend.MainActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.auth.AuthService
@@ -131,7 +133,14 @@ class AccountViewModel : ViewModel() {
         CacheManager.clearAll()
         val credentialManager = CredentialManager(context)
         credentialManager.clearTokens()
-        onLoggedOut()
+        restartActivity(context)
+    }
+
+    private fun restartActivity(context: Context) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        context.startActivity(intent)
     }
 
     /**

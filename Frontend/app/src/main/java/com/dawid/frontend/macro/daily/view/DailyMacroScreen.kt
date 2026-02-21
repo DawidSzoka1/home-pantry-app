@@ -35,6 +35,9 @@ import com.dawid.frontend.macro.MealType
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.R
 import com.dawid.frontend.global.calendar.TimeFormat
+import org.threeten.bp.Instant
+import org.threeten.bp.LocalDate
+import org.threeten.bp.ZoneOffset
 
 @Composable
 fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: NavController) {
@@ -82,6 +85,31 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                         CircularProgressIndicator(color = accent)
                     }
                 } else {
+                    // Selected date chip
+                    val fullDate = dailyMacroUiState.currentDate.format(TimeFormat.fullDateFormat)
+                    val dateLabel = if (dailyMacroUiState.isToday)
+                        stringResource(R.string.today_date, fullDate)
+                    else
+                        fullDate
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .background(
+                                color = CustomFrontendTheme.colors.itemCard,
+                                shape = RoundedCornerShape(50)
+                            )
+                            .padding(horizontal = 20.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = dateLabel,
+                            color = CustomFrontendTheme.colors.defaultText,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     // Circular calories progress
                     Box(
                         modifier = Modifier
@@ -121,8 +149,6 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
-                    DailyMacroSetGoalsSection(dailyMacroUiState, dailyMacroViewModel)
                     Spacer(modifier = Modifier.height(24.dp))
                     DailyMacroProgressionSection(dailyMacroUiState)
                     Spacer(modifier = Modifier.height(16.dp))
@@ -166,8 +192,10 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                 dailyMacroUiState = dailyMacroUiState,
                 onPreviousDay = { dailyMacroViewModel.goToPreviousDay() },
                 onNextDay = { dailyMacroViewModel.goToNextDay() },
+                onDateSelected = { dailyMacroViewModel.goToDate(it) },
                 onHistoryClick = { navController.navigate(Screen.MacroHistory.route) },
-                onAddMealClick = { navController.navigate(Screen.AddMeal.route) }
+                onAddMealClick = { navController.navigate(Screen.AddMeal.route) },
+                onGoalsClick = { navController.navigate(Screen.MacroGoals.route) }
             )
         },
     )
@@ -317,8 +345,10 @@ fun DailyMacroTopBar(
     dailyMacroUiState: DailyMacroState,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
     onHistoryClick: () -> Unit,
-    onAddMealClick: () -> Unit = {}
+    onAddMealClick: () -> Unit = {},
+    onGoalsClick: () -> Unit = {}
 ) {
     val dateText = if (dailyMacroUiState.isToday) {
         stringResource(
@@ -327,6 +357,47 @@ fun DailyMacroTopBar(
         )
     } else {
         dailyMacroUiState.currentDate.format(TimeFormat.fullDateFormat)
+    }
+
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    if (showDatePicker) {
+        val initialMillis = dailyMacroUiState.currentDate
+            .atStartOfDay(ZoneOffset.UTC)
+            .toInstant()
+            .toEpochMilli()
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = initialMillis,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val today = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                    return utcTimeMillis <= today
+                }
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val selected = Instant.ofEpochMilli(millis)
+                            .atZone(ZoneOffset.UTC)
+                            .toLocalDate()
+                        onDateSelected(selected)
+                    }
+                    showDatePicker = false
+                }) {
+                    Text(stringResource(R.string.confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
     }
 
     TopAppBar(
@@ -367,10 +438,24 @@ fun DailyMacroTopBar(
                         CustomFrontendTheme.colors.defaultText
                 )
             }
+            IconButton(onClick = { showDatePicker = true }) {
+                Icon(
+                    Icons.Outlined.DateRange,
+                    contentDescription = stringResource(R.string.select_date),
+                    tint = CustomFrontendTheme.colors.defaultText
+                )
+            }
             IconButton(onClick = onAddMealClick) {
                 Icon(
                     Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.add_meal),
+                    tint = CustomFrontendTheme.colors.defaultText
+                )
+            }
+            IconButton(onClick = onGoalsClick) {
+                Icon(
+                    Icons.Outlined.Settings,
+                    contentDescription = stringResource(R.string.macro_goals_title),
                     tint = CustomFrontendTheme.colors.defaultText
                 )
             }

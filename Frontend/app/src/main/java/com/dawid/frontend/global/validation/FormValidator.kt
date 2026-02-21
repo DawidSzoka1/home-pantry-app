@@ -6,7 +6,7 @@ package com.dawid.frontend.global.validation
  */
 object FormValidator {
 
-    private const val MIN_LOGIN_LENGTH = 4
+    private const val MIN_LOGIN_LENGTH = 2
     private const val MIN_PASSWORD_LENGTH = 6
 
     /**

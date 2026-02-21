@@ -1,3 +1,5 @@
+import random
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.decorators import action
@@ -12,6 +14,13 @@ from . import serializers
 from . import filters
 from .recommendation_service import RecommendationService
 from .nutrition_service import update_recipe_cached_totals
+from .availability_service import (
+    check_recipes_availability_batch,
+    build_inventory_map_for_inventories,
+    compute_coverage_score,
+    build_expiring_soon_product_ids,
+    compute_expiry_bonus,
+)
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
@@ -35,7 +44,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         user = get_user_from_request(self.request)
         return super().get_queryset().filter(
             Q(is_public=True) | Q(created_by=user)
-        ).prefetch_related('tags', 'category')
+        ).prefetch_related('tags', 'category', 'ingredients__product', 'ingredients__unit')
 
     def perform_create(self, serializer):
         user = get_user_from_request(self.request)
@@ -45,6 +54,38 @@ class RecipeViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         recipe = serializer.save()
         update_recipe_cached_totals(recipe)
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        user = get_user_from_request(request)
+
+        can_make_filter = getattr(request, '_can_make_filter', None)
+
+        if can_make_filter is not None:
+            # Must compute availability for all recipes to filter before pagination
+            all_recipes = list(queryset)
+            availability_map = check_recipes_availability_batch(all_recipes, user)
+
+            if can_make_filter:
+                filtered_ids = [rid for rid, data in availability_map.items() if data['can_make']]
+            else:
+                filtered_ids = [rid for rid, data in availability_map.items() if not data['can_make']]
+            queryset = queryset.filter(id__in=filtered_ids)
+
+        page = self.paginate_queryset(queryset)
+        recipes_on_page = page if page is not None else list(queryset)
+
+        if can_make_filter is None:
+            availability_map = check_recipes_availability_batch(recipes_on_page, user)
+
+        serializer = self.get_serializer(
+            recipes_on_page, many=True,
+            context={**self.get_serializer_context(), 'availability_map': availability_map}
+        )
+
+        if page is not None:
+            return self.get_paginated_response(serializer.data)
+        return Response(serializer.data)
 
     @action(detail=True, methods=['POST'], url_path='recalculate-nutrition')
     def recalculate_nutrition(self, request, pk=None):
@@ -123,10 +164,117 @@ class RecipeViewSet(viewsets.ModelViewSet):
             exclude_cooked=params['exclude_cooked']
         )
 
+        availability_map = check_recipes_availability_batch(recipes, user)
         return Response({
             'data': serializers.RecipeListSerializer(
-                recipes, many=True, context={'request': request}
+                recipes, many=True,
+                context={'request': request, 'availability_map': availability_map}
             ).data
+        })
+
+    @action(detail=False, methods=['POST'], url_path='generate')
+    def generate(self, request):
+        """
+        Generate a ranked list of recipes based on selected inventories.
+
+        Body:
+        - inventory_ids: list of inventory IDs to use (empty = all user inventories)
+        - count: number of recipes to generate (1-5, default 2)
+        """
+        from inventory.models import Inventory as InventoryModel
+
+        user = get_user_from_request(request)
+
+        inventory_ids = request.data.get('inventory_ids', [])
+        count = request.data.get('count', 2)
+        include_partial = bool(request.data.get('include_partial', False))
+
+        if not isinstance(count, int) or count < 1 or count > 5:
+            return Response(
+                {'error_code': 'INVALID_COUNT', 'message': 'count must be between 1 and 5'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate inventory IDs belong to the user
+        if inventory_ids:
+            inventory_ids = list(
+                InventoryModel.objects.filter(user=user, id__in=inventory_ids)
+                .values_list('id', flat=True)
+            )
+
+        # Build product availability map (expired items are excluded automatically)
+        inventory_map = build_inventory_map_for_inventories(user, inventory_ids)
+
+        # Product IDs expiring within 7 days – used to boost relevant recipes
+        expiring_product_ids = build_expiring_soon_product_ids(user, inventory_ids or None)
+
+        # Get candidate recipes (public or own, not disliked by user)
+        disliked_ids = models.UserRecipeInteraction.objects.filter(
+            user=user, interaction_type='dislike'
+        ).values_list('recipe_id', flat=True)
+
+        candidates = models.Recipe.objects.filter(
+            Q(is_public=True) | Q(created_by=user)
+        ).exclude(
+            id__in=disliked_ids
+        ).prefetch_related('tags', 'category', 'ingredients__product', 'ingredients__unit')
+
+        all_recipes = list(candidates)
+        total_candidates = len(all_recipes)
+
+        # Score each recipe
+        service = RecommendationService(user)
+        scored = []
+
+        for recipe in all_recipes:
+            # Skip recipes with disliked or allergenic ingredients
+            if service._contains_disliked_ingredients(recipe):
+                continue
+
+            # Coverage score: fraction of ingredients whose required quantity is available
+            coverage_score = compute_coverage_score(recipe, inventory_map)
+
+            # By default only include recipes that can be fully made
+            if not include_partial and coverage_score < 1.0:
+                continue
+
+            # Preference score from recommendation service
+            preference_score = service._calculate_preference_score(recipe)
+
+            # Expiry bonus: prioritise recipes that use soon-to-expire products
+            expiry_bonus = compute_expiry_bonus(recipe, expiring_product_ids)
+
+            # 55% coverage + 30% preference + 15% expiry urgency
+            final_score = 0.55 * coverage_score + 0.30 * preference_score + 0.15 * expiry_bonus
+            scored.append((recipe, final_score))
+
+        # Sort by score descending to build a quality pool
+        scored.sort(key=lambda x: x[1], reverse=True)
+
+        # Take a pool of the best candidates (4× count, at least 12).
+        # Adding random jitter to scores before the final selection means each
+        # generation picks differently from the pool while still favouring
+        # recipes the user is likely to enjoy.
+        JITTER_STD = 0.15
+        pool_size = min(max(count * 4, 12), len(scored))
+        pool = scored[:pool_size]
+
+        jittered = [
+            (recipe, score + random.gauss(0, JITTER_STD))
+            for recipe, score in pool
+        ]
+        jittered.sort(key=lambda x: x[1], reverse=True)
+        top_recipes = [r for r, _ in jittered[:count]]
+
+        availability_map = check_recipes_availability_batch(top_recipes, user)
+
+        return Response({
+            'recipes': serializers.RecipeListSerializer(
+                top_recipes, many=True,
+                context={'request': request, 'availability_map': availability_map}
+            ).data,
+            'inventory_product_count': len(inventory_map),
+            'total_candidates': total_candidates,
         })
 
     @action(detail=True, methods=['GET'], url_path='similar')
@@ -149,9 +297,11 @@ class RecipeViewSet(viewsets.ModelViewSet):
         service = RecommendationService(user)
         similar = service.get_similar_recipes(recipe, limit=params['limit'])
 
+        availability_map = check_recipes_availability_batch(similar, user)
         return Response({
             'data': serializers.RecipeListSerializer(
-                similar, many=True, context={'request': request}
+                similar, many=True,
+                context={'request': request, 'availability_map': availability_map}
             ).data
         })
 

@@ -30,7 +30,12 @@ data class Recipe(
     val totalCarbs: Double? = null,
     @SerializedName("total_fat")
     val totalFat: Double? = null,
-    val nutrition: NutritionInfo? = null
+    val nutrition: NutritionInfo? = null,
+    @SerializedName("can_make")
+    val canMake: Boolean? = null,
+    @SerializedName("missing_ingredients_count")
+    val missingIngredientsCount: Int? = null,
+    val availability: RecipeAvailability? = null
 )
 
 data class NutritionInfo(
@@ -160,4 +165,43 @@ data class IngredientRequest(
     val amount: Double,
     @SerializedName("unit_id")
     val unitId: Int
+)
+
+data class RecipeAvailability(
+    @SerializedName("can_make")
+    val canMake: Boolean,
+    @SerializedName("missing_ingredients_count")
+    val missingIngredientsCount: Int,
+    val ingredients: List<IngredientAvailability> = emptyList()
+)
+
+data class IngredientAvailability(
+    @SerializedName("ingredient_id")
+    val ingredientId: Int,
+    @SerializedName("product_id")
+    val productId: Int,
+    @SerializedName("product_name")
+    val productName: String,
+    @SerializedName("required_amount")
+    val requiredAmount: Double,
+    @SerializedName("required_display")
+    val requiredDisplay: String,
+    @SerializedName("available_amount")
+    val availableAmount: Double,
+    @SerializedName("is_available")
+    val isAvailable: Boolean,
+    @SerializedName("missing_amount")
+    val missingAmount: Double
+)
+
+data class RecipeGenerateRequest(
+    @SerializedName("inventory_ids") val inventoryIds: List<Int>,
+    val count: Int,
+    @SerializedName("include_partial") val includePartial: Boolean = false
+)
+
+data class RecipeGenerateResponse(
+    val recipes: List<Recipe>,
+    @SerializedName("inventory_product_count") val inventoryProductCount: Int,
+    @SerializedName("total_candidates") val totalCandidates: Int
 )

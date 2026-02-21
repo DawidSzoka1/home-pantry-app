@@ -205,7 +205,7 @@
     <!-- daily macro strings  -->
     <string name="set_daily_goals">Ustaw dzienne cele</string>
     <string name="kcal_daily">Kalorie dzienne</string>
-    <string name="save_goals">Save goals</string>
+    <string name="save_goals">Zapisz cele</string>
     <string name="complete_macro">Uzupełnij makro</string>
     <string name="eaten_products_recipes">Spożyte produkty i przepisy</string>
     <!-- term of use     -->
@@ -322,11 +322,38 @@
     <string name="no_name">Brak nazwy</string>
     <string name="product_count">%d produkt</string>
     <string name="products_count">%d produktów</string>
+    <!-- inventory stats strings -->
+    <string name="stats_total_items">Wszystkie produkty</string>
+    <string name="stats_unique_products">Unikalne produkty</string>
+    <string name="stats_expired">Przeterminowane</string>
+    <string name="stats_expiring_soon">Wkrótce wygasają</string>
+    <string name="stats_nutrition">Szacowane wartości odżywcze</string>
+    <string name="stats_kcal">kcal</string>
+    <string name="stats_protein">Białko</string>
+    <string name="stats_fat">Tłuszcze</string>
+    <string name="stats_carbs">Węglowodany</string>
+    <string name="stats_top_products">Najczęstsze produkty</string>
+    <string name="stats_items_count">%d szt.</string>
+    <string name="stats_activity">Aktywność (30 dni)</string>
+    <string name="stats_added">Dodano</string>
+    <string name="stats_removed">Usunięto</string>
+    <string name="stats_recipes_used">Użyte przepisy</string>
+    <string name="stats_nutriscore">Rozkład NutriScore</string>
+    <string name="stats_no_nutrition_data">Brak danych o wartościach odżywczych</string>
+    <string name="stats_nearest_expiry">Najbliższy termin: %s</string>
     <!-- scanner strings -->
     <string name="scanner">Skaner</string>
     <string name="no_camera_access">Brak dostępu do kamery</string>
     <string name="enter_code_manually">Wprowadź kod ręcznie</string>
+    <string name="enter_barcode_hint">Wpisz numer kodu kreskowego</string>
+    <string name="search_product">Szukaj produktu</string>
     <string name="point_camera_at_barcode">Skieruj kamerę na kod kreskowy</string>
+    <string name="searching_product">Szukam produktu…</string>
+    <string name="is_this_product">Czy to ten produkt?</string>
+    <string name="product_not_found_desc">Nie znaleźliśmy tego produktu w bazie.\nMożesz dodać go ręcznie.</string>
+    <string name="yes_add_to_inventory">Tak, dodaj do magazynu</string>
+    <string name="no_scan_again">Nie, skanuj ponownie</string>
+    <string name="add_product_manually">Dodaj produkt ręcznie</string>
     <!-- inventory item add strings -->
     <string name="item_add">Dodaj produkt</string>
     <string name="barcode">Kod kreskowy</string>
@@ -343,6 +370,21 @@
     <string name="target_warehouse">Magazyn docelowy</string>
     <string name="select_warehouse">Wybierz magazyn</string>
     <string name="add_item">Dodaj przedmiot</string>
+    <string name="quantity_and_unit">Ilość i jednostka</string>
+    <string name="quantity_label">Ilość</string>
+    <string name="calories_label">Kalorie</string>
+    <string name="select_date">Wybierz datę</string>
+    <string name="confirm">Zatwierdź</string>
+    <string name="item_added_success">Produkt dodany pomyślnie</string>
+    <string name="product_required">Produkt jest wymagany</string>
+    <string name="product_name_required">Nazwa produktu jest wymagana</string>
+    <string name="brand_label">Marka</string>
+    <string name="brand_placeholder">np. Własna marka</string>
+    <string name="barcode_placeholder">Wpisz kod kreskowy</string>
+    <string name="barcode_not_found">Nie znaleziono produktu dla tego kodu kreskowego</string>
+    <string name="instances_label">szt.</string>
+    <string name="quantity_required">Podaj prawidłową ilość</string>
+    <string name="inventory_required">Wybierz magazyn</string>
     <!-- recipe add strings -->
     <string name="recipe_add_title">Dodaj przepis</string>
     <string name="recipe_name">Nazwa przepisu</string>
@@ -484,6 +526,12 @@
     <string name="details_allergens">Alergeny</string>
     <string name="allergens_no_info">Brak informacji o alergenach</string>
     <string name="details_units">Przeliczniki jednostek</string>
+    <!-- product image type labels -->
+    <string name="image_type_front">Przód</string>
+    <string name="image_type_back">Tył</string>
+    <string name="image_type_nutrition">Wartości odżywcze</string>
+    <string name="image_type_label">Skład</string>
+    <string name="image_type_other">Inne</string>
     <!-- recipe nutrition strings -->
     <string name="nutrition_per_serving">Wartości odżywcze na porcję</string>
     <string name="health_score_label">Ocena zdrowotna</string>
@@ -522,4 +570,64 @@
     <string name="support_status_replied">Odpowiedziano</string>
     <string name="support_status_resolved">Rozwiązane</string>
     <string name="support_status_closed">Zamknięte</string>
+
+    <!-- Recipe Availability -->
+    <string name="can_make_recipe">Można przygotować ten przepis</string>
+    <string name="missing_count">-%d brakuje</string>
+    <string name="all_ingredients_available">Masz wszystkie składniki!</string>
+    <string name="missing_ingredients_message">Brakuje %d składnik(ów)</string>
+    <string name="missing_amount_label">Brakuje: %s g</string>
+    <string name="filter_can_make">Możliwe do przygotowania</string>
+    <!-- macro goals strings -->
+    <string name="macro_goals_title">Cele makro</string>
+    <string name="protein_goal_label">Cel białka</string>
+    <string name="fat_goal_label">Cel tłuszczu</string>
+    <string name="carbs_goal_label">Cel węglowodanów</string>
+    <!-- extended nutriments strings -->
+    <string name="sugar_label">Cukry</string>
+    <string name="fiber_label">Błonnik</string>
+    <string name="sodium_label">Sód</string>
+    <string name="caffeine_label">Kofeina</string>
+    <string name="cholesterol_label">Cholesterol</string>
+    <string name="sugar_goal_label">Cel cukrów</string>
+    <string name="saturated_fat_goal_label">Cel tłuszczu nasyconego</string>
+    <string name="fiber_goal_label">Cel błonnika</string>
+    <string name="salt_goal_label">Cel soli</string>
+    <string name="sodium_goal_label">Cel sodu</string>
+    <string name="caffeine_goal_label">Cel kofeiny</string>
+    <string name="cholesterol_goal_label">Cel cholesterolu</string>
+    <string name="nutriscore_label">NutriScore</string>
+    <string name="nutriscore_avg_day">Średnia z dnia</string>
+    <string name="nutriscore_avg_period">Średnia z okresu</string>
+    <string name="nova_group_label">Grupa NOVA</string>
+    <string name="nova_group_desc">Poziom przetworzenia żywności</string>
+    <string name="extended_nutrients_label">Rozszerzone składniki</string>
+    <string name="recipe_generator_title">Generator przepisów</string>
+    <string name="select_inventories">Wybierz magazyny</string>
+    <string name="all_inventories">Wszystkie magazyny</string>
+    <string name="recipe_count">Liczba przepisów</string>
+    <string name="generate">Generuj</string>
+    <string name="generating">Generuję…</string>
+    <string name="regenerate">Generuj ponownie</string>
+    <string name="generated_summary">%1$d przepisów · %2$d dostępnych produktów · %3$d kandydatów</string>
+    <string name="no_recipes_generated">Brak pasujących przepisów</string>
+    <string name="no_recipes_generated_hint">Spróbuj wybrać inne magazyny lub uzupełnij spiżarnię o więcej produktów.</string>
+    <string name="inventories_selected_count">Wybrano %1$d magazynów</string>
+    <string name="only_show_makeable">Tylko przepisy które mogę wykonać</string>
+    <string name="only_show_makeable_hint">Nieprzeterminowane produkty w wystarczającej ilości</string>
+    <string name="recipes_fallback_warning">Nie znaleziono przepisów możliwych do pełnej realizacji. Poniższe przepisy wymagają brakujących składników — możliwe, że nie masz wszystkiego, ale to najlepsze dostępne opcje.</string>
+    <!-- notification list/detail strings -->
+    <string name="notifications_empty">Brak powiadomień</string>
+    <string name="notifications_empty_hint">Tutaj zobaczysz alerty o wygasających produktach, niskim stanie magazynu i nowych przepisach.</string>
+    <string name="notifications_mark_all_read">Oznacz wszystkie jako przeczytane</string>
+    <string name="notification_detail_title">Powiadomienie</string>
+    <string name="notification_type_low_stock">Niski stan</string>
+    <string name="notification_type_expiry">Ostrzeżenie o terminie</string>
+    <string name="notification_type_goal">Cel osiągnięty</string>
+    <string name="notification_type_recipe">Nowy przepis</string>
+    <string name="notification_type_other">Powiadomienie</string>
+    <string name="notification_received">Przeczytane</string>
+    <string name="notification_unread">Nieprzeczytane</string>
+    <string name="notification_sent_at">Wysłano</string>
+    <string name="notification_received_at">Przeczytano</string>
 </resources>

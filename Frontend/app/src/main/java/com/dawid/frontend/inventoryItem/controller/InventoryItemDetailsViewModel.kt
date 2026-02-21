@@ -120,6 +120,8 @@ class InventoryItemDetailsViewModel : ViewModel() {
 
     // --- Delete ---
 
+    var onDataChanged: (() -> Unit)? = null
+
     fun deleteInstance(instanceId: Int, productId: Int, successMessage: String) {
         viewModelScope.launch {
             _state.update { it.copy(isDeleting = true) }
@@ -139,6 +141,7 @@ class InventoryItemDetailsViewModel : ViewModel() {
                         }
                         SnackbarManager.showMessage(successMessage)
                     }
+                    onDataChanged?.invoke()
                 },
                 getString = getString,
                 onError = { error ->
@@ -266,6 +269,7 @@ class InventoryItemDetailsViewModel : ViewModel() {
                 onSuccess = {
                     _state.update { it.copy(isUseProductSubmitting = false, useProductSuccess = true) }
                     SnackbarManager.showMessage(successMessage)
+                    onDataChanged?.invoke()
                     // Reload product details to reflect inventory changes
                     loadProductDetails(product.id)
                 },

@@ -48,8 +48,12 @@ import com.dawid.frontend.macro.daily.addMeal.controller.AddMealViewModel
 import com.dawid.frontend.macro.daily.addMeal.view.AddMealScreen
 import com.dawid.frontend.macro.daily.controller.DailyMacroViewModel
 import com.dawid.frontend.macro.daily.view.DailyMacroScreen
+import com.dawid.frontend.macro.goals.controller.MacroGoalsViewModel
+import com.dawid.frontend.macro.goals.view.MacroGoalsScreen
 import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
 import com.dawid.frontend.macro.history.view.MacroHistoryScreen
+import com.dawid.frontend.notifications.controller.NotificationsViewModel
+import com.dawid.frontend.notifications.view.NotificationDetailScreen
 import com.dawid.frontend.notifications.view.NotificationsScreen
 import com.dawid.frontend.privacyPolicy.view.PrivacyPolicyScreen
 import com.dawid.frontend.privacySettings.view.PrivacySettingsScreen
@@ -68,6 +72,8 @@ import com.dawid.frontend.support.view.SupportQuestionsScreen
 import com.dawid.frontend.support.view.SupportScreen
 import com.dawid.frontend.termsOfUse.view.TermsOfUseScreen
 import com.dawid.frontend.openSourceLicenses.view.OpenSourceLicensesScreen
+import com.dawid.frontend.recipe.generator.controller.RecipeGeneratorViewModel
+import com.dawid.frontend.recipe.generator.view.RecipeGeneratorScreen
 
 @SuppressLint("ContextCastToActivity")
 @Composable
@@ -93,6 +99,7 @@ fun NavigationStack(
     val dailyMacroViewModel: DailyMacroViewModel = viewModel(activity)
     val macroHistoryViewModel: MacroHistoryViewModel = viewModel(activity)
     val supportViewModel: SupportViewModel = viewModel(activity)
+    val notificationsViewModel: NotificationsViewModel = viewModel(activity)
     NavHost(
         navController = navController,
         startDestination = Screen.Login.route,
@@ -190,11 +197,33 @@ fun NavigationStack(
 
         composable(route = Screen.AddMeal.route) {
             val viewModel: AddMealViewModel = viewModel()
-            AddMealScreen(viewModel, navController, permissionDataStore)
+            val mealInventoryVM: InventoryItemViewModel = viewModel(key = "addMeal_inventory")
+            val mealRecipeVM: RecipeViewModel = viewModel(key = "addMeal_recipe")
+            AddMealScreen(viewModel, mealInventoryVM, mealRecipeVM, navController, permissionDataStore)
+        }
+
+        composable(route = Screen.MacroGoals.route) {
+            val viewModel: MacroGoalsViewModel = viewModel()
+            MacroGoalsScreen(viewModel, navController)
         }
 
         composable(route = Screen.Notification.route) {
-            NotificationsScreen(navController)
+            NotificationsScreen(viewModel = notificationsViewModel, navController = navController)
+        }
+
+        composable(
+            route = Screen.NotificationDetail.route + "/{notificationId}",
+            arguments = listOf(navArgument("notificationId") {
+                type = NavType.StringType
+            })
+        ) { backStackEntry ->
+            val notificationId = backStackEntry.arguments?.getString("notificationId")?.toIntOrNull()
+                ?: return@composable
+            NotificationDetailScreen(
+                notificationId = notificationId,
+                viewModel = notificationsViewModel,
+                navController = navController
+            )
         }
 
         composable(route = Screen.PrivacySettings.route) {
@@ -207,7 +236,7 @@ fun NavigationStack(
         }
 
         composable(
-            route = Screen.InventoryItemAdd.route + "?barcode={barcode}&name={name}&productId={productId}",
+            route = Screen.InventoryItemAdd.route + "?barcode={barcode}&name={name}&productId={productId}&inventoryId={inventoryId}",
             arguments = listOf(
                 navArgument("barcode") {
                     type = NavType.StringType
@@ -223,6 +252,11 @@ fun NavigationStack(
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
+                },
+                navArgument("inventoryId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
                 }
             )
         ) { backStackEntry ->
@@ -230,9 +264,11 @@ fun NavigationStack(
             val barcode = backStackEntry.arguments?.getString("barcode")
             val name = backStackEntry.arguments?.getString("name")
             val productId = backStackEntry.arguments?.getString("productId")?.toIntOrNull()
+            val inventoryId = backStackEntry.arguments?.getString("inventoryId")?.toIntOrNull()
 
-            LaunchedEffect(barcode) {
+            LaunchedEffect(barcode, inventoryId) {
                 viewModel.prefillFromBarcode(barcode, name, productId)
+                inventoryId?.let { viewModel.preselectInventory(it) }
             }
 
             InventoryItemAddScreen(viewModel, navController, permissionDataStore)
@@ -248,7 +284,8 @@ fun NavigationStack(
             InventoryItemDetailsScreen(
                 backStackEntry.arguments?.getString("productId")!!,
                 viewModel,
-                navController
+                navController,
+                onDataChanged = { inventoryItemViewModel.markNeedsRefresh() }
             )
         }
         composable(
@@ -297,6 +334,11 @@ fun NavigationStack(
         ) {
             val viewModel: ScannerViewModel = viewModel()
             ScannerScreen(navController, permissionDataStore, viewModel)
+        }
+
+        composable(route = Screen.RecipeGenerate.route) {
+            val viewModel: RecipeGeneratorViewModel = viewModel()
+            RecipeGeneratorScreen(viewModel = viewModel, navController = navController)
         }
     }
 

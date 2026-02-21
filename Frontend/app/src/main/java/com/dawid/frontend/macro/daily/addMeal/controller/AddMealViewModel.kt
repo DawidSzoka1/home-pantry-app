@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
+import com.dawid.frontend.inventoryItem.controller.InventoryItem
 import com.dawid.frontend.inventoryItem.controller.ProductDto
 import com.dawid.frontend.inventoryItem.service.InventoryItemService
 import com.dawid.frontend.macro.DailyLogRequest
@@ -13,7 +14,9 @@ import com.dawid.frontend.macro.service.MacroService
 import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.recipe.service.RecipeService
 import com.dawid.frontend.scanner.service.ProductService
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,7 +47,7 @@ class AddMealViewModel : ViewModel() {
     fun loadInitialData() {
         viewModelScope.launch {
             _state.update { it.copy(isLoadingInitialData = true) }
-            val inventoryDeferred = async { loadInventoryProducts() }
+            val inventoryDeferred = async { loadInventoryItems() }
             val recipesDeferred = async { loadAllRecipes() }
             inventoryDeferred.await()
             recipesDeferred.await()
@@ -52,23 +55,37 @@ class AddMealViewModel : ViewModel() {
         }
     }
 
-    private suspend fun loadInventoryProducts() {
+    private suspend fun loadInventoryItems() {
         handleApiResponse(
             call = { inventoryItemService.getAllForMealLog() },
             onSuccess = { response ->
-                val items = response.results
+                val items = response.results.filter { it.product != null }
+
+                // Group by product (same logic as InventoryItemViewModel)
                 val grouped = items
-                    .filter { it.product != null }
                     .groupBy { it.product!!.id }
-                    .mapValues { (_, inventoryItems) ->
-                        Pair(inventoryItems.first().product!!, inventoryItems)
+                    .map { (_, inventoryItems) ->
+                        val first = inventoryItems.first()
+                        val totalQty = inventoryItems.sumOf { it.quantity }
+                        val earliestExpiry = inventoryItems.mapNotNull { it.expirationDate }.minOrNull()
+                        val instanceCount = inventoryItems.size
+                        first.copy(
+                            quantity = totalQty,
+                            expirationDate = earliestExpiry,
+                            instanceCount = instanceCount
+                        )
                     }
-                val deduplicatedProducts = grouped.values.map { it.first }
+
+                // Build map: productId -> list of all inventory instances (for deduction selection)
+                val instanceMap = items
+                    .groupBy { it.product!!.id }
+
                 _state.update {
                     it.copy(
-                        inventoryProductMap = grouped,
-                        inventoryProducts = deduplicatedProducts,
-                        filteredProducts = deduplicatedProducts
+                        allInventoryItems = items,
+                        groupedInventoryItems = grouped,
+                        filteredInventoryItems = grouped,
+                        inventoryProductMap = instanceMap
                     )
                 }
             },
@@ -97,22 +114,26 @@ class AddMealViewModel : ViewModel() {
         )
     }
 
-    // --- Product Search (local filter only) ---
+    // --- Product Search (local filter on grouped inventory items) ---
+
+    private var productSearchJob: Job? = null
 
     fun onProductSearchChanged(query: String) {
         _state.update { it.copy(productSearchQuery = query) }
 
         if (query.isBlank()) {
-            _state.update { it.copy(filteredProducts = it.inventoryProducts) }
+            _state.update { it.copy(filteredInventoryItems = it.groupedInventoryItems) }
+            productSearchJob?.cancel()
             return
         }
 
         val queryLower = query.lowercase()
-        val localFiltered = _state.value.inventoryProducts.filter { product ->
-            product.name.lowercase().contains(queryLower) ||
+        val localFiltered = _state.value.groupedInventoryItems.filter { item ->
+            val product = item.product ?: return@filter false
+            product.displayName.lowercase().contains(queryLower) ||
                     (product.brand?.lowercase()?.contains(queryLower) == true)
         }
-        _state.update { it.copy(filteredProducts = localFiltered) }
+        _state.update { it.copy(filteredInventoryItems = localFiltered) }
     }
 
     // --- Recipe Search (local filter only) ---
@@ -136,17 +157,27 @@ class AddMealViewModel : ViewModel() {
 
     fun selectProduct(product: ProductDto) {
         val nut = product.nutriments
-        val preloadedInstances = _state.value.inventoryProductMap[product.id]?.second
+        val preloadedInstances = _state.value.inventoryProductMap[product.id]
 
-        // Build available units: always include "g" + conversions from product
+        // Build available units: always include "g" + conversions from product + portion
         val units = buildMap {
             put("g", 1.0)
             product.conversions?.forEach { (name, gramsPerUnit) ->
-                // Use lowercase abbreviation for display
                 val abbr = unitNameToAbbreviation(name)
                 put(abbr, gramsPerUnit)
             }
+            val serving = product.servingSize
+            if (serving != null && serving > 0) {
+                put("porcja (${serving.toInt()}g)", serving)
+            }
         }
+
+        // Default to 1 portion if serving size available, otherwise 100g
+        val hasServing = product.servingSize != null && product.servingSize > 0
+        val defaultAmount = if (hasServing) "1" else "100"
+        val defaultUnit = if (hasServing) units.keys.first { it.startsWith("porcja") } else "g"
+        val defaultGrams = if (hasServing) product.servingSize!! else 100.0
+        val factor = defaultGrams / 100.0
 
         if (preloadedInstances != null) {
             val shortestExpiry = preloadedInstances
@@ -157,16 +188,16 @@ class AddMealViewModel : ViewModel() {
                 it.copy(
                     selection = MealSelection.ProductSelection(product),
                     showConfirmation = true,
-                    amount = "100",
-                    selectedUnit = "g",
+                    amount = defaultAmount,
+                    selectedUnit = defaultUnit,
                     availableUnits = units,
                     isLoadingInstances = false,
                     inventoryInstances = preloadedInstances,
                     selectedInventoryItemId = shortestExpiry?.id,
-                    previewCalories = nut?.calories ?: 0.0,
-                    previewProtein = nut?.protein ?: 0.0,
-                    previewFat = nut?.fat ?: 0.0,
-                    previewCarbs = nut?.carbohydrates ?: 0.0
+                    previewCalories = (nut?.calories ?: 0.0) * factor,
+                    previewProtein = (nut?.protein ?: 0.0) * factor,
+                    previewFat = (nut?.fat ?: 0.0) * factor,
+                    previewCarbs = (nut?.carbohydrates ?: 0.0) * factor
                 )
             }
         } else {
@@ -174,16 +205,16 @@ class AddMealViewModel : ViewModel() {
                 it.copy(
                     selection = MealSelection.ProductSelection(product),
                     showConfirmation = true,
-                    amount = "100",
-                    selectedUnit = "g",
+                    amount = defaultAmount,
+                    selectedUnit = defaultUnit,
                     availableUnits = units,
                     isLoadingInstances = true,
                     inventoryInstances = emptyList(),
                     selectedInventoryItemId = null,
-                    previewCalories = nut?.calories ?: 0.0,
-                    previewProtein = nut?.protein ?: 0.0,
-                    previewFat = nut?.fat ?: 0.0,
-                    previewCarbs = nut?.carbohydrates ?: 0.0
+                    previewCalories = (nut?.calories ?: 0.0) * factor,
+                    previewProtein = (nut?.protein ?: 0.0) * factor,
+                    previewFat = (nut?.fat ?: 0.0) * factor,
+                    previewCarbs = (nut?.carbohydrates ?: 0.0) * factor
                 )
             }
             loadInventoryInstances(product.id)
@@ -252,15 +283,16 @@ class AddMealViewModel : ViewModel() {
     // --- Barcode ---
 
     fun onBarcodeDetected(barcode: String) {
-        if (_state.value.isScanningLookup) return
+        if (_state.value.scanLocked || _state.value.isScanningLookup) return
         viewModelScope.launch {
-            _state.update { it.copy(isScanningLookup = true, scannerError = null, scannedProduct = null) }
+            _state.update { it.copy(scanLocked = true, isScanningLookup = true, scannerError = null, scannedProduct = null) }
             handleApiResponse(
                 call = { productService.findByBarcode(barcode) },
                 onSuccess = { response ->
                     val product = response.product
                     if (product != null) {
                         _state.update { it.copy(scannedProduct = product, isScanningLookup = false) }
+                        selectProduct(product)
                     } else {
                         _state.update {
                             it.copy(
@@ -278,13 +310,8 @@ class AddMealViewModel : ViewModel() {
         }
     }
 
-    fun useScannedProduct() {
-        val product = _state.value.scannedProduct ?: return
-        selectProduct(product)
-    }
-
     fun resetScan() {
-        _state.update { it.copy(scannedProduct = null, scannerError = null, isScanningLookup = false) }
+        _state.update { it.copy(scannedProduct = null, scannerError = null, isScanningLookup = false, scanLocked = false) }
     }
 
     // --- Confirmation ---
@@ -325,7 +352,11 @@ class AddMealViewModel : ViewModel() {
                 previewCalories = 0.0,
                 previewProtein = 0.0,
                 previewFat = 0.0,
-                previewCarbs = 0.0
+                previewCarbs = 0.0,
+                scannedProduct = null,
+                scannerError = null,
+                isScanningLookup = false,
+                scanLocked = false
             )
         }
     }

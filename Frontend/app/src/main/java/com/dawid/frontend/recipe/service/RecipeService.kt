@@ -4,6 +4,8 @@ import com.dawid.frontend.global.apiTools.PaginatedResponse
 import com.dawid.frontend.macro.DataWrapper
 import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.recipe.RecipeCreateRequest
+import com.dawid.frontend.recipe.RecipeGenerateRequest
+import com.dawid.frontend.recipe.RecipeGenerateResponse
 import com.dawid.frontend.recipe.RecipeRequest
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -99,6 +101,12 @@ interface RecipeService {
      */
     @DELETE("recipes/{id}/")
     suspend fun deleteRecipe(@Path("id") id: Int): Response<Unit>
+
+    /**
+     * Generate recipes from selected inventories using algorithmic scoring.
+     */
+    @POST("recipes/generate/")
+    suspend fun generateRecipes(@Body request: RecipeGenerateRequest): Response<RecipeGenerateResponse>
 
     /**
      * Get personalized recipe recommendations.

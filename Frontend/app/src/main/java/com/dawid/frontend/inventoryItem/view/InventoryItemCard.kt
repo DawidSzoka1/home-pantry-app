@@ -91,8 +91,9 @@ fun InventoryItemCard(
             // Quantity and unit info
             val quantityText = buildString {
                 append("${stringResource(R.string.quantity)}: ${inventoryItem.quantity}")
-                inventoryItem.product?.quantity?.let {
-                    if (it.isNotBlank()) append(" $it")
+                inventoryItem.unitOfMeasure?.let { append(" $it") }
+                if (inventoryItem.instanceCount > 1) {
+                    append(" (${inventoryItem.instanceCount} ${stringResource(R.string.instances_label)})")
                 }
             }
 

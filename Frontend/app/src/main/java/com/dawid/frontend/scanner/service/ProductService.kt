@@ -84,7 +84,7 @@ interface ProductService {
      * Create a new product.
      */
     @POST("products/")
-    suspend fun createProduct(@Body body: ProductDto): Response<ProductDto>
+    suspend fun createProduct(@Body body: Any): Response<ProductDto>
 
     /**
      * Update an existing product.
@@ -102,8 +102,23 @@ interface ProductService {
     suspend fun deleteProduct(@Path("id") id: Int): Response<Unit>
 
     /**
+     * Create a product with nutriments and optionally an inventory item in one call.
+     */
+    @POST("products/create-with-item/")
+    suspend fun createProductWithItem(@Body body: Any): Response<CreateWithItemResponse>
+
+    /**
      * Get full product details with all user's inventory instances.
      */
     @GET("products/{id}/user-product/")
     suspend fun getUserProduct(@Path("id") id: Int): Response<UserProductResponse>
 }
+
+/**
+ * Response from POST /products/create-with-item/.
+ */
+data class CreateWithItemResponse(
+    val product: ProductDto,
+    @SerializedName("inventory_item")
+    val inventoryItem: com.dawid.frontend.inventoryItem.controller.InventoryItem?
+)

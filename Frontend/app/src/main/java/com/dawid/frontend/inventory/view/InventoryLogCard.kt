@@ -40,9 +40,9 @@ fun InventoryLogCard(
     log: InventoryLogResponse,
     modifier: Modifier = Modifier,
 ) {
-    val (icon, iconColor) = getChangeTypeIcon(log.changeType)
+    val (icon, iconColor) = getChangeTypeIcon(log.changeType ?: "")
     val description = getLogDescription(log)
-    val dateDisplay = formatLogDate(log.createdAt)
+    val dateDisplay = formatLogDate(log.createdAt ?: "")
 
     Row(
         modifier = modifier
@@ -87,7 +87,7 @@ fun InventoryLogCard(
 
             if (log.quantityAfter != null) {
                 Text(
-                    text = stringResource(R.string.log_quantity_after, log.quantityAfter, log.unitOfMeasure),
+                    text = stringResource(R.string.log_quantity_after, log.quantityAfter, log.unitOfMeasure ?: ""),
                     color = CustomFrontendTheme.colors.textSecondary,
                     fontSize = 12.sp
                 )
@@ -104,7 +104,7 @@ fun InventoryLogCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (log.inventory != null) {
                     Text(
-                        text = log.inventory.name,
+                        text = log.inventory.name ?: "",
                         color = CustomFrontendTheme.colors.accent,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
@@ -136,8 +136,8 @@ private fun getChangeTypeIcon(changeType: String): Pair<ImageVector, Color> = wh
 
 @Composable
 private fun getLogDescription(log: InventoryLogResponse): String {
-    val qty = log.quantityChange
-    val unit = log.unitOfMeasure
+    val qty = log.quantityChange ?: ""
+    val unit = log.unitOfMeasure ?: ""
     val product = log.product?.name ?: ""
     val inventory = log.inventory?.name ?: ""
     val recipe = log.recipe?.name ?: ""

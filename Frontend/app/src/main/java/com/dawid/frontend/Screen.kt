@@ -36,4 +36,7 @@ sealed class Screen(val route: String) {
     object SupportQuestions : Screen("support_questions_screen")
     object SupportQuestionDetail : Screen("support_question_detail_screen")
     object AddMeal : Screen("add_meal_screen")
+    object MacroGoals : Screen("macro_goals_screen")
+    object RecipeGenerate : Screen("recipe_generate_screen")
+    object NotificationDetail : Screen("notification_detail_screen")
 }

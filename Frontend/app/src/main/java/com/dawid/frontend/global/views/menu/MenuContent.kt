@@ -83,7 +83,9 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
 
         MenuItem(
             icon = Icons.Outlined.EditNote,
-            label = stringResource(R.string.create_recipe)
+            label = stringResource(R.string.create_recipe),
+            selected = currentRoute == Screen.RecipeAdd.route,
+            onClick = { navController.navigate(route = Screen.RecipeAdd.route) }
         )
         MenuItem(
             icon = Icons.AutoMirrored.Outlined.MenuBook,

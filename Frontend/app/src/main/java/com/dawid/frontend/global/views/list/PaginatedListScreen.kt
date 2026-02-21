@@ -57,12 +57,14 @@ inline fun <reified T> PaginatedListScreen(
     noinline onFilterChanged: (String, Any?) -> Unit = { key, value -> },
     noinline onClearFilters: () -> Unit = {},
     noinline onSearch: (String) -> Unit = {},
-    noinline itemKey: ((T) -> Any)? = null
+    noinline itemKey: ((T) -> Any)? = null,
+    noinline extraTopBarAction: (@Composable () -> Unit)? = null
 ) {
     BaseScreen(
         primaryScreenName = screenTitle,
         navController = navController,
         topTitle = screenTitle,
+        extraTopBarAction = extraTopBarAction,
         content = { modifier ->
             Box(modifier = modifier.fillMaxSize()) {
                 Column(verticalArrangement = Arrangement.Top) {

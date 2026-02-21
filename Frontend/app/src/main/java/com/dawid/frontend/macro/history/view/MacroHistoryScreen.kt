@@ -356,6 +356,22 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     }
                 }
 
+                // NutriScore average for period
+                uiState.avgNutriscore?.let { grade ->
+                    Spacer(Modifier.height(16.dp))
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        com.dawid.frontend.macro.daily.view.NutriScoreBadge(grade = grade)
+                    }
+                }
+
+                // NOVA Group average for period
+                uiState.avgNovaGroup?.let { nova ->
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        com.dawid.frontend.macro.daily.view.NovaGroupBadge(value = nova)
+                    }
+                }
+
                 // Consumed products list
                 if (uiState.consumedProducts.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))

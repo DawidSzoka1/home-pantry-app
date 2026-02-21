@@ -57,9 +57,14 @@ fun LoginScreen(
     val context = LocalContext.current
     loginViewModel.getString = { it -> context.getString(it) }
     val loginUiState by loginViewModel.loginState.collectAsState()
-    if (loginUiState.success) {
-        SnackbarManager.showMessage(context.getString(R.string.login_success))
-        navController.navigate(route = Screen.Home.route)
+
+    LaunchedEffect(loginUiState.success) {
+        if (loginUiState.success) {
+            SnackbarManager.showMessage(context.getString(R.string.login_success))
+            navController.navigate(route = Screen.Home.route) {
+                popUpTo(Screen.Login.route) { inclusive = true }
+            }
+        }
     }
 
 

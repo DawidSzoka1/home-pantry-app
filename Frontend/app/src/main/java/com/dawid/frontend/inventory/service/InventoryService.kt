@@ -2,6 +2,7 @@ package com.dawid.frontend.inventory.service
 
 import com.dawid.frontend.global.apiTools.PaginatedResponse
 import com.dawid.frontend.inventory.responseModel.Inventory
+import com.dawid.frontend.inventory.responseModel.InventoryStats
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -62,6 +63,12 @@ interface InventoryService {
      */
     @DELETE("inventory/{id}/")
     suspend fun deleteInventory(@Path("id") id: Int): Response<Unit>
+
+    /**
+     * Get inventory statistics (summary, nutrition, top products, activity, nutriscore).
+     */
+    @GET("inventory/{id}/stats/")
+    suspend fun getInventoryStats(@Path("id") id: Int): Response<InventoryStats>
 }
 
 /**

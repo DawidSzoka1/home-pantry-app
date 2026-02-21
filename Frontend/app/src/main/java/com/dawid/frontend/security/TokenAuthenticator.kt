@@ -17,7 +17,19 @@ class TokenAuthenticator(
     private val context: Context,
     private val authApi: AuthService
     ) : Authenticator {
+    private val authPaths = listOf(
+        "auth/login/",
+        "auth/register/",
+        "auth/refresh-token/",
+        "auth/forgot-password/",
+        "auth/reset-password/"
+    )
+
     override fun authenticate(route: Route?, response: Response): Request? {
+        val requestPath = response.request.url.encodedPath
+        if (authPaths.any { requestPath.contains(it) }) {
+            return null
+        }
         if (responseCount(response) >= 3) {
             return null // Poddajemy się po 3 próbach
         }

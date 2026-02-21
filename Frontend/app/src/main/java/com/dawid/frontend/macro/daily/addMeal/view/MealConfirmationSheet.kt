@@ -46,7 +46,7 @@ fun MealConfirmationSheet(
         ) {
             // Header - selected item name
             val selectionName = when (val sel = state.selection) {
-                is MealSelection.ProductSelection -> sel.product.name
+                is MealSelection.ProductSelection -> sel.product.displayName
                 is MealSelection.RecipeSelection -> sel.recipe.name
                 null -> ""
             }

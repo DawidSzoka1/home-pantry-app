@@ -14,8 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import android.content.Intent
+import com.dawid.frontend.MainActivity
 import com.dawid.frontend.R
-import com.dawid.frontend.Screen
 import com.dawid.frontend.auth.AuthService
 import com.dawid.frontend.global.views.snackbar.SnackbarManager
 import com.dawid.frontend.global.apiTools.ApiProvider
@@ -45,9 +46,10 @@ fun DrawerLogout(navController: NavController) {
                         CacheManager.clearAll()
                         CredentialManager(context).clearTokens()
                         SnackbarManager.showMessage(context.getString(R.string.logout_success))
-                        navController.navigate(Screen.Login.route) {
-                            popUpTo(0) { inclusive = true }
+                        val intent = Intent(context, MainActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         }
+                        context.startActivity(intent)
                     }
                 }) {
                     Text(stringResource(R.string.yes))

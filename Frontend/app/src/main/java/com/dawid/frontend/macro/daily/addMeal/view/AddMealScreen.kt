@@ -13,14 +13,18 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.dawid.frontend.R
 import com.dawid.frontend.global.permission.PermissionDataStore
+import com.dawid.frontend.inventoryItem.controller.InventoryItemViewModel
 import com.dawid.frontend.macro.daily.addMeal.controller.AddMealTab
 import com.dawid.frontend.macro.daily.addMeal.controller.AddMealViewModel
+import com.dawid.frontend.recipe.controller.RecipeViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddMealScreen(
     viewModel: AddMealViewModel,
+    inventoryItemViewModel: InventoryItemViewModel,
+    recipeViewModel: RecipeViewModel,
     navController: NavController,
     permissionDataStore: PermissionDataStore
 ) {
@@ -30,6 +34,15 @@ fun AddMealScreen(
     LaunchedEffect(Unit) {
         viewModel.getString = { context.getString(it) }
         viewModel.loadInitialData()
+    }
+
+    // Keep shared InventoryItemViewModel fresh for product list tab
+    val inventoryState by inventoryItemViewModel.groupedUiState.collectAsState()
+
+    LaunchedEffect(inventoryState.needsRefresh) {
+        if (inventoryState.needsRefresh) {
+            inventoryItemViewModel.loadItems()
+        }
     }
 
     // Navigate back on success
@@ -104,8 +117,15 @@ fun AddMealScreen(
 
             // Tab content
             when (state.activeTab) {
-                AddMealTab.PRODUCTS -> ProductSelectionTab(state, viewModel)
-                AddMealTab.RECIPES -> RecipeSelectionTab(state, viewModel)
+                AddMealTab.PRODUCTS -> ProductSelectionTab(
+                    inventoryItemViewModel = inventoryItemViewModel,
+                    state = inventoryState,
+                    onProductSelected = { product -> viewModel.selectProduct(product) }
+                )
+                AddMealTab.RECIPES -> RecipeSelectionTab(
+                    state = state,
+                    viewModel = viewModel
+                )
                 AddMealTab.SCAN -> ScannerTab(state, viewModel)
             }
         }

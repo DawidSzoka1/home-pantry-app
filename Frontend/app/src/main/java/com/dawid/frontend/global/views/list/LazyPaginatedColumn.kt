@@ -107,34 +107,40 @@ fun <T> LazyPaginatedColumn(
             ) {
                 // Optional header
                 if (headerContent != null) {
-                    item {
+                    item(key = "__header__") {
                         headerContent()
                     }
                 }
 
-                // Items
+                // Items (deduplicate by key to prevent crashes on page overlap)
+                val displayItems = if (key != null) {
+                    state.items.distinctBy(key)
+                } else {
+                    state.items
+                }
+
                 if (key != null) {
                     items(
-                        items = state.items,
+                        items = displayItems,
                         key = key
                     ) { item ->
                         itemContent(item)
                     }
                 } else {
-                    items(state.items) { item ->
+                    items(displayItems) { item ->
                         itemContent(item)
                     }
                 }
 
                 // Loading more indicator
                 if (state.isLoadingMore) {
-                    item {
+                    item(key = "__loading_more__") {
                         loadingMoreContent()
                     }
                 }
 
                 // Bottom spacer for nav bar
-                item {
+                item(key = "__bottom_spacer__") {
                     Spacer(modifier = Modifier.height(80.dp))
                 }
             }

@@ -18,20 +18,17 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import com.dawid.frontend.R
 import com.dawid.frontend.scanner.controller.ScanResult
 import com.dawid.frontend.scanner.service.FindProductResponse
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.WarningOrange
 
 
-/**
- * Card shown when a barcode is detected.
- * Handles different states: loading, found, not found.
- */
 @Composable
 fun ScanResultCard(
     scanResult: ScanResult,
@@ -44,14 +41,17 @@ fun ScanResultCard(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.7f))
+            .background(Color.Black.copy(alpha = 0.6f))
     )
 
     // Bottom sheet
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF1A1A1A), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+            .background(
+                CustomFrontendTheme.colors.itemCard,
+                RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            )
             .padding(24.dp)
     ) {
         when (scanResult) {
@@ -92,10 +92,10 @@ private fun LoadingContent() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            "Szukam produktu...",
+            stringResource(R.string.searching_product),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = CustomFrontendTheme.colors.defaultText
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -115,16 +115,16 @@ private fun FoundProductContent(
     onAccept: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val productInfo = product.product!!
+    val productInfo = product.product ?: return
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            "Czy to ten produkt?",
+            stringResource(R.string.is_this_product),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = CustomFrontendTheme.colors.defaultText
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -138,72 +138,50 @@ private fun FoundProductContent(
             Icon(
                 imageVector = Icons.Default.QrCode2,
                 contentDescription = null,
-                tint = Color(0xFFAAAAAA)
+                tint = CustomFrontendTheme.colors.textSecondary
             )
             Spacer(modifier = Modifier.width(6.dp))
             productInfo.barcode?.let {
                 Text(
                     it,
-                    color = Color(0xFFAAAAAA),
+                    color = CustomFrontendTheme.colors.textSecondary,
                     fontSize = 14.sp
                 )
             }
         }
 
-        // Product image
-//        if (productInfo.image != null) {
-//            AsyncImage(
-//                model = productInfo.image,
-//                contentDescription = "Zdjęcie produktu",
-//                modifier = Modifier
-//                    .size(150.dp)
-//                    .clip(RoundedCornerShape(16.dp)),
-//                contentScale = ContentScale.Crop
-//            )
-//        } else {
-            Box(
-                modifier = Modifier
-                    .size(150.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF2A2A2A)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.QrCode2,
-                    contentDescription = null,
-                    tint = Color(0xFF666666),
-                    modifier = Modifier.size(64.dp)
-                )
-            }
-//        }
+        // Product placeholder image
+        Box(
+            modifier = Modifier
+                .size(120.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CustomFrontendTheme.colors.background),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.QrCode2,
+                contentDescription = null,
+                tint = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.5f),
+                modifier = Modifier.size(56.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Product name
         Text(
-            productInfo.name,
+            productInfo.displayName,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = CustomFrontendTheme.colors.defaultText,
             textAlign = TextAlign.Center
         )
 
-        // Description
-//        productInfo.description?.let { desc ->
-//            Text(
-//                desc,
-//                color = Color(0xFFAAAAAA),
-//                fontSize = 14.sp,
-//                textAlign = TextAlign.Center,
-//                modifier = Modifier.padding(bottom = 8.dp)
-//            )
-//        }
-
-        // Brand/Category
+        // Brand
         productInfo.brand?.let { brand ->
             Text(
                 brand,
-                color = Color(0xFF888888),
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(bottom = 20.dp)
             )
@@ -216,24 +194,35 @@ private fun FoundProductContent(
         ) {
             Button(
                 onClick = onAccept,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF53D22D)
+                    containerColor = CustomFrontendTheme.colors.accent
                 )
             ) {
-                Text("Tak, dodaj do magazynu", color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.yes_add_to_inventory),
+                    fontWeight = FontWeight.Bold
+                )
             }
 
             Button(
                 onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2A2A2A)
+                    containerColor = CustomFrontendTheme.colors.background
                 )
             ) {
-                Text("Nie, skanuj ponownie", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.no_scan_again),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
@@ -252,17 +241,17 @@ private fun NotFoundContent(
         Icon(
             imageVector = Icons.Default.SearchOff,
             contentDescription = null,
-            tint = Color(0xFFFF9800),
+            tint = WarningOrange,
             modifier = Modifier.size(64.dp)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            "Produkt nie znaleziony",
+            stringResource(R.string.product_not_found),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = CustomFrontendTheme.colors.defaultText
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -276,19 +265,19 @@ private fun NotFoundContent(
             Icon(
                 imageVector = Icons.Default.QrCode2,
                 contentDescription = null,
-                tint = Color(0xFFAAAAAA)
+                tint = CustomFrontendTheme.colors.textSecondary
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 barcode,
-                color = Color(0xFFAAAAAA),
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 14.sp
             )
         }
 
         Text(
-            "Nie znaleźliśmy tego produktu w bazie.\nMożesz dodać go ręcznie.",
-            color = Color(0xFFAAAAAA),
+            stringResource(R.string.product_not_found_desc),
+            color = CustomFrontendTheme.colors.textSecondary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 24.dp)
@@ -301,7 +290,9 @@ private fun NotFoundContent(
         ) {
             Button(
                 onClick = onAddManually,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = CustomFrontendTheme.colors.accent
@@ -313,18 +304,27 @@ private fun NotFoundContent(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Dodaj produkt ręcznie", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.add_product_manually),
+                    fontWeight = FontWeight.Bold
+                )
             }
 
             Button(
                 onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2A2A2A)
+                    containerColor = CustomFrontendTheme.colors.background
                 )
             ) {
-                Text("Skanuj ponownie", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.scan_again),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
@@ -342,10 +342,10 @@ private fun ErrorContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            "Wystąpił błąd",
+            stringResource(R.string.error_occurred),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = CustomFrontendTheme.colors.defaultText
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -367,12 +367,12 @@ private fun ErrorContent(
             Icon(
                 imageVector = Icons.Default.QrCode2,
                 contentDescription = null,
-                tint = Color(0xFFAAAAAA)
+                tint = CustomFrontendTheme.colors.textSecondary
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 barcode,
-                color = Color(0xFFAAAAAA),
+                color = CustomFrontendTheme.colors.textSecondary,
                 fontSize = 14.sp
             )
         }
@@ -384,7 +384,9 @@ private fun ErrorContent(
         ) {
             Button(
                 onClick = onAddManually,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = CustomFrontendTheme.colors.accent
@@ -396,130 +398,27 @@ private fun ErrorContent(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Dodaj produkt ręcznie", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.add_product_manually),
+                    fontWeight = FontWeight.Bold
+                )
             }
 
             Button(
                 onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2A2A2A)
+                    containerColor = CustomFrontendTheme.colors.background
                 )
             ) {
-                Text("Skanuj ponownie", color = Color.White, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-
-// Legacy component for backwards compatibility
-@Composable
-fun FoundProductCard(
-    barcode: String,
-    productName: String = "Mleko UHT 3.2%",
-    productDescription: String = "Mleko spożywcze, UHT, 3,2% tłuszczu",
-    productImage: String = "",
-    onAccept: (String) -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.7f))
-    )
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color(0xFF1A1A1A), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .padding(24.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                "Czy to ten produkt?",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(bottom = 12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.QrCode2,
-                    contentDescription = null,
-                    tint = Color(0xFFAAAAAA)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    barcode,
-                    color = Color(0xFFAAAAAA),
-                    fontSize = 14.sp
+                    stringResource(R.string.scan_again),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Bold
                 )
-            }
-
-            if (productImage.isNotEmpty()) {
-                AsyncImage(
-                    model = productImage,
-                    contentDescription = "Zdjęcie produktu",
-                    modifier = Modifier
-                        .size(150.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Crop
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                productName,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            Text(
-                productDescription,
-                color = Color(0xFFAAAAAA),
-                fontSize = 14.sp,
-                modifier = Modifier.padding(bottom = 20.dp)
-            )
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(
-                    onClick = { onAccept(barcode) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF53D22D)
-                    )
-                ) {
-                    Text("Tak, akceptuj", color = Color.Black, fontWeight = FontWeight.Bold)
-                }
-
-                Button(
-                    onClick = { onDismiss() },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF2A2A2A)
-                    )
-                ) {
-                    Text("Nie, to inny", color = Color.White, fontWeight = FontWeight.Bold)
-                }
             }
         }
     }

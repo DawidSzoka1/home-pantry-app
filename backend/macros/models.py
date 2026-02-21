@@ -17,6 +17,13 @@ class UserMacroGoals(models.Model):
     protein_goal = models.PositiveIntegerField(default=100)
 
     fat_goal = models.PositiveIntegerField(default=0)
+    sugar_goal = models.PositiveIntegerField(default=0)
+    saturated_fat_goal = models.PositiveIntegerField(default=0)
+    fiber_goal = models.PositiveIntegerField(default=0)
+    salt_goal = models.PositiveIntegerField(default=0)
+    sodium_goal = models.PositiveIntegerField(default=0)
+    caffeine_goal = models.PositiveIntegerField(default=0)
+    cholesterol_goal = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return f"Cele {self.user.username}"
@@ -56,6 +63,60 @@ class DailyLog(models.Model):
         if hasattr(self.product, 'nutriments'):
             return (self.product.nutriments.fat / 100) * self.amount_consumed
         return 0
+
+    @property
+    def consumed_sugar(self):
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.sugar / 100) * self.amount_consumed
+        return 0
+
+    @property
+    def consumed_saturated_fat(self):
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.saturated_fat / 100) * self.amount_consumed
+        return 0
+
+    @property
+    def consumed_fiber(self):
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.fiber / 100) * self.amount_consumed
+        return 0
+
+    @property
+    def consumed_salt(self):
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.salt / 100) * self.amount_consumed
+        return 0
+
+    @property
+    def consumed_sodium(self):
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.sodium / 100) * self.amount_consumed
+        return 0
+
+    @property
+    def consumed_caffeine(self):
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.caffeine / 100) * self.amount_consumed
+        return 0
+
+    @property
+    def consumed_cholesterol(self):
+        if hasattr(self.product, 'nutriments'):
+            return (self.product.nutriments.cholesterol / 100) * self.amount_consumed
+        return 0
+
+    @property
+    def nutriscore_grade(self):
+        if hasattr(self.product, 'nutriments'):
+            return self.product.nutriments.nutriscore_grade
+        return None
+
+    @property
+    def nova_group(self):
+        if hasattr(self.product, 'nutriments'):
+            return self.product.nutriments.nova_group
+        return None
 
 
 class FullDayLog(models.Model):

@@ -36,10 +36,28 @@ class ProductUnitConversionSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
 
+class ProductImageSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = models.ProductImage
+        fields = ['id', 'image', 'image_type', 'order', 'image_url']
+        read_only_fields = ['id']
+
+    def get_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.image:
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            return obj.image.url
+        return None
+
+
 class ProductSerializer(ImageSerializer):
     nutriments = NutrimentsSerializer(read_only=True)
     allergens = serializers.SerializerMethodField()
     conversions = serializers.SerializerMethodField()
+    additional_images = ProductImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = models.Product
@@ -61,10 +79,17 @@ class ProductSerializer(ImageSerializer):
 
 class ProductMealSerializer(ImageSerializer):
     nutriments = NutrimentsSerializer(read_only=True)
+    conversions = serializers.SerializerMethodField()
+    additional_images = ProductImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = models.Product
-        fields = ['id', 'name', 'brand', 'barcode', 'quantity', 'image', 'image_url', 'nutriments']
+        fields = ['id', 'name', 'brand', 'barcode', 'quantity', 'image', 'image_url',
+                  'additional_images', 'nutriments', 'servingSize', 'servingSize_unit', 'conversions']
+
+    def get_conversions(self, obj):
+        conversions = models.ProductUnitConversion.objects.filter(product=obj)
+        return {c.unit.name: c.weight for c in conversions}
 
 
 class ProductListSerializer(ImageSerializer):

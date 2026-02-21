@@ -58,7 +58,7 @@ run-all:
 	@echo "Uruchamiam dockera z baza i keycloakiem"
 	sudo docker-compose --env-file=dev-docker.env up -d
 	@echo "Uruchamiam serwer django"
-	cd $(BACKEND_DIR) && source $(VENV) && python manage.py runserver & echo $$! > .django.pid
+	cd $(BACKEND_DIR) && source $(VENV) && python manage.py runserver 0.0.0.0:8000 & echo $$! > .django.pid
 	@echo "Uruchamiam emulator androida..."
 	$(EMULATOR_PATH) -avd $(AVD_NAME) -verbose -no-snapshot > /dev/null 2>&1 & echo $$! > .emulator.pid
 
@@ -66,7 +66,7 @@ run-backend:
 	@echo "Uruchamiam dockera z baza i keycloakiem"
 	sudo docker-compose --env-file=dev-docker.env up -d
 	@echo "Uruchamiam serwer django"
-	cd $(BACKEND_DIR) && source $(VENV) && python manage.py runserver & echo $$! > .django.pid
+	cd $(BACKEND_DIR) && source $(VENV) && python manage.py runserver 0.0.0.0:8000 & echo $$! > .django.pid
 
 stop-all:
 	sudo docker-compose down
@@ -80,7 +80,9 @@ update-db:
 reset-db:
 	sudo docker exec pantry-postgres psql -U postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='pantry-backend' and pid <> pg_backend_pid();" || true
 	sudo docker exec pantry-postgres psql -U postgres -c "DROP DATABASE IF EXISTS \"pantry-backend\";"
-	sudo docker exec pantry-postgres psql -U postgres < init-db.sql
+	sudo docker exec pantry-postgres psql -U postgres -c "CREATE DATABASE \"pantry-backend\";"
+	sudo docker exec pantry-postgres psql -U postgres -c "CREATE USER myapp WITH ENCRYPTED PASSWORD 'supersekret';" || true
+	sudo docker exec pantry-postgres psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE \"pantry-backend\" TO myapp;"
 	sudo docker exec pantry-postgres psql -U postgres -d "pantry-backend" -c "ALTER SCHEMA public OWNER TO myapp; GRANT ALL ON SCHEMA public TO myapp;"
 	@$(MAKE) update-db
 

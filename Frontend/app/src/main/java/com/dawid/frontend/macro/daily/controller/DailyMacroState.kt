@@ -18,25 +18,32 @@ data class DailyMacroState(
     val proteinGoal: Int = 100,
     val fatGoal: Int = 0,
     val carbGoal: Int = 0,
-    val isSavingGoals: Boolean = false,
-    val goalsSaved: Boolean = false,
+    val sugarGoal: Int = 0,
+    val saturatedFatGoal: Int = 0,
+    val fiberGoal: Int = 0,
+    val saltGoal: Int = 0,
+    val sodiumGoal: Int = 0,
+    val caffeineGoal: Int = 0,
+    val cholesterolGoal: Int = 0,
 
     // Consumed totals (from FullDayLog)
     val totalCalories: Int = 0,
     val proteinConsumed: Int = 0,
     val fatConsumed: Int = 0,
     val carbConsumed: Int = 0,
+    val sugarConsumed: Double = 0.0,
+    val saturatedFatConsumed: Double = 0.0,
+    val fiberConsumed: Double = 0.0,
+    val saltConsumed: Double = 0.0,
+    val sodiumConsumed: Double = 0.0,
+    val caffeineConsumed: Double = 0.0,
+    val cholesterolConsumed: Double = 0.0,
+    val avgNutriscore: String? = null,
+    val avgNovaGroup: Double? = null,
 
     // Daily logs (individual meals from FullDayLog.daily_logs)
     val dailyLogs: List<DailyLog> = emptyList(),
-    val fullDayLogId: Int? = null,
-
-    // Add meal dialog
-    val showAddMealDialog: Boolean = false,
-    val addMealProductId: Int? = null,
-    val addMealAmount: String = "",
-    val addMealType: String = "snack",
-    val isAddingMeal: Boolean = false
+    val fullDayLogId: Int? = null
 ) {
     val caloriesProgress: Float
         get() = if (calorieGoal > 0) (totalCalories.toFloat() / calorieGoal).coerceIn(0f, 1f) else 0f

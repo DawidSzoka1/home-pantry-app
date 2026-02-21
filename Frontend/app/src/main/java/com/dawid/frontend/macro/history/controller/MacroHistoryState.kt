@@ -69,6 +69,25 @@ data class MacroHistoryState(
     val carbsData: List<Float>
         get() = fullDayLogs.map { it.totalCarbohydrates.toFloat() }
 
+    val avgNutriscore: String?
+        get() {
+            val gradeMap = mapOf("a" to 1, "b" to 2, "c" to 3, "d" to 4, "e" to 5)
+            val reverseMap = mapOf(1 to "A", 2 to "B", 3 to "C", 4 to "D", 5 to "E")
+            val grades = fullDayLogs.mapNotNull { log ->
+                log.avgNutriscore?.lowercase()?.let { gradeMap[it] }
+            }
+            if (grades.isEmpty()) return null
+            val avg = (grades.sum().toDouble() / grades.size).let { kotlin.math.round(it).toInt() }
+            return reverseMap[avg.coerceIn(1, 5)]
+        }
+
+    val avgNovaGroup: Double?
+        get() {
+            val groups = fullDayLogs.mapNotNull { it.avgNovaGroup }
+            if (groups.isEmpty()) return null
+            return kotlin.math.round(groups.average() * 10.0) / 10.0
+        }
+
     val consumedProducts: List<ConsumedProductSummary>
         get() {
             val allLogs = fullDayLogs.flatMap { it.dailyLogs }

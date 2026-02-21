@@ -27,10 +27,11 @@ data class AddMealState(
 
     // Preloaded data
     val isLoadingInitialData: Boolean = false,
-    val inventoryProductMap: Map<Int, Pair<ProductDto, List<InventoryItem>>> = emptyMap(),
-    val inventoryProducts: List<ProductDto> = emptyList(),
+    val allInventoryItems: List<InventoryItem> = emptyList(),
+    val groupedInventoryItems: List<InventoryItem> = emptyList(),
+    val filteredInventoryItems: List<InventoryItem> = emptyList(),
+    val inventoryProductMap: Map<Int, List<InventoryItem>> = emptyMap(),
     val allRecipes: List<Recipe> = emptyList(),
-    val filteredProducts: List<ProductDto> = emptyList(),
     val filteredRecipes: List<Recipe> = emptyList(),
 
     // Search queries
@@ -41,6 +42,7 @@ data class AddMealState(
     val scannedProduct: ProductDto? = null,
     val isScanningLookup: Boolean = false,
     val scannerError: String? = null,
+    val scanLocked: Boolean = false,
 
     // Selection & confirmation
     val selection: MealSelection? = null,

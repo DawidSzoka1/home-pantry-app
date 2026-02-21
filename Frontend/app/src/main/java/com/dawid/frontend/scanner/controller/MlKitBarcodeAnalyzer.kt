@@ -1,6 +1,5 @@
 package com.dawid.frontend.scanner.controller
 
-import android.util.Log
 import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
@@ -18,7 +17,6 @@ class MlKitBarcodeAnalyzer(
 
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
-        Log.d("SCANNER", "Analyzer działa każdą klatkę")
         val mediaImage = imageProxy.image ?: return imageProxy.close()
 
         val inputImage = InputImage.fromMediaImage(
@@ -31,7 +29,6 @@ class MlKitBarcodeAnalyzer(
 
         scanner.process(inputImage)
             .addOnSuccessListener { barcodes ->
-                Log.d("SCANNER", "Wykryto: ${barcodes.size} kodów")
                 for (barcode in barcodes) {
                     val value = barcode.rawValue
                     val box = barcode.boundingBox

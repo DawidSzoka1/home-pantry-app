@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
 import com.dawid.frontend.global.cache.MacroGoalsCache
-import com.dawid.frontend.macro.DailyLogRequest
-import com.dawid.frontend.macro.UserMacroGoalsRequest
 import com.dawid.frontend.macro.service.MacroService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,8 +27,6 @@ class DailyMacroViewModel : ViewModel() {
     private var isDataLoaded = false
 
     init {
-        // Reactively collect goals from cache.
-        // When goals are saved, both DailyMacro and MacroHistory update automatically.
         viewModelScope.launch {
             MacroGoalsCache.goals.collect { goals ->
                 if (goals != null) {
@@ -40,7 +36,14 @@ class DailyMacroViewModel : ViewModel() {
                             calorieGoal = goals.calorieGoal,
                             proteinGoal = goals.proteinGoal,
                             fatGoal = goals.fatGoal,
-                            carbGoal = goals.carbohydrateGoal
+                            carbGoal = goals.carbohydrateGoal,
+                            sugarGoal = goals.sugarGoal,
+                            saturatedFatGoal = goals.saturatedFatGoal,
+                            fiberGoal = goals.fiberGoal,
+                            saltGoal = goals.saltGoal,
+                            sodiumGoal = goals.sodiumGoal,
+                            caffeineGoal = goals.caffeineGoal,
+                            cholesterolGoal = goals.cholesterolGoal
                         )
                     }
                 }
@@ -68,16 +71,18 @@ class DailyMacroViewModel : ViewModel() {
         loadDayData(newDate)
     }
 
+    fun goToDate(date: LocalDate) {
+        if (date.isAfter(LocalDate.now())) return
+        _state.update { it.copy(currentDate = date) }
+        loadDayData(date)
+    }
+
     private fun loadGoals() {
         viewModelScope.launch {
             MacroGoalsCache.loadIfNeeded(getString)
         }
     }
 
-    /**
-     * Load FullDayLog for a specific date using day-log/{date}/ endpoint.
-     * Returns FullDayLog with nested daily_logs (no separate call needed).
-     */
     private fun loadDayData(date: LocalDate) {
         val dateStr = date.format(dateFormatter)
         viewModelScope.launch {
@@ -94,6 +99,15 @@ class DailyMacroViewModel : ViewModel() {
                             proteinConsumed = dayLog.totalProtein.toInt(),
                             fatConsumed = dayLog.totalFats.toInt(),
                             carbConsumed = dayLog.totalCarbohydrates.toInt(),
+                            sugarConsumed = dayLog.totalSugar,
+                            saturatedFatConsumed = dayLog.totalSaturatedFat,
+                            fiberConsumed = dayLog.totalFiber,
+                            saltConsumed = dayLog.totalSalt,
+                            sodiumConsumed = dayLog.totalSodium,
+                            caffeineConsumed = dayLog.totalCaffeine,
+                            cholesterolConsumed = dayLog.totalCholesterol,
+                            avgNutriscore = dayLog.avgNutriscore,
+                            avgNovaGroup = dayLog.avgNovaGroup,
                             dailyLogs = dayLog.dailyLogs
                         )
                     }
@@ -109,106 +123,18 @@ class DailyMacroViewModel : ViewModel() {
                             proteinConsumed = 0,
                             fatConsumed = 0,
                             carbConsumed = 0,
+                            sugarConsumed = 0.0,
+                            saturatedFatConsumed = 0.0,
+                            fiberConsumed = 0.0,
+                            saltConsumed = 0.0,
+                            sodiumConsumed = 0.0,
+                            caffeineConsumed = 0.0,
+                            cholesterolConsumed = 0.0,
+                            avgNutriscore = null,
+                            avgNovaGroup = null,
                             dailyLogs = emptyList()
                         )
                     }
-                }
-            )
-        }
-    }
-
-    fun saveGoals() {
-        val state = _state.value
-        val request = UserMacroGoalsRequest(
-            calorieGoal = state.calorieGoal,
-            carbohydrateGoal = state.carbGoal,
-            proteinGoal = state.proteinGoal,
-            fatGoal = state.fatGoal
-        )
-
-        viewModelScope.launch {
-            _state.update { it.copy(isSavingGoals = true, goalsSaved = false) }
-
-            if (state.goalsId != null) {
-                handleApiResponse(
-                    call = { macroService.patchGoals(state.goalsId, request) },
-                    onSuccess = { goals ->
-                        MacroGoalsCache.updateCachedGoals(goals)
-                        _state.update {
-                            it.copy(
-                                isSavingGoals = false,
-                                goalsSaved = true,
-                                goalsId = goals.id,
-                                calorieGoal = goals.calorieGoal,
-                                proteinGoal = goals.proteinGoal,
-                                fatGoal = goals.fatGoal,
-                                carbGoal = goals.carbohydrateGoal
-                            )
-                        }
-                    },
-                    getString = getString,
-                    onError = { error ->
-                        _state.update { it.copy(isSavingGoals = false, error = error) }
-                    }
-                )
-            } else {
-                handleApiResponse(
-                    call = { macroService.createGoals(request) },
-                    onSuccess = { goals ->
-                        MacroGoalsCache.updateCachedGoals(goals)
-                        _state.update {
-                            it.copy(
-                                isSavingGoals = false,
-                                goalsSaved = true,
-                                goalsId = goals.id,
-                                calorieGoal = goals.calorieGoal,
-                                proteinGoal = goals.proteinGoal,
-                                fatGoal = goals.fatGoal,
-                                carbGoal = goals.carbohydrateGoal
-                            )
-                        }
-                    },
-                    getString = getString,
-                    onError = { error ->
-                        _state.update { it.copy(isSavingGoals = false, error = error) }
-                    }
-                )
-            }
-        }
-    }
-
-    fun addMeal() {
-        val state = _state.value
-        val productId = state.addMealProductId ?: return
-        val amount = state.addMealAmount.toDoubleOrNull() ?: return
-
-        viewModelScope.launch {
-            _state.update { it.copy(isAddingMeal = true) }
-            handleApiResponse(
-                call = {
-                    macroService.createDailyLog(
-                        DailyLogRequest(
-                            product = productId,
-                            amountConsumed = amount,
-                            mealType = state.addMealType
-                        )
-                    )
-                },
-                onSuccess = {
-                    _state.update {
-                        it.copy(
-                            isAddingMeal = false,
-                            showAddMealDialog = false,
-                            addMealProductId = null,
-                            addMealAmount = "",
-                            addMealType = "snack"
-                        )
-                    }
-                    loadDayData(state.currentDate)
-                },
-                getString = getString,
-                onError = { error ->
-                    _state.update { it.copy(isAddingMeal = false, error = error) }
                 }
             )
         }
@@ -229,57 +155,8 @@ class DailyMacroViewModel : ViewModel() {
         }
     }
 
-    // --- UI State Updates ---
-
-    fun updateCalorieGoal(value: Int) {
-        _state.update { it.copy(calorieGoal = value, goalsSaved = false) }
-    }
-
-    fun updateProteinGoal(value: Int) {
-        _state.update { it.copy(proteinGoal = value, goalsSaved = false) }
-    }
-
-    fun updateFatGoal(value: Int) {
-        _state.update { it.copy(fatGoal = value, goalsSaved = false) }
-    }
-
-    fun updateCarbGoal(value: Int) {
-        _state.update { it.copy(carbGoal = value, goalsSaved = false) }
-    }
-
-    fun showAddMealDialog() {
-        _state.update { it.copy(showAddMealDialog = true) }
-    }
-
-    fun hideAddMealDialog() {
-        _state.update {
-            it.copy(
-                showAddMealDialog = false,
-                addMealProductId = null,
-                addMealAmount = "",
-                addMealType = "snack"
-            )
-        }
-    }
-
-    fun updateAddMealProductId(productId: Int) {
-        _state.update { it.copy(addMealProductId = productId) }
-    }
-
-    fun updateAddMealAmount(amount: String) {
-        _state.update { it.copy(addMealAmount = amount) }
-    }
-
-    fun updateAddMealType(mealType: String) {
-        _state.update { it.copy(addMealType = mealType) }
-    }
-
     fun clearError() {
         _state.update { it.copy(error = null) }
-    }
-
-    fun clearGoalsSaved() {
-        _state.update { it.copy(goalsSaved = false) }
     }
 
     fun forceRefresh() {

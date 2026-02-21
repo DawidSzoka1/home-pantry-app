@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.dawid.frontend.recipe.RecipeAvailability
 import com.dawid.frontend.ui.theme.BlueAccent
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.ErrorRed
@@ -59,6 +60,9 @@ import com.dawid.frontend.ui.theme.WhiteText
 import com.dawid.frontend.ui.theme.YellowAccent
 import com.dawid.frontend.R
 import com.dawid.frontend.Screen
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.ui.res.stringResource
 
 
@@ -137,7 +141,7 @@ fun RecipeDetailsScreen(
                         modifier = modifier.fillMaxSize(),
                         contentPadding = PaddingValues(bottom = 100.dp)
                     ) {
-                        item {
+                        item(key = "header") {
                             ImageIconSection(
                                 icon = Icons.Default.RamenDining,
                                 image = recipe.imageUrl,
@@ -212,6 +216,11 @@ fun RecipeDetailsScreen(
                                 }
                             }
 
+                            // Availability banner
+                            recipe.availability?.let { availability ->
+                                AvailabilityBanner(availability)
+                            }
+
                             // Ingredients header
                             Text(
                                 text = stringResource(R.string.ingredients),
@@ -223,7 +232,7 @@ fun RecipeDetailsScreen(
                         }
 
                         if (ingredients.isEmpty()) {
-                            item {
+                            item(key = "no_ingredients") {
                                 Text(
                                     text = stringResource(R.string.no_ingredients),
                                     color = CustomFrontendTheme.colors.textSecondary,
@@ -231,7 +240,7 @@ fun RecipeDetailsScreen(
                                 )
                             }
                         } else {
-                            items(ingredients) { ingredient ->
+                            items(ingredients, key = { "ing_${it.id}" }) { ingredient ->
                                 val name = ingredient.productDetails?.name
                                     ?: stringResource(R.string.no_name)
                                 val unitAbbr = ingredient.unit?.abbreviation ?: ""
@@ -242,7 +251,10 @@ fun RecipeDetailsScreen(
                                 }
                                 val quantityText = "$amountStr $unitAbbr".trim()
 
-                                Row(
+                                val ingredientAvail = recipe.availability?.ingredients
+                                    ?.find { it.ingredientId == ingredient.id }
+
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -250,36 +262,71 @@ fun RecipeDetailsScreen(
                                             CustomFrontendTheme.colors.itemCard,
                                             RoundedCornerShape(8.dp)
                                         )
-                                        .padding(16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .padding(16.dp)
                                 ) {
-                                    Text(
-                                        name,
-                                        color = CustomFrontendTheme.colors.defaultText,
-                                        fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        quantityText,
-                                        color = CustomFrontendTheme.colors.textSecondary
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        // Availability dot
+                                        ingredientAvail?.let { avail ->
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(8.dp)
+                                                    .background(
+                                                        if (avail.isAvailable) SuccessGreen else ErrorRed,
+                                                        CircleShape
+                                                    )
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                        }
+
+                                        Text(
+                                            name,
+                                            color = CustomFrontendTheme.colors.defaultText,
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text(
+                                            quantityText,
+                                            color = CustomFrontendTheme.colors.textSecondary
+                                        )
+                                    }
+
+                                    // Missing amount info
+                                    ingredientAvail?.let { avail ->
+                                        if (!avail.isAvailable) {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.missing_amount_label,
+                                                    String.format("%.0f", avail.missingAmount)
+                                                ),
+                                                color = ErrorRed,
+                                                fontSize = 12.sp,
+                                                modifier = Modifier.padding(
+                                                    start = if (ingredientAvail != null) 16.dp else 0.dp,
+                                                    top = 4.dp
+                                                )
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
 
                         // Nutrition section
                         recipe.nutrition?.let { nutrition ->
-                            item {
+                            item(key = "nutrition_per_serving") {
                                 NutritionPerServingSection(nutrition)
                             }
-                            item {
+                            item(key = "ingredient_nutrition") {
                                 IngredientNutritionSection(nutrition.ingredients)
                             }
                         }
 
                         // Similar recipes section
-                        item {
+                        item(key = "similar_recipes") {
                             SimilarRecipesSection(
                                 similarRecipes = similarRecipes,
                                 isLoading = isLoadingSimilar,
@@ -358,6 +405,32 @@ fun RecipeDetailsScreen(
             )
             viewModel.dismissUseRecipe()
         }
+    }
+}
+
+@Composable
+private fun AvailabilityBanner(availability: RecipeAvailability) {
+    val bgColor = if (availability.canMake) SuccessGreen else ErrorRed
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(bgColor.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            imageVector = if (availability.canMake) Icons.Outlined.CheckCircle
+                          else Icons.Outlined.Warning,
+            contentDescription = null,
+            tint = bgColor
+        )
+        Text(
+            text = if (availability.canMake) stringResource(R.string.all_ingredients_available)
+                   else stringResource(R.string.missing_ingredients_message, availability.missingIngredientsCount),
+            color = CustomFrontendTheme.colors.defaultText
+        )
     }
 }
 

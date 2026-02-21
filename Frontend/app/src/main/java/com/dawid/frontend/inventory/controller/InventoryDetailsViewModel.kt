@@ -15,11 +15,17 @@ import com.dawid.frontend.global.views.list.FilterType
 import com.dawid.frontend.global.views.list.SortConfig
 import com.dawid.frontend.global.views.list.SortOption
 import com.dawid.frontend.inventory.responseModel.Inventory
+import com.dawid.frontend.global.state.ListState
+import com.dawid.frontend.inventory.responseModel.InventoryStats
 import com.dawid.frontend.inventory.service.InventoryService
 import com.dawid.frontend.inventoryItem.controller.InventoryItem
 import com.dawid.frontend.inventoryItem.service.InventoryItemService
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.Response
@@ -29,6 +35,7 @@ import retrofit2.Response
  */
 data class InventoryHeaderState(
     val inventory: Inventory? = null,
+    val stats: InventoryStats? = null,
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -52,9 +59,31 @@ class InventoryDetailsViewModel(
 
     override val pageSize: Int = RequestConstants.PAGE_SIZE
 
+    /**
+     * Grouped state that merges inventory items by productId.
+     * Shows one card per product with total quantity and earliest expiry date.
+     */
+    val groupedUiState: StateFlow<ListState<InventoryItem>> = _uiState.map { state ->
+        val grouped = state.items
+            .groupBy { it.product?.id ?: it.id }
+            .map { (_, items) ->
+                val first = items.first()
+                val totalQty = items.sumOf { it.quantity }
+                val earliestExpiry = items.mapNotNull { it.expirationDate }.minOrNull()
+                val instanceCount = items.size
+                first.copy(
+                    quantity = totalQty,
+                    expirationDate = earliestExpiry,
+                    instanceCount = instanceCount
+                )
+            }
+        state.copy(items = grouped)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListState())
+
     init {
         initializeConfig()
         loadInventoryHeader()
+        loadInventoryStats()
     }
 
     override fun getDefaultSortConfig(): SortConfig = SortConfig(
@@ -125,10 +154,27 @@ class InventoryDetailsViewModel(
     }
 
     /**
+     * Load inventory statistics.
+     */
+    private fun loadInventoryStats() {
+        viewModelScope.launch {
+            handleApiResponse(
+                call = { inventoryService.getInventoryStats(inventoryId) },
+                onSuccess = { stats ->
+                    _headerState.update { it.copy(stats = stats) }
+                },
+                getString = { getString(it) },
+                onError = { /* Stats are non-critical, silently ignore */ }
+            )
+        }
+    }
+
+    /**
      * Refresh both header and items list.
      */
     fun refreshAll() {
         loadInventoryHeader()
+        loadInventoryStats()
         loadItems(forceRefresh = true)
     }
 }

@@ -26,9 +26,9 @@ fun InventoryItemScreen(
     navController: NavController = rememberNavController()
 ) {
 
-    val uiState by inventoryItemViewModel.uiState.collectAsState()
+    val uiState by inventoryItemViewModel.groupedUiState.collectAsState()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(uiState.needsRefresh) {
         if (uiState.needsRefresh) {
             inventoryItemViewModel.loadItems()
         }
@@ -55,7 +55,7 @@ fun InventoryItemScreen(
         navController = navController,
         onEmptyButtonClick = { navController.navigate(Screen.InventoryItemAdd.route) },
         onAddClick = { navController.navigate(route = Screen.InventoryItemAdd.route) },
-        itemKey = { inventoryItem: InventoryItem -> inventoryItem.id.toString() }
+        itemKey = { inventoryItem: InventoryItem -> (inventoryItem.product?.id ?: inventoryItem.id).toString() }
     )
 
 }

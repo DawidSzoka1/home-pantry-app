@@ -48,11 +48,9 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
      * Looks up the product in the database.
      */
     fun onBarcodeDetected(barcode: String) {
-        // Don't re-scan the same barcode while loading or already found
+        // Block all scanning until user explicitly resets
+        if (_uiState.value.scanResult !is ScanResult.Idle) return
         if (_uiState.value.isLoading) return
-        if (_uiState.value.lastScannedBarcode == barcode &&
-            _uiState.value.scanResult !is ScanResult.Idle
-        ) return
 
         _uiState.value = _uiState.value.copy(
             scanResult = ScanResult.Scanning,
@@ -64,10 +62,17 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
             handleApiResponse(
                 call = { api.findByBarcode(barcode) },
                 onSuccess = { product ->
-                    _uiState.value = _uiState.value.copy(
-                        scanResult = ScanResult.Found(product),
-                        isLoading = false
-                    )
+                    if (product.product != null) {
+                        _uiState.value = _uiState.value.copy(
+                            scanResult = ScanResult.Found(product),
+                            isLoading = false
+                        )
+                    } else {
+                        _uiState.value = _uiState.value.copy(
+                            scanResult = ScanResult.NotFound(barcode),
+                            isLoading = false
+                        )
+                    }
                 },
                 getString = getString,
                 onError = { message ->

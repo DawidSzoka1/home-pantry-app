@@ -16,7 +16,21 @@ data class UserMacroGoals(
     @SerializedName("protein_goal")
     val proteinGoal: Int = 100,
     @SerializedName("fat_goal")
-    val fatGoal: Int = 0
+    val fatGoal: Int = 0,
+    @SerializedName("sugar_goal")
+    val sugarGoal: Int = 0,
+    @SerializedName("saturated_fat_goal")
+    val saturatedFatGoal: Int = 0,
+    @SerializedName("fiber_goal")
+    val fiberGoal: Int = 0,
+    @SerializedName("salt_goal")
+    val saltGoal: Int = 0,
+    @SerializedName("sodium_goal")
+    val sodiumGoal: Int = 0,
+    @SerializedName("caffeine_goal")
+    val caffeineGoal: Int = 0,
+    @SerializedName("cholesterol_goal")
+    val cholesterolGoal: Int = 0
 )
 
 /**
@@ -30,7 +44,21 @@ data class UserMacroGoalsRequest(
     @SerializedName("protein_goal")
     val proteinGoal: Int?,
     @SerializedName("fat_goal")
-    val fatGoal: Int?
+    val fatGoal: Int?,
+    @SerializedName("sugar_goal")
+    val sugarGoal: Int? = null,
+    @SerializedName("saturated_fat_goal")
+    val saturatedFatGoal: Int? = null,
+    @SerializedName("fiber_goal")
+    val fiberGoal: Int? = null,
+    @SerializedName("salt_goal")
+    val saltGoal: Int? = null,
+    @SerializedName("sodium_goal")
+    val sodiumGoal: Int? = null,
+    @SerializedName("caffeine_goal")
+    val caffeineGoal: Int? = null,
+    @SerializedName("cholesterol_goal")
+    val cholesterolGoal: Int? = null
 )
 
 /**
@@ -68,6 +96,24 @@ data class DailyLog(
     val consumedCarbohydrates: Double = 0.0,
     @SerializedName("consumed_fat")
     val consumedFat: Double = 0.0,
+    @SerializedName("consumed_sugar")
+    val consumedSugar: Double = 0.0,
+    @SerializedName("consumed_saturated_fat")
+    val consumedSaturatedFat: Double = 0.0,
+    @SerializedName("consumed_fiber")
+    val consumedFiber: Double = 0.0,
+    @SerializedName("consumed_salt")
+    val consumedSalt: Double = 0.0,
+    @SerializedName("consumed_sodium")
+    val consumedSodium: Double = 0.0,
+    @SerializedName("consumed_caffeine")
+    val consumedCaffeine: Double = 0.0,
+    @SerializedName("consumed_cholesterol")
+    val consumedCholesterol: Double = 0.0,
+    @SerializedName("nutriscore_grade")
+    val nutriscoreGrade: String? = null,
+    @SerializedName("nova_group")
+    val novaGroup: Int? = null,
     @SerializedName("product_details")
     val productDetails: ProductDetails? = null
 )
@@ -118,6 +164,24 @@ data class FullDayLog(
     val totalCarbohydrates: Double = 0.0,
     @SerializedName("total_fats")
     val totalFats: Double = 0.0,
+    @SerializedName("total_sugar")
+    val totalSugar: Double = 0.0,
+    @SerializedName("total_saturated_fat")
+    val totalSaturatedFat: Double = 0.0,
+    @SerializedName("total_fiber")
+    val totalFiber: Double = 0.0,
+    @SerializedName("total_salt")
+    val totalSalt: Double = 0.0,
+    @SerializedName("total_sodium")
+    val totalSodium: Double = 0.0,
+    @SerializedName("total_caffeine")
+    val totalCaffeine: Double = 0.0,
+    @SerializedName("total_cholesterol")
+    val totalCholesterol: Double = 0.0,
+    @SerializedName("avg_nutriscore")
+    val avgNutriscore: String? = null,
+    @SerializedName("avg_nova_group")
+    val avgNovaGroup: Double? = null,
     @SerializedName("daily_logs")
     val dailyLogs: List<DailyLog> = emptyList()
 )

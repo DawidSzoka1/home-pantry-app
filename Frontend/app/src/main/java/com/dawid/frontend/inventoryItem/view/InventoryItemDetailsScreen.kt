@@ -8,7 +8,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -63,7 +69,8 @@ import org.threeten.bp.temporal.ChronoUnit
 fun InventoryItemDetailsScreen(
     productId: String,
     viewModel: InventoryItemDetailsViewModel,
-    navController: NavController
+    navController: NavController,
+    onDataChanged: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
     val scrollState = rememberScrollState()
@@ -73,6 +80,7 @@ fun InventoryItemDetailsScreen(
 
     LaunchedEffect(productId) {
         viewModel.getString = { resId -> context.getString(resId) }
+        viewModel.onDataChanged = onDataChanged
         productId.toIntOrNull()?.let { viewModel.loadProductDetails(it) }
     }
 
@@ -234,32 +242,123 @@ fun InventoryItemDetailsScreen(
     }
 }
 
-// ─── Product header with image ───────────────────────────────────────────────
+// ─── Product header with image gallery ───────────────────────────────────────
 
 @Composable
 private fun ProductHeader(product: ProductDto) {
     Spacer(Modifier.height(16.dp))
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(250.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(CustomFrontendTheme.colors.itemCard),
-        contentAlignment = Alignment.Center
-    ) {
-        ImageWithFallback(
-            imageUrl = product.imageUrl,
-            contentDescription = product.name,
-            size = 250.dp,
-            shape = RoundedCornerShape(16.dp),
-            imageType = ImageType.PRODUCT
-        )
+
+    val allImages: List<Pair<String?, String>> = buildList {
+        if (!product.imageUrl.isNullOrEmpty()) add(product.imageUrl to "front")
+        product.additionalImages.forEach { add(it.imageUrl to it.imageType) }
     }
 
-    Spacer(Modifier.height(16.dp))
+    if (allImages.size > 1) {
+        val pagerState = rememberPagerState { allImages.size }
+        val context = LocalContext.current
+
+        Column {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(250.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            ) { page ->
+                val (imageUrl, imageType) = allImages[page]
+                val typeLabel = when (imageType) {
+                    "front"     -> stringResource(R.string.image_type_front)
+                    "back"      -> stringResource(R.string.image_type_back)
+                    "nutrition" -> stringResource(R.string.image_type_nutrition)
+                    "label"     -> stringResource(R.string.image_type_label)
+                    else        -> stringResource(R.string.image_type_other)
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(CustomFrontendTheme.colors.itemCard),
+                    contentAlignment = Alignment.Center
+                ) {
+                    SubcomposeAsyncImage(
+                        model = ImageRequest.Builder(context)
+                            .data(imageUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = product.displayName,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                        loading = {
+                            CircularProgressIndicator(
+                                color = CustomFrontendTheme.colors.accent,
+                                modifier = Modifier.size(40.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                    )
+                    // Image type badge (bottom-left overlay)
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(10.dp)
+                            .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = typeLabel,
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+
+            // Page indicator dots
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                allImages.indices.forEach { index ->
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 3.dp)
+                            .size(if (pagerState.currentPage == index) 8.dp else 6.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (pagerState.currentPage == index)
+                                    CustomFrontendTheme.colors.accent
+                                else
+                                    CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.4f)
+                            )
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(250.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CustomFrontendTheme.colors.itemCard),
+            contentAlignment = Alignment.Center
+        ) {
+            ImageWithFallback(
+                imageUrl = allImages.firstOrNull()?.first,
+                contentDescription = product.displayName,
+                size = 250.dp,
+                shape = RoundedCornerShape(16.dp),
+                imageType = ImageType.PRODUCT
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
 
     Text(
-        text = product.name,
+        text = product.displayName,
         color = CustomFrontendTheme.colors.defaultText,
         fontSize = 26.sp,
         fontWeight = FontWeight.Bold,
@@ -268,7 +367,7 @@ private fun ProductHeader(product: ProductDto) {
 
     if (!product.brand.isNullOrBlank()) {
         Text(
-            text = product.brand,
+            text = product.brand!!,
             color = CustomFrontendTheme.colors.textSecondary,
             fontSize = 16.sp,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
@@ -286,7 +385,7 @@ private fun ProductInfoSection(product: ProductDto) {
         DetailRow(
             icon = Icons.Outlined.QrCode,
             label = stringResource(R.string.barcode),
-            value = product.barcode
+            value = product.barcode!!
         )
     }
 
@@ -294,7 +393,7 @@ private fun ProductInfoSection(product: ProductDto) {
         DetailRow(
             icon = Icons.Outlined.Scale,
             label = stringResource(R.string.details_package),
-            value = product.quantity
+            value = product.quantity!!
         )
     }
 
@@ -524,7 +623,7 @@ private fun AllergensSection(allergens: List<AllergenDto>?) {
             Spacer(Modifier.height(8.dp))
             allergens.forEach { allergen ->
                 Text(
-                    text = "• ${allergen.name}",
+                    text = "• ${allergen.name ?: ""}",
                     color = CustomFrontendTheme.colors.defaultText,
                     fontSize = 14.sp,
                     modifier = Modifier.padding(vertical = 2.dp)
@@ -936,7 +1035,7 @@ private fun UseProductSheet(
         ) {
             // Header
             Text(
-                text = state.product?.name ?: "",
+                text = state.product?.displayName ?: "",
                 color = CustomFrontendTheme.colors.defaultText,
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
