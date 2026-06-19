@@ -61,7 +61,6 @@ fun ScannerTab(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Camera preview
         BarcodeScanner(
             modifier = Modifier
                 .fillMaxSize()
@@ -82,7 +81,6 @@ fun ScannerTab(
             onCameraStarted = {}
         )
 
-        // Bounding box animation
         if (detectedBox != null && !showResult) {
             AnimatedBoundingBox(
                 boundingBox = detectedBox!!,
@@ -94,12 +92,10 @@ fun ScannerTab(
             )
         }
 
-        // Scanner overlay with viewfinder (same as main scanner)
         if (!showResult) {
             MealScannerOverlay()
         }
 
-        // Result overlay (loading or error)
         if (showResult) {
             Box(
                 modifier = Modifier
@@ -223,13 +219,11 @@ private fun MealScannerOverlay() {
             val left = (canvasWidth - viewfinderWidth) / 2
             val top = canvasHeight * 0.25f
 
-            // Dark overlay
             drawRect(
                 color = Color.Black.copy(alpha = 0.5f),
                 size = size
             )
 
-            // Clear cutout
             drawRoundRect(
                 color = Color.Transparent,
                 topLeft = Offset(left, top),
@@ -238,12 +232,10 @@ private fun MealScannerOverlay() {
                 blendMode = androidx.compose.ui.graphics.BlendMode.Clear
             )
 
-            // Corner brackets
             val cornerLength = 40f
             val cornerStroke = Stroke(width = 5f)
             val accentColor = Color.White
 
-            // Top-left
             drawPath(
                 path = Path().apply {
                     moveTo(left, top + cornerLength)
@@ -254,7 +246,6 @@ private fun MealScannerOverlay() {
                 color = accentColor,
                 style = cornerStroke
             )
-            // Top-right
             drawPath(
                 path = Path().apply {
                     moveTo(left + viewfinderWidth - cornerLength, top)
@@ -265,7 +256,6 @@ private fun MealScannerOverlay() {
                 color = accentColor,
                 style = cornerStroke
             )
-            // Bottom-left
             drawPath(
                 path = Path().apply {
                     moveTo(left, top + viewfinderHeight - cornerLength)
@@ -276,7 +266,6 @@ private fun MealScannerOverlay() {
                 color = accentColor,
                 style = cornerStroke
             )
-            // Bottom-right
             drawPath(
                 path = Path().apply {
                     moveTo(left + viewfinderWidth - cornerLength, top + viewfinderHeight)
@@ -293,7 +282,6 @@ private fun MealScannerOverlay() {
                 style = cornerStroke
             )
 
-            // Animated scan line
             val scanLineY = top + (viewfinderHeight * scanLineProgress)
             val lineInset = 16f
             drawLine(
@@ -314,7 +302,6 @@ private fun MealScannerOverlay() {
             )
         }
 
-        // Instruction text
         Text(
             stringResource(R.string.point_camera_at_barcode),
             color = Color.White,

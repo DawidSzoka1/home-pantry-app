@@ -51,14 +51,6 @@ fun ClickableRowItem(
             CustomFrontendTheme.colors.background,
         label = "pressAnim"
     )
-//    fun customRipple(
-//        color : ColorProducer,
-//        bounded : Boolean = true,
-//        radius : Dp = Dp.Unspecified,
-//        rippleAlpha: RippleAlpha = CustomAlpha
-//    ): IndicationNodeFactory {
-//        return CustomNodeFactory(bounded, radius, color, rippleAlpha)
-//    }
 
     Box(
         modifier = modifier
@@ -78,7 +70,6 @@ fun ClickableRowItem(
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Ikona
             Box(
                 modifier = Modifier
                     .size(40.dp)
@@ -97,7 +88,6 @@ fun ClickableRowItem(
 
             Spacer(Modifier.width(16.dp))
 
-            // Tekst
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
@@ -105,7 +95,6 @@ fun ClickableRowItem(
                 color = CustomFrontendTheme.colors.defaultText
             )
 
-            // Strzałka
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null,

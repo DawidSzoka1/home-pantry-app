@@ -190,7 +190,6 @@ class ValidationToolsTestCase(TestCase):
     def test_validate_login_success(self):
         from .tools import validate_login_data
         data = {'username': 'existinguser', 'password': 'password123'}
-        # Should not raise any exception
         validate_login_data(data)
 
 

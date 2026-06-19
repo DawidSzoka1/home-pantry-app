@@ -66,13 +66,11 @@ class IndexViewModel : ViewModel() {
         viewModelScope.launch {
             _state.update { it.copy(isLoadingMacro = true) }
 
-            // Load goals from cache
             MacroGoalsCache.loadIfNeeded(getString)
             val goals = MacroGoalsCache.goals.value
             val hasGoals = goals != null && (goals.calorieGoal > 0 || goals.proteinGoal > 0
                     || goals.fatGoal > 0 || goals.carbohydrateGoal > 0)
 
-            // Load today's consumed data
             val today = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
             handleApiResponse(
                 call = { macroService.getFullDayLogByDate(today) },
@@ -95,7 +93,6 @@ class IndexViewModel : ViewModel() {
                 },
                 getString = getString,
                 onError = {
-                    // Still show goals even if today's log fails
                     _state.update {
                         it.copy(
                             isLoadingMacro = false,
@@ -108,7 +105,6 @@ class IndexViewModel : ViewModel() {
                     }
                 },
                 onNotFound = {
-                    // No log for today yet — show goals with 0 consumed
                     _state.update {
                         it.copy(
                             isLoadingMacro = false,

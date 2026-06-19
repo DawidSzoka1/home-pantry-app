@@ -3,9 +3,6 @@ package com.dawid.frontend.recipe
 import com.dawid.frontend.unit.Unit
 import com.google.gson.annotations.SerializedName
 
-/**
- * Recipe entity.
- */
 data class Recipe(
     val id: Int? = null,
     val name: String,
@@ -86,9 +83,6 @@ data class IngredientNutrition(
     val salt: String = "0"
 )
 
-/**
- * Recipe create/update request (basic, without ingredients).
- */
 data class RecipeRequest(
     val name: String,
     val description: String? = null,
@@ -99,10 +93,6 @@ data class RecipeRequest(
     val isPublished: Boolean = false
 )
 
-/**
- * Recipe create request with ingredients inline.
- * This allows creating a recipe with all its ingredients in a single request.
- */
 data class RecipeCreateRequest(
     val name: String,
     val description: String? = null,
@@ -114,9 +104,6 @@ data class RecipeCreateRequest(
     val ingredients: List<IngredientInlineRequest>? = null
 )
 
-/**
- * Ingredient for inline creation with recipe.
- */
 data class IngredientInlineRequest(
     @SerializedName("product")
     val productId: Int,
@@ -125,10 +112,6 @@ data class IngredientInlineRequest(
     val unitId: Int
 )
 
-/**
- * Lightweight product info nested in ingredient responses.
- * Matches backend ProductListSerializer fields.
- */
 data class ProductSummary(
     val id: Int,
     val name: String,
@@ -137,10 +120,6 @@ data class ProductSummary(
     val imageUrl: String? = null
 )
 
-/**
- * Ingredient in a recipe (read model).
- * Backend returns: {"id", "amount", "unit": {nested}, "product": int FK, "product_details": {nested}}
- */
 data class Ingredient(
     val id: Int? = null,
     @SerializedName("product")
@@ -153,10 +132,6 @@ data class Ingredient(
     val unit: Unit? = null
 )
 
-/**
- * Ingredient create/update request.
- * Backend expects unit_id (int PK) for writes.
- */
 data class IngredientRequest(
     @SerializedName("product")
     val productId: Int,

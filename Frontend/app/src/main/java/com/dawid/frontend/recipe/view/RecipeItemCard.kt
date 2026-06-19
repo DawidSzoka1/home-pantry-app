@@ -51,7 +51,6 @@ fun RecipeItemCard(
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Recipe image
         RecipeImage(
             imageUrl = recipe.imageUrl,
             size = 64.dp,
@@ -60,7 +59,6 @@ fun RecipeItemCard(
 
         Spacer(Modifier.width(12.dp))
 
-        // Text content
         Column(Modifier.weight(1f)) {
             Text(
                 text = recipe.name,
@@ -96,7 +94,6 @@ fun RecipeItemCard(
                 }
             }
 
-            // Ingredients count if available
             recipe.ingredients?.let { ingredients ->
                 if (ingredients.isNotEmpty()) {
                     Text(
@@ -108,7 +105,6 @@ fun RecipeItemCard(
             }
         }
 
-        // Availability indicator
         recipe.canMake?.let { canMake ->
             if (canMake) {
                 Icon(

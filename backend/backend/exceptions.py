@@ -31,18 +31,15 @@ def custom_exception_handler(exc, context):
         "message": "English description"
     }
     """
-    # Import here to avoid circular imports
     from rest_framework.views import exception_handler
 
     response = exception_handler(exc, context)
 
     if response is not None:
-        # If the exception already has our format, keep it
         if isinstance(response.data, dict):
             if 'error_code' in response.data and 'message' in response.data:
                 return response
 
-            # Handle old format with 'error' key
             if 'error' in response.data and 'message' in response.data:
                 response.data = {
                     "error_code": str(response.data['error']).upper().replace(' ', '_').replace('-', '_'),
@@ -50,7 +47,6 @@ def custom_exception_handler(exc, context):
                 }
                 return response
 
-        # Handle DRF validation errors
         if isinstance(response.data, dict):
             if 'detail' in response.data:
                 detail = response.data['detail']
@@ -62,7 +58,6 @@ def custom_exception_handler(exc, context):
                     "message": str(detail)
                 }
             else:
-                # Handle field validation errors
                 errors = []
                 for field, messages in response.data.items():
                     if isinstance(messages, list):

@@ -6,7 +6,6 @@ from users.models import User
 from django.db.models import Sum
 
 
-# Create your models here.
 
 
 class UserMacroGoals(models.Model):

@@ -32,17 +32,11 @@ data class IngredientSelectionState(
     val unit: String = "szt"
 )
 
-/**
- * Data class for storing amount and unit per selected ingredient.
- */
 data class IngredientAmountData(
     val amount: String = "1",
     val unit: String = "g"
 )
 
-/**
- * State for multi-select ingredient selection from inventory.
- */
 data class MultiIngredientSelectionState(
     val selectedItems: Map<Int, InventoryItem> = emptyMap(),
     val itemAmounts: Map<Int, IngredientAmountData> = emptyMap(),
@@ -63,11 +57,8 @@ class RecipeAddViewModel : ViewModel() {
         _recipeAddState.update { it.copy(description = newDesc) }
     }
 
-    // --- NOWE METODY ---
 
     fun updateCookTime(newTime: String) {
-        // Opcjonalnie: Możesz tu dodać walidację, np. czy to tylko cyfry
-        // if (newTime.all { it.isDigit() }) ...
         _recipeAddState.update { it.copy(cookTime = newTime) }
     }
 
@@ -118,14 +109,9 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Save the recipe to the backend.
-     * Creates recipe with ingredients in a single request.
-     */
     fun save() {
         val currentState = _recipeAddState.value
 
-        // Validation
         if (currentState.name.isBlank()) {
             _recipeAddState.update { it.copy(saveError = "Recipe name is required") }
             return
@@ -137,7 +123,6 @@ class RecipeAddViewModel : ViewModel() {
             try {
                 val recipeService = ApiProvider.create<RecipeService>()
 
-                // Prepare ingredients for API
                 val ingredientsRequest = currentState.ingredients
                     .filter { it.productId != null }
                     .map { ingredient ->
@@ -151,7 +136,6 @@ class RecipeAddViewModel : ViewModel() {
                         )
                     }
 
-                // Create request
                 val request = RecipeCreateRequest(
                     name = currentState.name,
                     description = currentState.description.ifBlank { null },
@@ -161,7 +145,6 @@ class RecipeAddViewModel : ViewModel() {
                     ingredients = ingredientsRequest.ifEmpty { null }
                 )
 
-                // Call API
                 val response = recipeService.createRecipeWithIngredients(request)
 
                 if (response.isSuccessful) {
@@ -193,16 +176,10 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Clear save error state.
-     */
     fun clearSaveError() {
         _recipeAddState.update { it.copy(saveError = null) }
     }
 
-    /**
-     * Reset form after successful save.
-     */
     fun resetForm() {
         _recipeAddState.value = RecipeAddState()
     }
@@ -211,15 +188,12 @@ class RecipeAddViewModel : ViewModel() {
     private val _searchResults = MutableStateFlow<List<InventoryItemDto>>(emptyList())
     val searchResults: StateFlow<List<InventoryItemDto>> = _searchResults.asStateFlow()
 
-    // Loading state dla wyszukiwarki
     private val _isSearching = MutableStateFlow(false)
     val isSearching: StateFlow<Boolean> = _isSearching.asStateFlow()
 
-    // Job do obsługi Debounce (anulowania poprzedniego zapytania)
     private var searchJob: Job? = null
 
     fun searchProducts(query: String) {
-        // 1. Anuluj poprzednie zapytanie jeśli użytkownik nadal pisze
         searchJob?.cancel()
 
         if (query.isBlank()) {
@@ -227,16 +201,12 @@ class RecipeAddViewModel : ViewModel() {
             return
         }
 
-        // 2. Uruchom nowe z opóźnieniem
         searchJob = viewModelScope.launch {
             _isSearching.value = true
-            delay(500) // Czekamy 500ms. Jeśli user coś wpisze, ten blok się anuluje (linia wyżej)
+            delay(500)
 
             try {
-                // TUTAJ: Wywołanie Twojego Repository / API
-                // val results = repository.searchInventoryItems(query)
 
-                // Symulacja danych na potrzeby przykładu:
                 val mockResults = listOf(
                     InventoryItemDto("1", "Mleko $query", 5, "Lodówka"),
                     InventoryItemDto("2", "Mąka $query", 1, "Szafka"),
@@ -245,7 +215,6 @@ class RecipeAddViewModel : ViewModel() {
 
                 _searchResults.value = mockResults
             } catch (e: Exception) {
-                // obsługa błędu
                 _searchResults.value = emptyList()
             } finally {
                 _isSearching.value = false
@@ -253,7 +222,6 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    // Metoda do czyszczenia po zamknięciu dialogu
     fun clearSearch() {
         _searchResults.value = emptyList()
         searchJob?.cancel()
@@ -266,8 +234,8 @@ class RecipeAddViewModel : ViewModel() {
         _ingredientSelectionState.update {
             it.copy(
                 selectedProduct = product,
-                unit = product.unit, // Domyślna jednostka z produktu
-                amount = "" // Resetujemy ilość
+                unit = product.unit,
+                amount = ""
             )
         }
     }
@@ -281,18 +249,13 @@ class RecipeAddViewModel : ViewModel() {
     }
 
     fun clearSelection() {
-        _ingredientSelectionState.value = IngredientSelectionState() // Reset
+        _ingredientSelectionState.value = IngredientSelectionState()
     }
 
-    // ===== MULTI-SELECT INGREDIENT SELECTION =====
 
     private val _multiSelectionState = MutableStateFlow(MultiIngredientSelectionState())
     val multiSelectionState: StateFlow<MultiIngredientSelectionState> = _multiSelectionState.asStateFlow()
 
-    /**
-     * Toggle selection of an inventory item.
-     * When selected, initializes with default amount and first available unit.
-     */
     fun toggleItemSelection(item: InventoryItem) {
         _multiSelectionState.update { state ->
             val itemId = item.id ?: return@update state
@@ -304,7 +267,6 @@ class RecipeAddViewModel : ViewModel() {
                 newAmounts.remove(itemId)
             } else {
                 newSelected[itemId] = item
-                // Initialize with default amount and unit from product conversions
                 val defaultUnit = getDefaultUnitForProduct(item)
                 newAmounts[itemId] = IngredientAmountData(amount = "1", unit = defaultUnit)
             }
@@ -312,9 +274,6 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Get default unit for a product based on its conversions.
-     */
     private fun getDefaultUnitForProduct(item: InventoryItem): String {
         val conversions = item.product?.conversions
         return if (!conversions.isNullOrEmpty()) {
@@ -324,9 +283,6 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Get available units for a product.
-     */
     fun getAvailableUnitsForProduct(item: InventoryItem): List<String> {
         val conversions = item.product?.conversions
         return if (!conversions.isNullOrEmpty()) {
@@ -336,9 +292,6 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Update amount for a specific selected item.
-     */
     fun updateItemAmount(itemId: Int, amount: String) {
         _multiSelectionState.update { state ->
             val newAmounts = state.itemAmounts.toMutableMap()
@@ -348,9 +301,6 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Update unit for a specific selected item.
-     */
     fun updateItemUnit(itemId: Int, unit: String) {
         _multiSelectionState.update { state ->
             val newAmounts = state.itemAmounts.toMutableMap()
@@ -360,30 +310,18 @@ class RecipeAddViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Show amount editor for a specific item.
-     */
     fun showAmountEditorForItem(itemId: Int) {
         _multiSelectionState.update { it.copy(showAmountEditor = true, currentEditingItemId = itemId) }
     }
 
-    /**
-     * Hide amount editor.
-     */
     fun hideAmountEditor() {
         _multiSelectionState.update { it.copy(showAmountEditor = false, currentEditingItemId = null) }
     }
 
-    /**
-     * Get set of selected item IDs for UI state.
-     */
     fun getSelectedItemIds(): Set<Int> {
         return _multiSelectionState.value.selectedItems.keys
     }
 
-    /**
-     * Add all selected items as ingredients with their configured amounts and units.
-     */
     fun addSelectedItemsAsIngredients() {
         val state = _multiSelectionState.value
         state.selectedItems.forEach { (itemId, item) ->
@@ -395,9 +333,6 @@ class RecipeAddViewModel : ViewModel() {
         clearMultiSelection()
     }
 
-    /**
-     * Clear multi-selection state.
-     */
     fun clearMultiSelection() {
         _multiSelectionState.value = MultiIngredientSelectionState()
     }

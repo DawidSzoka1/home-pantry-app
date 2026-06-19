@@ -37,7 +37,7 @@ def _get_inventory_grams(item):
         except (Unit.DoesNotExist, Unit.MultipleObjectsReturned, ProductUnitConversion.DoesNotExist):
             pass
 
-    return item.quantity  # fallback: treat as grams
+    return item.quantity
 
 
 def _get_ingredient_grams(ingredient):

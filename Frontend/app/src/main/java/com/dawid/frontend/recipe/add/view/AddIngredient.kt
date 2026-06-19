@@ -78,27 +78,25 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 fun AddIngredientBottomSheet(
     viewModel: RecipeAddViewModel,
     onDismiss: () -> Unit,
-    onConfirm: (Int, String, String, String) -> Unit // productId, name, amount, unit
+    onConfirm: (Int, String, String, String) -> Unit
 ) {
     val selectionState by viewModel.ingredientSelectionState.collectAsState()
-    val product = selectionState.selectedProduct ?: return // Jeśli brak produktu, nie rysujemy
+    val product = selectionState.selectedProduct ?: return
 
-    // Lista dostępnych jednostek (możesz to przenieść do VM)
     val units = listOf("g", "kg", "ml", "l", "szt", "op")
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1E221E), // Ciemny kolor tła z przykładu
+        containerColor = Color(0xFF1E221E),
         contentColor = Color.White,
         dragHandle = { BottomSheetDefaults.DragHandle(color = Color.White.copy(alpha = 0.2f)) }
     ) {
         Column(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp), // Odstęp od dołu
+                .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // --- NAGŁÓWEK (Zdjęcie i Nazwa) ---
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -107,7 +105,7 @@ fun AddIngredientBottomSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Wybrany produkt",
-                        color = CustomFrontendTheme.colors.accent, // Zielony
+                        color = CustomFrontendTheme.colors.accent,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -122,8 +120,6 @@ fun AddIngredientBottomSheet(
                     )
                 }
 
-                // Miniatura (opcjonalnie)
-                // Jeśli masz ImageItemCard, użyj go tu. Tutaj placeholder:
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = Color.White.copy(alpha = 0.1f),
@@ -138,7 +134,6 @@ fun AddIngredientBottomSheet(
                 }
             }
 
-            // --- ILOŚĆ (Stepper) ---
             Column {
                 Text(
                     text = "Ilość",
@@ -157,10 +152,8 @@ fun AddIngredientBottomSheet(
                         .padding(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Przycisk MINUS
                     IconButton(
                         onClick = {
-                            // Logika odejmowania (np. parsujemy string na int/double)
                             val current = selectionState.amount.toDoubleOrNull() ?: 0.0
                             if (current > 0) viewModel.updateSelectionAmount((current - 1).toString())
                         },
@@ -176,7 +169,6 @@ fun AddIngredientBottomSheet(
                         )
                     }
 
-                    // Input (Środek)
                     BasicTextField(
                         value = selectionState.amount,
                         onValueChange = { viewModel.updateSelectionAmount(it) },
@@ -191,7 +183,6 @@ fun AddIngredientBottomSheet(
                         modifier = Modifier.weight(1f)
                     )
 
-                    // Przycisk PLUS
                     IconButton(
                         onClick = {
                             val current = selectionState.amount.toDoubleOrNull() ?: 0.0
@@ -207,7 +198,6 @@ fun AddIngredientBottomSheet(
                 }
             }
 
-            // --- JEDNOSTKA (Chips) ---
             Column {
                 Text(
                     text = "Jednostka",
@@ -251,12 +241,10 @@ fun AddIngredientBottomSheet(
                 }
             }
 
-            // --- PRZYCISKI AKCJI ---
             Row(
                 modifier = Modifier.padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Anuluj
                 OutlinedButton(
                     onClick = onDismiss,
                     shape = RoundedCornerShape(12.dp),
@@ -269,7 +257,6 @@ fun AddIngredientBottomSheet(
                     Text("Anuluj", fontWeight = FontWeight.Bold)
                 }
 
-                // Dodaj
                 Button(
                     onClick = {
                         if (selectionState.amount.isNotBlank()) {
@@ -307,7 +294,7 @@ fun AddIngredientBottomSheet(
 fun IngredientItem(
     name: String,
     amount: String,
-    unit: String, // Ten parametr teraz zostanie użyty
+    unit: String,
     onAmountChange: (String) -> Unit,
     onDelete: () -> Unit,
     itemBg: Color,
@@ -321,7 +308,6 @@ fun IngredientItem(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 1. Nazwa produktu
         Text(
             name,
             color = textWhite,
@@ -331,7 +317,6 @@ fun IngredientItem(
             fontWeight = FontWeight.Medium
         )
 
-        // 2. Pionowa linia
         Box(
             modifier = Modifier
                 .width(1.dp)
@@ -340,7 +325,6 @@ fun IngredientItem(
         )
         Spacer(Modifier.width(8.dp))
 
-        // 3. Pole do wpisywania ilości
         TextField(
             value = amount,
             onValueChange = onAmountChange,
@@ -354,24 +338,19 @@ fun IngredientItem(
                 unfocusedTextColor = textWhite
             ),
             singleLine = true,
-            // Wyrównanie tekstu do prawej, żeby "stykał się" z jednostką
             textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.End, fontSize = 14.sp),
             modifier = Modifier
-                .width(70.dp) // Zmniejszyłem nieco szerokość, żeby zmieściła się jednostka
+                .width(70.dp)
                 .height(48.dp)
         )
 
-        // --- TU BYŁ BRAKUJĄCY ELEMENT ---
-        // 4. Wyświetlanie jednostki (np. "kg", "szt")
         Text(
             text = unit,
             color = textMuted,
             fontSize = 14.sp,
             modifier = Modifier.padding(start = 4.dp, end = 4.dp)
         )
-        // --------------------------------
 
-        // 5. Przycisk usuwania
         IconButton(onClick = onDelete) {
             Icon(
                 Icons.Outlined.Delete,
@@ -388,16 +367,14 @@ fun SearchIngredientDialog(
     onDismiss: () -> Unit,
     onProductSelected: (InventoryItemDto) -> Unit
 ) {
-    // Obserwujemy stany z ViewModelu
     val searchResults by viewModel.searchResults.collectAsState()
     val isSearching by viewModel.isSearching.collectAsState()
 
-    // Lokalny stan pola tekstowego
     var queryText by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = {
-            viewModel.clearSearch() // Czyścimy wyniki przy zamknięciu
+            viewModel.clearSearch()
             onDismiss()
         },
         title = {
@@ -412,16 +389,14 @@ fun SearchIngredientDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // Ograniczamy wysokość, żeby na małych ekranach klawiatura nie zasłoniła wszystkiego
                     .heightIn(min = 300.dp, max = 500.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // 1. POLE WYSZUKIWANIA
                 OutlinedTextField(
                     value = queryText,
                     onValueChange = {
                         queryText = it
-                        viewModel.searchProducts(it) // Wywołanie logiki debounce w VM
+                        viewModel.searchProducts(it)
                     },
                     placeholder = { Text("Nazwa produktu lub magazyn...") },
                     leadingIcon = {
@@ -435,7 +410,7 @@ fun SearchIngredientDialog(
                         if (queryText.isNotEmpty()) {
                             IconButton(onClick = {
                                 queryText = ""
-                                viewModel.searchProducts("") // Czyścimy szukanie
+                                viewModel.searchProducts("")
                             }) {
                                 Icon(Icons.Default.Close, contentDescription = "Wyczyść")
                             }
@@ -452,23 +427,19 @@ fun SearchIngredientDialog(
 
                 HorizontalDivider(color = CustomFrontendTheme.colors.itemCard)
 
-                // 2. LISTA WYNIKÓW / LOADING / BRAK WYNIKÓW
                 Box(modifier = Modifier.fillMaxSize()) {
                     if (isSearching) {
-                        // Kółko ładowania
                         CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.Center),
                             color = CustomFrontendTheme.colors.accent
                         )
                     } else if (searchResults.isEmpty() && queryText.isNotEmpty()) {
-                        // Brak wyników
                         Text(
                             text = "Nie znaleziono produktów",
                             color = CustomFrontendTheme.colors.textSecondary,
                             modifier = Modifier.align(Alignment.Center)
                         )
                     } else if (searchResults.isEmpty()) {
-                        // Stan początkowy
                         Text(
                             text = "Wpisz frazę aby wyszukać...",
                             color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.5f),
@@ -476,7 +447,6 @@ fun SearchIngredientDialog(
                             fontSize = 12.sp
                         )
                     } else {
-                        // Lista wyników
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -485,7 +455,6 @@ fun SearchIngredientDialog(
                                 SearchItemRow(
                                     item = item,
                                     onClick = {
-                                        // KLUCZOWE: Kliknięcie wybiera produkt i zamyka ten dialog
                                         onProductSelected(item)
                                     }
                                 )
@@ -495,7 +464,7 @@ fun SearchIngredientDialog(
                 }
             }
         },
-        confirmButton = {}, // Brak przycisku "OK", bo wybór następuje przez kliknięcie w listę
+        confirmButton = {},
         dismissButton = {
             TextButton(onClick = {
                 viewModel.clearSearch()
@@ -520,13 +489,11 @@ fun SearchItemRow(
             .padding(vertical = 8.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Ikona / Miniatura
         Surface(
             shape = MaterialTheme.shapes.small,
             color = CustomFrontendTheme.colors.itemCard,
             modifier = Modifier.size(40.dp)
         ) {
-            // Tutaj możesz dać ImageItemCard jeśli masz URL w DTO
             Icon(
                 imageVector = Icons.Default.Inventory2,
                 contentDescription = null,

@@ -43,10 +43,6 @@ import com.dawid.frontend.inventoryItem.controller.InventoryItem
 import com.dawid.frontend.recipe.add.controller.IngredientAmountData
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Fullscreen dialog for selecting ingredients from inventory.
- * Supports multi-select with checkboxes and amount/unit editing.
- */
 @Composable
 fun IngredientSelectionDialog(
     state: PaginatedUiState<InventoryItem>,
@@ -84,14 +80,12 @@ fun IngredientSelectionDialog(
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {
-                // Header
                 IngredientDialogHeader(
                     selectedCount = selectedItems.size,
                     onClose = onDismiss,
                     onConfirm = onConfirm
                 )
 
-                // Selected items section (expandable)
                 AnimatedVisibility(
                     visible = selectedItems.isNotEmpty(),
                     enter = expandVertically(),
@@ -107,7 +101,6 @@ fun IngredientSelectionDialog(
                     )
                 }
 
-                // Content - product list
                 PaginatedListContent(
                     state = state,
                     emptyTitle = stringResource(R.string.inventory_items_empty),
@@ -138,9 +131,6 @@ fun IngredientSelectionDialog(
     }
 }
 
-/**
- * Header for the ingredient selection dialog.
- */
 @Composable
 private fun IngredientDialogHeader(
     selectedCount: Int,
@@ -158,7 +148,6 @@ private fun IngredientDialogHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Close button
             IconButton(onClick = onClose) {
                 Icon(
                     imageVector = Icons.Default.Close,
@@ -167,7 +156,6 @@ private fun IngredientDialogHeader(
                 )
             }
 
-            // Title with selection count
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -186,7 +174,6 @@ private fun IngredientDialogHeader(
                 }
             }
 
-            // Confirm button
             Button(
                 onClick = onConfirm,
                 enabled = selectedCount > 0,
@@ -208,9 +195,6 @@ private fun IngredientDialogHeader(
     }
 }
 
-/**
- * Section showing selected items with amount/unit editing.
- */
 @Composable
 private fun SelectedItemsSection(
     selectedItems: Map<Int, InventoryItem>,
@@ -260,9 +244,6 @@ private fun SelectedItemsSection(
     }
 }
 
-/**
- * Row for a selected ingredient with inline amount/unit editing.
- */
 @Composable
 private fun SelectedIngredientRow(
     item: InventoryItem,
@@ -282,7 +263,6 @@ private fun SelectedIngredientRow(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Product image
         ProductImage(
             imageUrl = item.product?.imageUrl,
             size = 36.dp,
@@ -291,7 +271,6 @@ private fun SelectedIngredientRow(
 
         Spacer(Modifier.width(8.dp))
 
-        // Product name
         Text(
             text = item.product?.name ?: "",
             color = CustomFrontendTheme.colors.defaultText,
@@ -304,11 +283,9 @@ private fun SelectedIngredientRow(
 
         Spacer(Modifier.width(8.dp))
 
-        // Amount input
         BasicTextField(
             value = amount,
             onValueChange = { newValue ->
-                // Only allow numbers and decimal point
                 if (newValue.isEmpty() || newValue.matches(Regex("^\\d*\\.?\\d*$"))) {
                     onAmountChange(newValue)
                 }
@@ -332,7 +309,6 @@ private fun SelectedIngredientRow(
 
         Spacer(Modifier.width(4.dp))
 
-        // Unit selector
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(4.dp))
@@ -348,7 +324,6 @@ private fun SelectedIngredientRow(
             )
         }
 
-        // Unit picker dropdown
         DropdownMenu(
             expanded = showUnitPicker,
             onDismissRequest = { showUnitPicker = false }
@@ -375,7 +350,6 @@ private fun SelectedIngredientRow(
 
         Spacer(Modifier.width(4.dp))
 
-        // Remove button
         IconButton(
             onClick = onRemove,
             modifier = Modifier.size(32.dp)
@@ -390,9 +364,6 @@ private fun SelectedIngredientRow(
     }
 }
 
-/**
- * Inventory item card with checkbox for multi-select.
- */
 @Composable
 fun SelectableInventoryItemCard(
     inventoryItem: InventoryItem,
@@ -416,7 +387,6 @@ fun SelectableInventoryItemCard(
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Checkbox
         Checkbox(
             checked = isSelected,
             onCheckedChange = { onToggle() },
@@ -429,7 +399,6 @@ fun SelectableInventoryItemCard(
 
         Spacer(Modifier.width(8.dp))
 
-        // Product image
         ProductImage(
             imageUrl = inventoryItem.product?.imageUrl,
             size = 48.dp,
@@ -438,7 +407,6 @@ fun SelectableInventoryItemCard(
 
         Spacer(Modifier.width(12.dp))
 
-        // Text content
         Column(Modifier.weight(1f)) {
             Text(
                 text = inventoryItem.product?.name ?: stringResource(R.string.no_name),

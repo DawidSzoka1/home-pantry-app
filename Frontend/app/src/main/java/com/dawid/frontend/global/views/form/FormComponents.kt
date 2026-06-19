@@ -22,10 +22,6 @@ import com.dawid.frontend.global.views.genericTextFields.OutlinedPasswordField
 import com.dawid.frontend.global.views.genericTextFields.OutlinedTextFieldWithIcon
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Form text field with icon and error handling.
- * Wraps OutlinedTextFieldWithIcon with consistent styling.
- */
 @Composable
 fun FormTextField(
     value: String,
@@ -49,10 +45,6 @@ fun FormTextField(
     )
 }
 
-/**
- * Form password field with visibility toggle and error handling.
- * Wraps OutlinedPasswordField with consistent styling.
- */
 @Composable
 fun FormPasswordField(
     value: String,
@@ -78,9 +70,6 @@ fun FormPasswordField(
     )
 }
 
-/**
- * Form submit button with loading state.
- */
 @Composable
 fun FormSubmitButton(
     text: String,
@@ -117,9 +106,6 @@ fun FormSubmitButton(
     }
 }
 
-/**
- * Form section with optional error banner at top.
- */
 @Composable
 fun FormSection(
     error: String?,
@@ -137,9 +123,6 @@ fun FormSection(
     }
 }
 
-/**
- * Spacing between form fields.
- */
 @Composable
 fun FormSpacer(height: Int = 16) {
     Spacer(modifier = Modifier.height(height.dp))

@@ -12,10 +12,6 @@ import com.dawid.frontend.inventory.responseModel.Inventory
 import com.dawid.frontend.inventory.service.InventoryService
 import retrofit2.Response
 
-/**
- * ViewModel for Inventory list with pagination support.
- * Extends BasePaginatedViewModel for consistent pagination, sorting and filtering.
- */
 class InventoryViewModel(application: Application) :
     BasePaginatedViewModel<Inventory>(application) {
 

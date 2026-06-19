@@ -216,7 +216,6 @@ private fun InventoryHeader(
     }
 }
 
-// ─── Stats Section ───────────────────────────────────────────
 
 @Composable
 private fun InventoryStatsSection(stats: InventoryStats) {
@@ -226,28 +225,22 @@ private fun InventoryStatsSection(stats: InventoryStats) {
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Summary cards row
         SummaryCardsRow(stats)
 
-        // Nearest expiry warning
         stats.summary.nearestExpiringProduct?.let { productName ->
             stats.summary.earliestExpiration?.let { date ->
                 NearestExpiryBanner(productName = productName, date = date)
             }
         }
 
-        // Nutrition estimate
         NutritionCard(nutrition = stats.nutritionEstimate)
 
-        // Top products
         if (stats.topProducts.isNotEmpty()) {
             TopProductsCard(products = stats.topProducts)
         }
 
-        // Activity
         ActivityCard(activity = stats.activity)
 
-        // NutriScore distribution
         val totalNutriscore = stats.nutriscoreDistribution.values.sum()
         if (totalNutriscore > 0) {
             NutriScoreCard(distribution = stats.nutriscoreDistribution, total = totalNutriscore)
@@ -257,7 +250,6 @@ private fun InventoryStatsSection(stats: InventoryStats) {
     }
 }
 
-// ─── Summary Cards ───────────────────────────────────────────
 
 @Composable
 private fun SummaryCardsRow(stats: InventoryStats) {
@@ -324,7 +316,6 @@ private fun SummaryCard(
     }
 }
 
-// ─── Nearest Expiry Banner ───────────────────────────────────
 
 @Composable
 private fun NearestExpiryBanner(productName: String, date: String) {
@@ -353,7 +344,6 @@ private fun NearestExpiryBanner(productName: String, date: String) {
     }
 }
 
-// ─── Nutrition Card ──────────────────────────────────────────
 
 @Composable
 private fun NutritionCard(nutrition: NutritionEstimate) {
@@ -387,7 +377,6 @@ private fun NutritionCard(nutrition: NutritionEstimate) {
             val fat = formatDecimal(nutrition.totalFat)
             val carbs = formatDecimal(nutrition.totalCarbohydrates)
 
-            // Big calorie number
             Row(
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier.padding(bottom = 12.dp)
@@ -407,7 +396,6 @@ private fun NutritionCard(nutrition: NutritionEstimate) {
                 )
             }
 
-            // Macros row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
@@ -456,7 +444,6 @@ private fun MacroItem(label: String, value: String, color: Color) {
     }
 }
 
-// ─── Top Products Card ───────────────────────────────────────
 
 @Composable
 private fun TopProductsCard(products: List<TopProduct>) {
@@ -483,7 +470,6 @@ private fun TopProductsCard(products: List<TopProduct>) {
                     .padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Rank number
                 Box(
                     modifier = Modifier
                         .size(28.dp)
@@ -501,7 +487,6 @@ private fun TopProductsCard(products: List<TopProduct>) {
 
                 Spacer(Modifier.width(12.dp))
 
-                // Product name
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = product.productName ?: "",
@@ -518,7 +503,6 @@ private fun TopProductsCard(products: List<TopProduct>) {
                     )
                 }
 
-                // Count badge
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -537,7 +521,6 @@ private fun TopProductsCard(products: List<TopProduct>) {
     }
 }
 
-// ─── Activity Card ───────────────────────────────────────────
 
 @Composable
 private fun ActivityCard(activity: InventoryActivity) {
@@ -621,7 +604,6 @@ private fun ActivityItem(
     }
 }
 
-// ─── NutriScore Card ─────────────────────────────────────────
 
 @Composable
 private fun NutriScoreCard(distribution: Map<String, Int>, total: Int) {
@@ -666,7 +648,6 @@ private fun NutriScoreCard(distribution: Map<String, Int>, total: Int) {
                     .padding(vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Grade label
                 Box(
                     modifier = Modifier
                         .size(28.dp)
@@ -684,7 +665,6 @@ private fun NutriScoreCard(distribution: Map<String, Int>, total: Int) {
 
                 Spacer(Modifier.width(10.dp))
 
-                // Bar
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -703,7 +683,6 @@ private fun NutriScoreCard(distribution: Map<String, Int>, total: Int) {
 
                 Spacer(Modifier.width(10.dp))
 
-                // Count
                 Text(
                     text = count.toString(),
                     fontSize = 13.sp,
@@ -717,7 +696,6 @@ private fun NutriScoreCard(distribution: Map<String, Int>, total: Int) {
     }
 }
 
-// ─── Helpers ─────────────────────────────────────────────────
 
 private fun formatDecimal(value: String?): String {
     if (value == null) return "0"

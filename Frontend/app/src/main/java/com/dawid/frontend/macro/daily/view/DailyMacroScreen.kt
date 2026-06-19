@@ -52,7 +52,6 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
         dailyMacroViewModel.loadData()
     }
 
-    // Refresh when returning from AddMeal screen
     val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
     LaunchedEffect(Unit) {
         savedStateHandle?.getStateFlow("meal_added", false)?.collect { added ->
@@ -85,7 +84,6 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                         CircularProgressIndicator(color = accent)
                     }
                 } else {
-                    // Selected date chip
                     val fullDate = dailyMacroUiState.currentDate.format(TimeFormat.fullDateFormat)
                     val dateLabel = if (dailyMacroUiState.isToday)
                         stringResource(R.string.today_date, fullDate)
@@ -110,7 +108,6 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Circular calories progress
                     Box(
                         modifier = Modifier
                             .size(200.dp)
@@ -153,7 +150,6 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                     DailyMacroProgressionSection(dailyMacroUiState)
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Eaten meals grouped by meal type
                     if (dailyMacroUiState.dailyLogs.isNotEmpty()) {
                         Text(
                             stringResource(R.string.eaten_products_recipes),
@@ -172,7 +168,6 @@ fun DailyMacroScreen(dailyMacroViewModel: DailyMacroViewModel, navController: Na
                         }
                     }
 
-                    // Error display
                     dailyMacroUiState.error?.let { error ->
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(

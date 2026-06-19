@@ -6,9 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavController
 
-/**
- * Komponent logiczny, który nasłuchuje na sukces lub błąd w ViewModelu.
- */
 @Composable
 fun FormEffectHandler(
     isSuccess: Boolean,
@@ -18,7 +15,6 @@ fun FormEffectHandler(
     snackbarHostState: SnackbarHostState,
     ignoreErrorMsg: String? = null
 ) {
-    // Obsługa nawigacji po sukcesie
     LaunchedEffect(isSuccess) {
         if (isSuccess) {
             navController.navigate(successRoute) {
@@ -27,7 +23,6 @@ fun FormEffectHandler(
         }
     }
 
-    // Obsługa wyświetlania błędów w Snackbarze
     LaunchedEffect(error) {
         if (error != null && error != ignoreErrorMsg) {
             snackbarHostState.showSnackbar(

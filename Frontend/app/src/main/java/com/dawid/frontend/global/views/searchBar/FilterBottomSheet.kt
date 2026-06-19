@@ -46,15 +46,6 @@ import com.dawid.frontend.global.views.list.FilterItem
 import com.dawid.frontend.global.views.list.FilterType
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Generic bottom sheet for filter options.
- *
- * @param filterConfig Current filter configuration
- * @param onFilterChanged Called when a filter value changes
- * @param onClearFilters Called when user clears all filters
- * @param onDismiss Called when sheet is dismissed
- * @param title Optional title override
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterBottomSheet(
@@ -77,7 +68,6 @@ fun FilterBottomSheet(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            // Header with clear button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -124,7 +114,6 @@ fun FilterBottomSheet(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Filter items
             filterConfig.items.forEach { filterItem ->
                 when (filterItem.type) {
                     FilterType.TOGGLE -> ToggleFilterItem(

@@ -173,7 +173,6 @@ class DailyLogTestCase(APITestCase):
     def test_create_daily_log_inventory_cascades_to_other_items(self):
         """Test that deduction cascades across multiple inventory items when preferred item is insufficient"""
         inventory = Inventory.objects.create(name='Fridge', user=self.user)
-        # Preferred item: only 60g, expires sooner
         preferred = InventoryItem.objects.create(
             inventory=inventory,
             product=self.product,
@@ -182,7 +181,6 @@ class DailyLogTestCase(APITestCase):
             user=self.user,
             expiration_date='2025-06-01'
         )
-        # Second item: 300g, expires later
         other = InventoryItem.objects.create(
             inventory=inventory,
             product=self.product,
@@ -199,9 +197,7 @@ class DailyLogTestCase(APITestCase):
         }
         response = self.client.post('/macros/daily-logs/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        # Preferred item (60g) fully consumed -> deleted
         self.assertFalse(InventoryItem.objects.filter(id=preferred.id).exists())
-        # Remaining 140g cascaded to other item: 300 - 140 = 160
         other.refresh_from_db()
         self.assertEqual(other.quantity, Decimal('160'))
 
@@ -210,10 +206,7 @@ class DailyLogTestCase(APITestCase):
         """Test that consumed values are calculated correctly"""
         response = self.client.get(f'/macros/daily-logs/{self.daily_log.id}/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        # 150g consumed, nutriments are per 100g
-        # calories: (200/100) * 150 = 300
         self.assertEqual(response.data['consumed_calories'], 300.0)
-        # protein: (20/100) * 150 = 30
         self.assertEqual(response.data['consumed_protein'], 30.0)
 
     @patch('macros.views.get_user_from_request', mock_get_user)
@@ -249,7 +242,6 @@ class LogRecipeTestCase(APITestCase):
             calories=Decimal('884'), protein=Decimal('0'),
             carbohydrates=Decimal('0'), fat=Decimal('100'),
         )
-        # 1 tbsp olive oil = 14g
         ProductUnitConversion.objects.create(
             product=self.product_oil, unit=self.tbsp_unit, weight=Decimal('14')
         )
@@ -258,14 +250,12 @@ class LogRecipeTestCase(APITestCase):
             name='Simple Rice', description='Easy rice', cook_time_minutes=20,
             servings=2, created_by=self.user
         )
-        # 200g rice
         self.ingredient_rice = Ingredient.objects.create(
             amount=Decimal('200'), unit=self.gram_unit, product=self.product_rice
         )
         IngredientRecipe.objects.create(
             ingredient=self.ingredient_rice, recipe=self.recipe, instructions='Cook rice'
         )
-        # 2 tbsp olive oil
         self.ingredient_oil = Ingredient.objects.create(
             amount=Decimal('2'), unit=self.tbsp_unit, product=self.product_oil
         )
@@ -303,12 +293,9 @@ class LogRecipeTestCase(APITestCase):
         response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        # ratio = 1/2 = 0.5
-        # rice: 200g * 0.5 = 100g
         rice_log = DailyLog.objects.get(product=self.product_rice)
         self.assertEqual(rice_log.amount_consumed, Decimal('100.00'))
 
-        # oil: 2 tbsp * 14g/tbsp = 28g, 28g * 0.5 = 14g
         oil_log = DailyLog.objects.get(product=self.product_oil)
         self.assertEqual(oil_log.amount_consumed, Decimal('14.00'))
 
@@ -337,12 +324,9 @@ class LogRecipeTestCase(APITestCase):
         response = self.client.post('/macros/daily-logs/log-recipe/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        # ratio = 2/2 = 1.0
-        # rice: 200g deducted from 500g -> 300g left
         rice_item.refresh_from_db()
         self.assertEqual(rice_item.quantity, Decimal('300.00'))
 
-        # oil: 2 tbsp * 14g = 28g deducted from 100g -> 72g left
         oil_item.refresh_from_db()
         self.assertEqual(oil_item.quantity, Decimal('72.00'))
 
@@ -416,18 +400,17 @@ class FullDayLogTestCase(APITestCase):
             user=self.user,
             date='2024-01-15'
         )
-        # Create two daily logs for the same day
         self.daily_log1 = DailyLog.objects.create(
             user=self.user,
             product=self.product,
-            amount_consumed=Decimal('100'),  # 100g
+            amount_consumed=Decimal('100'),
             meal_type='breakfast',
             full_day_log=self.full_day_log
         )
         self.daily_log2 = DailyLog.objects.create(
             user=self.user,
             product=self.product,
-            amount_consumed=Decimal('200'),  # 200g
+            amount_consumed=Decimal('200'),
             meal_type='lunch',
             full_day_log=self.full_day_log
         )
@@ -446,11 +429,6 @@ class FullDayLogTestCase(APITestCase):
         response = self.client.get(f'/macros/full-daily-log/{self.full_day_log.id}/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-        # Total consumed: 100g + 200g = 300g
-        # Per 100g: calories=100, protein=10, carbs=20, fat=5
-        # Log1 (100g): cal=100, prot=10, carbs=20, fat=5
-        # Log2 (200g): cal=200, prot=20, carbs=40, fat=10
-        # Total: cal=300, prot=30, carbs=60, fat=15
         self.assertEqual(response.data['total_calories'], 300)
         self.assertEqual(response.data['total_protein'], 30)
         self.assertEqual(response.data['total_carbohydrates'], 60)
@@ -521,7 +499,6 @@ class DailyLogModelTestCase(TestCase):
             amount_consumed=Decimal('200'),
             meal_type='dinner'
         )
-        # (250 / 100) * 200 = 500
         self.assertEqual(log.consumed_calories, 500)
 
     def test_consumed_protein_calculation(self):
@@ -532,7 +509,6 @@ class DailyLogModelTestCase(TestCase):
             amount_consumed=Decimal('150'),
             meal_type='lunch'
         )
-        # (25 / 100) * 150 = 37.5
         self.assertEqual(log.consumed_protein, Decimal('37.5'))
 
     def test_consumed_values_without_nutriments(self):
@@ -587,7 +563,7 @@ class ServiceTestCase(TestCase):
             amount=Decimal('3'), unit=self.tbsp_unit, product=self.product
         )
         result = get_ingredient_amount_in_grams(ingredient)
-        self.assertEqual(result, Decimal('24'))  # 3 * 8 = 24g
+        self.assertEqual(result, Decimal('24'))
 
     def test_get_ingredient_amount_no_conversion(self):
         """Test fallback: non-base unit without conversion returns raw amount"""
@@ -621,9 +597,7 @@ class ServiceTestCase(TestCase):
 
         deduct_from_inventory(self.user, self.product, Decimal('80'))
 
-        # item1 (50g, earlier expiry) should be fully consumed and deleted
         self.assertFalse(InventoryItem.objects.filter(id=item1.id).exists())
-        # item2 should have 200 - 30 = 170g remaining
         item2.refresh_from_db()
         self.assertEqual(item2.quantity, Decimal('170'))
 
@@ -640,13 +614,11 @@ class ServiceTestCase(TestCase):
     def test_deduct_with_preferred_item_cascades(self):
         """Test that preferred_item_id is used first, then cascades to FEFO"""
         inventory = Inventory.objects.create(name='Pantry', user=self.user)
-        # Item with later expiry but chosen as preferred
         preferred = InventoryItem.objects.create(
             inventory=inventory, product=self.product,
             quantity=Decimal('30'), unit_of_measure='g', user=self.user,
             expiration_date='2025-12-01'
         )
-        # Item with earlier expiry (FEFO would pick this first normally)
         earlier = InventoryItem.objects.create(
             inventory=inventory, product=self.product,
             quantity=Decimal('100'), unit_of_measure='g', user=self.user,
@@ -655,9 +627,7 @@ class ServiceTestCase(TestCase):
 
         deduct_from_inventory(self.user, self.product, Decimal('50'), preferred_item_id=preferred.id)
 
-        # Preferred (30g) fully consumed -> deleted
         self.assertFalse(InventoryItem.objects.filter(id=preferred.id).exists())
-        # Remaining 20g cascaded to earlier expiry item: 100 - 20 = 80
         earlier.refresh_from_db()
         self.assertEqual(earlier.quantity, Decimal('80'))
 
@@ -678,7 +648,7 @@ class ServiceTestCase(TestCase):
         preferred.refresh_from_db()
         self.assertEqual(preferred.quantity, Decimal('150'))
         other.refresh_from_db()
-        self.assertEqual(other.quantity, Decimal('100'))  # untouched
+        self.assertEqual(other.quantity, Decimal('100'))
 
     def test_deduct_cascades_across_three_items(self):
         """Test cascade across 3 items when amount exceeds all individual items"""
@@ -701,11 +671,8 @@ class ServiceTestCase(TestCase):
 
         deduct_from_inventory(self.user, self.product, Decimal('90'))
 
-        # item1 (30g) -> deleted
         self.assertFalse(InventoryItem.objects.filter(id=item1.id).exists())
-        # item2 (40g) -> deleted (30+40=70, remaining 20)
         self.assertFalse(InventoryItem.objects.filter(id=item2.id).exists())
-        # item3: 100 - 20 = 80
         item3.refresh_from_db()
         self.assertEqual(item3.quantity, Decimal('80'))
 

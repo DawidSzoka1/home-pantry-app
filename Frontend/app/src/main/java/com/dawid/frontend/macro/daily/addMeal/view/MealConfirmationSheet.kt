@@ -44,7 +44,6 @@ fun MealConfirmationSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp)
         ) {
-            // Header - selected item name
             val selectionName = when (val sel = state.selection) {
                 is MealSelection.ProductSelection -> sel.product.displayName
                 is MealSelection.RecipeSelection -> sel.recipe.name
@@ -61,7 +60,6 @@ fun MealConfirmationSheet(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Amount input
             val amountLabel = when (state.selection) {
                 is MealSelection.ProductSelection -> stringResource(R.string.amount_unit_label, state.selectedUnit)
                 is MealSelection.RecipeSelection -> stringResource(R.string.servings_consumed)
@@ -85,7 +83,6 @@ fun MealConfirmationSheet(
                 )
             )
 
-            // Unit picker chips (for products with conversions)
             if (state.selection is MealSelection.ProductSelection && state.availableUnits.size > 1) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -117,7 +114,6 @@ fun MealConfirmationSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Meal type selector
             Text(
                 stringResource(R.string.select_meal_type),
                 color = CustomFrontendTheme.colors.defaultText,
@@ -149,7 +145,6 @@ fun MealConfirmationSheet(
                 }
             }
 
-            // Deduct from inventory toggle (for recipes)
             if (state.selection is MealSelection.RecipeSelection) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
@@ -177,7 +172,6 @@ fun MealConfirmationSheet(
                 }
             }
 
-            // Inventory deduction (for products only)
             if (state.selection is MealSelection.ProductSelection && state.inventoryInstances.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
@@ -188,7 +182,6 @@ fun MealConfirmationSheet(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // No deduction option
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -210,7 +203,6 @@ fun MealConfirmationSheet(
                     )
                 }
 
-                // Inventory instances
                 state.inventoryInstances.forEach { item ->
                     Row(
                         modifier = Modifier
@@ -254,7 +246,6 @@ fun MealConfirmationSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Nutrition preview
             Text(
                 stringResource(R.string.nutrition_preview),
                 color = CustomFrontendTheme.colors.defaultText,
@@ -271,7 +262,6 @@ fun MealConfirmationSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Submit button
             Button(
                 onClick = { viewModel.submitMeal() },
                 modifier = Modifier
@@ -299,7 +289,6 @@ fun MealConfirmationSheet(
                 }
             }
 
-            // Error
             state.error?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -330,7 +319,6 @@ fun NutritionPreviewCard(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            // Calories row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
@@ -343,7 +331,6 @@ fun NutritionPreviewCard(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            // Macros row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly

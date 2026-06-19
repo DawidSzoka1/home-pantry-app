@@ -7,7 +7,6 @@ from products.models import Product
 user = get_user_model()
 
 
-# Create your models here.
 
 class Inventory(models.Model):
     name = models.CharField(max_length=100)

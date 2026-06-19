@@ -31,7 +31,7 @@ class TokenAuthenticator(
             return null
         }
         if (responseCount(response) >= 3) {
-            return null // Poddajemy się po 3 próbach
+            return null
         }
         val refreshToken = runBlocking { credentialManager.getRefreshToken() }
         if (refreshToken == null) {
@@ -73,7 +73,6 @@ class TokenAuthenticator(
     private fun logoutUser() {
         runBlocking { credentialManager.clearTokens() }
         val intent = Intent(context, MainActivity::class.java).apply {
-            // Czyścimy stos aktywności, żeby user nie mógł cofnąć się przyciskiem Back
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         context.startActivity(intent)

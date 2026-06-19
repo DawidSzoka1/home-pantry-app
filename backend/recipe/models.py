@@ -5,13 +5,12 @@ from utils.images import get_recipe_image_path
 
 user = get_user_model()
 
-# Create your models here.
 
 
 class RecipeCategory(models.Model):
     """Categories for recipes (breakfast, lunch, dinner, dessert, etc.)"""
     name = models.CharField(max_length=50, unique=True)
-    name_pl = models.CharField(max_length=50, blank=True)  # Polish name
+    name_pl = models.CharField(max_length=50, blank=True)
     icon = models.CharField(max_length=50, default='restaurant')
 
     class Meta:
@@ -43,7 +42,6 @@ class Recipe(models.Model):
     image = models.ImageField(upload_to=get_recipe_image_path, null=True, blank=True)
     servings = models.IntegerField(default=1, null=True, blank=True)
 
-    # New fields for recommendations
     category = models.ForeignKey(RecipeCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name='recipes')
     tags = models.ManyToManyField(RecipeTag, blank=True, related_name='recipes')
     difficulty = models.CharField(
@@ -52,7 +50,6 @@ class Recipe(models.Model):
         default='medium'
     )
 
-    # Cached nutritional values (calculated from ingredients)
     total_calories = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total_protein = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total_carbs = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -71,7 +68,6 @@ class IngredientRecipe(models.Model):
     instructions = models.TextField()
 
 
-# ============== RECOMMENDATION MODELS ==============
 
 class UserRecipeInteraction(models.Model):
     """Tracks user interactions with recipes for recommendation system"""
@@ -86,7 +82,7 @@ class UserRecipeInteraction(models.Model):
     user = models.ForeignKey(user, on_delete=models.CASCADE, related_name='recipe_interactions')
     recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name='interactions')
     interaction_type = models.CharField(max_length=10, choices=INTERACTION_TYPES)
-    rating = models.PositiveSmallIntegerField(null=True, blank=True)  # 1-5 stars
+    rating = models.PositiveSmallIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -125,7 +121,7 @@ class UserCategoryPreference(models.Model):
     """User preferences for recipe categories"""
     user = models.ForeignKey(user, on_delete=models.CASCADE, related_name='category_preferences')
     category = models.ForeignKey(RecipeCategory, on_delete=models.CASCADE, related_name='user_preferences')
-    weight = models.FloatField(default=1.0)  # Higher = more preferred (0.0 - 2.0)
+    weight = models.FloatField(default=1.0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -137,7 +133,7 @@ class UserTagPreference(models.Model):
     """User preferences for recipe tags"""
     user = models.ForeignKey(user, on_delete=models.CASCADE, related_name='tag_preferences')
     tag = models.ForeignKey(RecipeTag, on_delete=models.CASCADE, related_name='user_preferences')
-    weight = models.FloatField(default=1.0)  # Higher = more preferred
+    weight = models.FloatField(default=1.0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -159,7 +155,6 @@ class UserDietaryProfile(models.Model):
     """User's dietary preferences and restrictions"""
     user = models.OneToOneField(user, on_delete=models.CASCADE, related_name='dietary_profile')
 
-    # Dietary preferences
     is_vegetarian = models.BooleanField(default=False)
     is_vegan = models.BooleanField(default=False)
     is_gluten_free = models.BooleanField(default=False)
@@ -167,15 +162,13 @@ class UserDietaryProfile(models.Model):
     is_low_carb = models.BooleanField(default=False)
     is_high_protein = models.BooleanField(default=False)
 
-    # Preferences
-    preferred_cook_time_max = models.IntegerField(null=True, blank=True)  # max minutes
+    preferred_cook_time_max = models.IntegerField(null=True, blank=True)
     preferred_difficulty = models.CharField(
         max_length=10,
         choices=[('easy', 'Easy'), ('medium', 'Medium'), ('hard', 'Hard')],
         null=True, blank=True
     )
 
-    # Calorie targets
     target_calories_min = models.IntegerField(null=True, blank=True)
     target_calories_max = models.IntegerField(null=True, blank=True)
 

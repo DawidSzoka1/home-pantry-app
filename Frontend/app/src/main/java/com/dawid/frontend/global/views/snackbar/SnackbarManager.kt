@@ -62,7 +62,6 @@ fun GlobalSnackbar(modifier: Modifier = Modifier) {
         }
     }
 
-    // Auto-dismiss after 3 seconds
     LaunchedEffect(visible, currentMessage) {
         if (visible) {
             delay(3000L)

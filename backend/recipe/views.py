@@ -62,7 +62,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
         can_make_filter = getattr(request, '_can_make_filter', None)
 
         if can_make_filter is not None:
-            # Must compute availability for all recipes to filter before pagination
             all_recipes = list(queryset)
             availability_map = check_recipes_availability_batch(all_recipes, user)
 
@@ -139,7 +138,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
             status=status.HTTP_404_NOT_FOUND
         )
 
-    # ============== RECOMMENDATION ENDPOINTS ==============
 
     @action(detail=False, methods=['GET'], url_path='recommend')
     def recommend(self, request):
@@ -152,12 +150,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
         """
         user = get_user_from_request(request)
 
-        # Parse parameters
         param_serializer = serializers.RecommendationRequestSerializer(data=request.query_params)
         param_serializer.is_valid(raise_exception=True)
         params = param_serializer.validated_data
 
-        # Get recommendations
         service = RecommendationService(user)
         recipes = service.get_recommendations(
             limit=params['limit'],
@@ -195,20 +191,16 @@ class RecipeViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Validate inventory IDs belong to the user
         if inventory_ids:
             inventory_ids = list(
                 InventoryModel.objects.filter(user=user, id__in=inventory_ids)
                 .values_list('id', flat=True)
             )
 
-        # Build product availability map (expired items are excluded automatically)
         inventory_map = build_inventory_map_for_inventories(user, inventory_ids)
 
-        # Product IDs expiring within 7 days – used to boost relevant recipes
         expiring_product_ids = build_expiring_soon_product_ids(user, inventory_ids or None)
 
-        # Get candidate recipes (public or own, not disliked by user)
         disliked_ids = models.UserRecipeInteraction.objects.filter(
             user=user, interaction_type='dislike'
         ).values_list('recipe_id', flat=True)
@@ -222,39 +214,27 @@ class RecipeViewSet(viewsets.ModelViewSet):
         all_recipes = list(candidates)
         total_candidates = len(all_recipes)
 
-        # Score each recipe
         service = RecommendationService(user)
         scored = []
 
         for recipe in all_recipes:
-            # Skip recipes with disliked or allergenic ingredients
             if service._contains_disliked_ingredients(recipe):
                 continue
 
-            # Coverage score: fraction of ingredients whose required quantity is available
             coverage_score = compute_coverage_score(recipe, inventory_map)
 
-            # By default only include recipes that can be fully made
             if not include_partial and coverage_score < 1.0:
                 continue
 
-            # Preference score from recommendation service
             preference_score = service._calculate_preference_score(recipe)
 
-            # Expiry bonus: prioritise recipes that use soon-to-expire products
             expiry_bonus = compute_expiry_bonus(recipe, expiring_product_ids)
 
-            # 55% coverage + 30% preference + 15% expiry urgency
             final_score = 0.55 * coverage_score + 0.30 * preference_score + 0.15 * expiry_bonus
             scored.append((recipe, final_score))
 
-        # Sort by score descending to build a quality pool
         scored.sort(key=lambda x: x[1], reverse=True)
 
-        # Take a pool of the best candidates (4× count, at least 12).
-        # Adding random jitter to scores before the final selection means each
-        # generation picks differently from the pool while still favouring
-        # recipes the user is likely to enjoy.
         JITTER_STD = 0.15
         pool_size = min(max(count * 4, 12), len(scored))
         pool = scored[:pool_size]
@@ -288,12 +268,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
         user = get_user_from_request(request)
         recipe = self.get_object()
 
-        # Parse parameters
         param_serializer = serializers.SimilarRecipesRequestSerializer(data=request.query_params)
         param_serializer.is_valid(raise_exception=True)
         params = param_serializer.validated_data
 
-        # Get similar recipes
         service = RecommendationService(user)
         similar = service.get_similar_recipes(recipe, limit=params['limit'])
 
@@ -397,7 +375,6 @@ class RecipeTagViewSet(viewsets.ModelViewSet):
     search_fields = ['name', 'name_pl']
 
 
-# ============== USER PREFERENCE VIEWS ==============
 
 class UserRecipeInteractionViewSet(viewsets.ModelViewSet):
     """View and manage user's recipe interactions (likes, saves, etc.)"""
@@ -532,10 +509,8 @@ class UserAllergenPreferenceViewSet(viewsets.ModelViewSet):
         user = get_user_from_request(request)
         allergen_ids = request.data.get('allergen_ids', [])
 
-        # Delete existing
         models.UserAllergenPreference.objects.filter(user=user).delete()
 
-        # Create new
         created = []
         for allergen_id in allergen_ids:
             obj = models.UserAllergenPreference.objects.create(

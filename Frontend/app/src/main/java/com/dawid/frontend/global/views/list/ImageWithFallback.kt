@@ -30,9 +30,6 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Image types for different entities with appropriate fallback icons.
- */
 enum class ImageType(val icon: ImageVector) {
     PRODUCT(Icons.Default.Fastfood),
     RECIPE(Icons.AutoMirrored.Filled.MenuBook),
@@ -40,18 +37,6 @@ enum class ImageType(val icon: ImageVector) {
     GENERIC(Icons.Default.Image)
 }
 
-/**
- * Reusable image component with loading state and fallback icon.
- *
- * @param imageUrl URL of the image to load (can be null)
- * @param contentDescription Accessibility description
- * @param modifier Modifier for the container
- * @param size Size of the image
- * @param shape Shape of the image (default: RoundedCornerShape)
- * @param imageType Type of image for appropriate fallback icon
- * @param backgroundColor Background color when showing fallback
- * @param iconTint Tint color for fallback icon
- */
 @Composable
 fun ImageWithFallback(
     imageUrl: String?,
@@ -71,7 +56,6 @@ fun ImageWithFallback(
         contentAlignment = Alignment.Center
     ) {
         if (imageUrl.isNullOrBlank()) {
-            // No image - show fallback icon
             Icon(
                 imageVector = imageType.icon,
                 contentDescription = contentDescription,
@@ -79,7 +63,6 @@ fun ImageWithFallback(
                 modifier = Modifier.size(size * 0.5f)
             )
         } else {
-            // Load image with Coil
             SubcomposeAsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(imageUrl)
@@ -101,7 +84,6 @@ fun ImageWithFallback(
                     }
                 },
                 error = {
-                    // Error loading image - show error icon
                     Icon(
                         imageVector = imageType.icon,
                         contentDescription = "Failed to load image",
@@ -114,9 +96,6 @@ fun ImageWithFallback(
     }
 }
 
-/**
- * Circular image with fallback - useful for profile pics or small thumbnails.
- */
 @Composable
 fun CircularImageWithFallback(
     imageUrl: String?,
@@ -139,9 +118,6 @@ fun CircularImageWithFallback(
     )
 }
 
-/**
- * Product image with appropriate fallback.
- */
 @Composable
 fun ProductImage(
     imageUrl: String?,
@@ -159,9 +135,6 @@ fun ProductImage(
     )
 }
 
-/**
- * Recipe image with appropriate fallback.
- */
 @Composable
 fun RecipeImage(
     imageUrl: String?,
@@ -179,9 +152,6 @@ fun RecipeImage(
     )
 }
 
-/**
- * Large card image for detail screens or large cards.
- */
 @Composable
 fun LargeCardImage(
     imageUrl: String?,

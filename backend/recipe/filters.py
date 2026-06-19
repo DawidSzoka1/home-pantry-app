@@ -23,6 +23,5 @@ class RecipeFilter(filters.FilterSet):
     def filter_can_make(self, queryset, name, value):
         if value is None:
             return queryset
-        # Store on request for the viewset to handle after availability computation
         self.request._can_make_filter = value
         return queryset

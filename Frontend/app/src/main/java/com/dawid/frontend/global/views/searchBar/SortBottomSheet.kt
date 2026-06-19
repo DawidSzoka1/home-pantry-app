@@ -33,14 +33,6 @@ import com.dawid.frontend.global.views.list.SortConfig
 import com.dawid.frontend.global.views.list.SortOption
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Generic bottom sheet for selecting sort option.
- *
- * @param sortConfig Current sort configuration with options
- * @param onOptionSelected Called when user selects a sort option
- * @param onDismiss Called when sheet is dismissed
- * @param title Optional title override
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SortBottomSheet(
@@ -62,7 +54,6 @@ fun SortBottomSheet(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -85,7 +76,6 @@ fun SortBottomSheet(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Default option (no sorting)
             SortOptionItem(
                 label = stringResource(R.string.sort_default),
                 isSelected = sortConfig.selectedKey.isBlank(),
@@ -95,7 +85,6 @@ fun SortBottomSheet(
                 }
             )
 
-            // Sort options
             sortConfig.options.forEach { option ->
                 val label = option.labelResId?.let { stringResource(it) }
                     ?: option.label

@@ -2,9 +2,6 @@ from backend.exceptions import APIError
 from rest_framework import status
 
 
-# ============================================
-# Registration Errors
-# ============================================
 
 class UsernameTaken(APIError):
     status_code = status.HTTP_409_CONFLICT
@@ -24,9 +21,6 @@ class PasswordMismatch(APIError):
     default_message = "Passwords do not match"
 
 
-# ============================================
-# Login / Validation Errors
-# ============================================
 
 class UsernameEmpty(APIError):
     status_code = status.HTTP_400_BAD_REQUEST
@@ -52,9 +46,6 @@ class InvalidCredentials(APIError):
     default_message = "Invalid username or password"
 
 
-# ============================================
-# Authentication Errors
-# ============================================
 
 class TokenMissing(APIError):
     status_code = status.HTTP_401_UNAUTHORIZED
@@ -92,9 +83,6 @@ class InvalidUser(APIError):
     default_message = "User associated with token does not exist"
 
 
-# ============================================
-# Keycloak Errors
-# ============================================
 
 class KeycloakUserCreationFailed(APIError):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -120,9 +108,6 @@ class RefreshTokenInvalid(APIError):
     default_message = "Refresh token is invalid or expired"
 
 
-# ============================================
-# Generic Errors
-# ============================================
 
 class UnknownError(APIError):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -130,9 +115,6 @@ class UnknownError(APIError):
     default_message = "An unexpected error occurred"
 
 
-# ============================================
-# Password Reset Errors
-# ============================================
 
 class InvalidCurrentPassword(APIError):
     status_code = status.HTTP_400_BAD_REQUEST

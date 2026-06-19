@@ -66,7 +66,6 @@ fun InventoryItemCard(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Product image
         ProductImage(
             imageUrl = inventoryItem.product?.imageUrl,
             size = 56.dp,
@@ -75,7 +74,6 @@ fun InventoryItemCard(
 
         Spacer(Modifier.width(12.dp))
 
-        // Text content
         Column(Modifier.weight(1f)) {
             inventoryItem.product?.name?.let {
                 Text(
@@ -88,7 +86,6 @@ fun InventoryItemCard(
                 )
             }
 
-            // Quantity and unit info
             val quantityText = buildString {
                 append("${stringResource(R.string.quantity)}: ${inventoryItem.quantity}")
                 inventoryItem.unitOfMeasure?.let { append(" $it") }
@@ -105,7 +102,6 @@ fun InventoryItemCard(
                 overflow = TextOverflow.Ellipsis
             )
 
-            // Expiration date with status
             inventoryItem.expirationDate?.let { date ->
                 val statusColor = when (expiryStatus) {
                     ExpiryStatus.EXPIRED -> ErrorRed

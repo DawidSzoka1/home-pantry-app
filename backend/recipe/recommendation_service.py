@@ -42,13 +42,11 @@ class RecommendationService:
     - Popularity: 0.2
     """
 
-    # Scoring weights
     WEIGHT_CONTENT = 0.30
     WEIGHT_PREFERENCES = 0.25
     WEIGHT_COLLABORATIVE = 0.25
     WEIGHT_POPULARITY = 0.20
 
-    # Interaction scores for collaborative filtering
     INTERACTION_SCORES = {
         'like': 1.0,
         'cook': 0.8,
@@ -64,7 +62,6 @@ class RecommendationService:
 
     def _load_user_preferences(self):
         """Load all user preferences into memory for fast access."""
-        # Products user dislikes or is allergic to
         self.disliked_products = set(
             UserProductPreference.objects.filter(
                 user=self.user,
@@ -72,7 +69,6 @@ class RecommendationService:
             ).values_list('product_id', flat=True)
         )
 
-        # Products user likes
         self.liked_products = set(
             UserProductPreference.objects.filter(
                 user=self.user,
@@ -80,35 +76,30 @@ class RecommendationService:
             ).values_list('product_id', flat=True)
         )
 
-        # Allergens to avoid
         self.avoided_allergens = set(
             UserAllergenPreference.objects.filter(
                 user=self.user
             ).values_list('allergen_id', flat=True)
         )
 
-        # Category preferences (category_id -> weight)
         self.category_weights = dict(
             UserCategoryPreference.objects.filter(
                 user=self.user
             ).values_list('category_id', 'weight')
         )
 
-        # Tag preferences (tag_id -> weight)
         self.tag_weights = dict(
             UserTagPreference.objects.filter(
                 user=self.user
             ).values_list('tag_id', 'weight')
         )
 
-        # Recipes user has interacted with
         self.user_interactions = dict(
             UserRecipeInteraction.objects.filter(
                 user=self.user
             ).values_list('recipe_id', 'interaction_type')
         )
 
-        # Dietary profile
         try:
             self.dietary_profile = UserDietaryProfile.objects.get(user=self.user)
         except UserDietaryProfile.DoesNotExist:
@@ -125,24 +116,19 @@ class RecommendationService:
         Returns:
             List of recommended Recipe objects, sorted by score
         """
-        # Get candidate recipes
         candidates = self._get_candidate_recipes(exclude_cooked)
 
         if not candidates:
-            # Fallback to popular recipes
             return self._get_popular_recipes(limit)
 
-        # Score each candidate
         scored_recipes = []
         for recipe in candidates:
             score = self._calculate_recommendation_score(recipe)
             if score > 0:
                 scored_recipes.append((recipe, score))
 
-        # Sort by score descending
         scored_recipes.sort(key=lambda x: x[1], reverse=True)
 
-        # Return top recipes
         return [recipe for recipe, score in scored_recipes[:limit]]
 
     def get_similar_recipes(self, recipe: Recipe, limit: int = 5) -> List[Recipe]:
@@ -163,18 +149,15 @@ class RecommendationService:
         Returns:
             List of similar Recipe objects, sorted by similarity score
         """
-        # Get recipe's ingredients
         recipe_products = self._get_recipe_products(recipe)
         recipe_tags = set(recipe.tags.values_list('id', flat=True))
 
-        # Get candidate recipes (same category or shared tags)
         candidates = Recipe.objects.filter(
             Q(is_public=True) | Q(created_by=self.user)
         ).exclude(
             id=recipe.id
         ).prefetch_related('tags', 'ingredients__product')
 
-        # Score each candidate
         scored_recipes = []
         for candidate in candidates:
             similarity = self._calculate_similarity(
@@ -183,7 +166,6 @@ class RecommendationService:
             if similarity > 0:
                 scored_recipes.append((candidate, similarity))
 
-        # Sort by similarity descending
         scored_recipes.sort(key=lambda x: x[1], reverse=True)
 
         return [r for r, score in scored_recipes[:limit]]
@@ -196,7 +178,6 @@ class RecommendationService:
             'tags', 'category', 'ingredients__product__allergens__allergen'
         )
 
-        # Exclude recipes user has cooked
         if exclude_cooked:
             cooked_ids = UserRecipeInteraction.objects.filter(
                 user=self.user,
@@ -204,14 +185,12 @@ class RecommendationService:
             ).values_list('recipe_id', flat=True)
             queryset = queryset.exclude(id__in=cooked_ids)
 
-        # Exclude recipes user disliked
         disliked_ids = UserRecipeInteraction.objects.filter(
             user=self.user,
             interaction_type='dislike'
         ).values_list('recipe_id', flat=True)
         queryset = queryset.exclude(id__in=disliked_ids)
 
-        # Apply dietary filters
         if self.dietary_profile:
             if self.dietary_profile.preferred_cook_time_max:
                 queryset = queryset.filter(
@@ -222,21 +201,18 @@ class RecommendationService:
                     difficulty=self.dietary_profile.preferred_difficulty
                 )
 
-        return list(queryset[:100])  # Limit candidates for performance
+        return list(queryset[:100])
 
     def _calculate_recommendation_score(self, recipe: Recipe) -> float:
         """Calculate overall recommendation score for a recipe."""
-        # Check if recipe contains disliked products or allergens
         if self._contains_disliked_ingredients(recipe):
             return 0.0
 
-        # Calculate component scores
         content_score = self._calculate_content_score(recipe)
         preference_score = self._calculate_preference_score(recipe)
         collaborative_score = self._calculate_collaborative_score(recipe)
         popularity_score = self._calculate_popularity_score(recipe)
 
-        # Weighted combination
         total_score = (
             self.WEIGHT_CONTENT * content_score +
             self.WEIGHT_PREFERENCES * preference_score +
@@ -250,11 +226,9 @@ class RecommendationService:
         """Check if recipe contains disliked products or allergens."""
         recipe_products = self._get_recipe_products(recipe)
 
-        # Check disliked products
         if recipe_products & self.disliked_products:
             return True
 
-        # Check allergens
         if self.avoided_allergens:
             for ingredient in recipe.ingredients.all():
                 product_allergens = set(
@@ -268,13 +242,12 @@ class RecommendationService:
     def _calculate_content_score(self, recipe: Recipe) -> float:
         """Score based on recipe content matching user's liked ingredients."""
         if not self.liked_products:
-            return 0.5  # Neutral if no preferences
+            return 0.5
 
         recipe_products = self._get_recipe_products(recipe)
         if not recipe_products:
             return 0.0
 
-        # Jaccard-like score: liked ingredients in recipe / total ingredients
         liked_in_recipe = len(recipe_products & self.liked_products)
         total_ingredients = len(recipe_products)
 
@@ -282,24 +255,21 @@ class RecommendationService:
 
     def _calculate_preference_score(self, recipe: Recipe) -> float:
         """Score based on category and tag preferences."""
-        score = 0.5  # Base score
+        score = 0.5
 
-        # Category preference
         if recipe.category_id and recipe.category_id in self.category_weights:
             score += (self.category_weights[recipe.category_id] - 1.0) * 0.3
 
-        # Tag preferences
         recipe_tag_ids = set(recipe.tags.values_list('id', flat=True))
         for tag_id in recipe_tag_ids:
             if tag_id in self.tag_weights:
                 score += (self.tag_weights[tag_id] - 1.0) * 0.1
 
-        # Dietary profile matching
         if self.dietary_profile:
             dietary_score = self._calculate_dietary_match(recipe)
             score += dietary_score * 0.2
 
-        return max(0.0, min(1.0, score))  # Clamp to [0, 1]
+        return max(0.0, min(1.0, score))
 
     def _calculate_dietary_match(self, recipe: Recipe) -> float:
         """Calculate how well recipe matches dietary preferences."""
@@ -309,7 +279,6 @@ class RecommendationService:
         score = 0.5
         recipe_tags = set(recipe.tags.values_list('name', flat=True))
 
-        # Check dietary restrictions
         if self.dietary_profile.is_vegetarian:
             if 'vegetarian' in recipe_tags or 'wegetarianski' in recipe_tags:
                 score += 0.2
@@ -332,7 +301,6 @@ class RecommendationService:
 
     def _calculate_collaborative_score(self, recipe: Recipe) -> float:
         """Score based on what similar users liked."""
-        # Find users with similar taste (liked same recipes)
         user_liked = set(
             UserRecipeInteraction.objects.filter(
                 user=self.user,
@@ -341,9 +309,8 @@ class RecommendationService:
         )
 
         if not user_liked:
-            return 0.5  # Neutral if no likes
+            return 0.5
 
-        # Find users who liked same recipes
         similar_users = UserRecipeInteraction.objects.filter(
             recipe_id__in=user_liked,
             interaction_type='like'
@@ -354,35 +321,29 @@ class RecommendationService:
         if not similar_users:
             return 0.5
 
-        # Count how many similar users interacted positively with this recipe
         positive_interactions = UserRecipeInteraction.objects.filter(
             user_id__in=similar_users,
             recipe=recipe,
             interaction_type__in=['like', 'cook', 'save']
         ).count()
 
-        # Normalize by number of similar users
         return min(1.0, positive_interactions / len(similar_users) * 2)
 
     def _calculate_popularity_score(self, recipe: Recipe) -> float:
         """Score based on recipe popularity."""
-        # Get interaction counts
         interactions = UserRecipeInteraction.objects.filter(
             recipe=recipe
         ).values('interaction_type').annotate(count=Count('id'))
 
         interaction_counts = {i['interaction_type']: i['count'] for i in interactions}
 
-        # Weighted popularity score
         score = 0.0
         for interaction_type, weight in self.INTERACTION_SCORES.items():
             count = interaction_counts.get(interaction_type, 0)
             score += count * weight
 
-        # Also consider usage count
         score += recipe.usage * 0.1
 
-        # Normalize (assuming max score of ~100)
         return min(1.0, score / 100)
 
     def _calculate_similarity(
@@ -395,30 +356,25 @@ class RecommendationService:
         """Calculate similarity between two recipes."""
         score = 0.0
 
-        # Ingredient similarity (Jaccard)
         recipe2_products = self._get_recipe_products(recipe2)
         if recipe1_products and recipe2_products:
             intersection = len(recipe1_products & recipe2_products)
             union = len(recipe1_products | recipe2_products)
             score += 0.4 * (intersection / union if union > 0 else 0)
 
-        # Category similarity
         if recipe1.category_id and recipe1.category_id == recipe2.category_id:
             score += 0.2
 
-        # Tag similarity (Jaccard)
         recipe2_tags = set(recipe2.tags.values_list('id', flat=True))
         if recipe1_tags and recipe2_tags:
             intersection = len(recipe1_tags & recipe2_tags)
             union = len(recipe1_tags | recipe2_tags)
             score += 0.2 * (intersection / union if union > 0 else 0)
 
-        # Cook time similarity
         time_diff = abs(recipe1.cook_time_minutes - recipe2.cook_time_minutes)
-        time_similarity = max(0, 1 - time_diff / 60)  # Within 60 min difference
+        time_similarity = max(0, 1 - time_diff / 60)
         score += 0.1 * time_similarity
 
-        # Difficulty similarity
         if recipe1.difficulty == recipe2.difficulty:
             score += 0.1
 
@@ -470,12 +426,10 @@ class RecommendationService:
             defaults={'rating': rating}
         )
 
-        # Update recipe usage count if cooked
         if interaction_type == 'cook':
             recipe.usage = F('usage') + 1
             recipe.save(update_fields=['usage', 'last_used_at'])
 
-        # Update user preferences based on interaction
         self._update_preferences_from_interaction(recipe, interaction_type)
 
         return interaction
@@ -487,7 +441,6 @@ class RecommendationService:
 
         weight_delta = 0.1 if interaction_type in ['like', 'cook'] else -0.1
 
-        # Update category preference
         if recipe.category_id:
             pref, _ = UserCategoryPreference.objects.get_or_create(
                 user=self.user,
@@ -497,7 +450,6 @@ class RecommendationService:
             pref.weight = max(0.0, min(2.0, pref.weight + weight_delta))
             pref.save()
 
-        # Update tag preferences
         for tag in recipe.tags.all():
             pref, _ = UserTagPreference.objects.get_or_create(
                 user=self.user,

@@ -10,7 +10,6 @@ from django.db import models as db_models
 from products.models import ProductUnitConversion, Unit
 from recipe.models import Recipe
 
-# Known unit conversions to grams (for inventory unit_of_measure strings)
 _UNIT_TO_GRAMS = {
     'g': Decimal('1'),
     'gram': Decimal('1'),
@@ -61,11 +60,9 @@ def _get_item_grams_per_unit(item):
     """
     unit_name = (item.unit_of_measure or 'g').strip().lower()
 
-    # Check known units
     if unit_name in _UNIT_TO_GRAMS:
         return _UNIT_TO_GRAMS[unit_name]
 
-    # Try to find matching Unit and ProductUnitConversion
     if item.product_id:
         try:
             unit = Unit.objects.get(
@@ -79,7 +76,6 @@ def _get_item_grams_per_unit(item):
                 ProductUnitConversion.DoesNotExist):
             pass
 
-    # Fallback: treat as grams
     return Decimal('1')
 
 
@@ -117,20 +113,17 @@ def deduct_from_inventory(user, product, amount, preferred_item_id=None, recipe=
         item_grams = item.quantity * grams_per_unit
 
         if item_grams <= remaining_grams:
-            # Consume the entire item
             deducted_in_unit = item.quantity
             remaining_grams -= item_grams
             _log_deduction(item, deducted_in_unit, None)
             item.delete()
         else:
-            # Partial deduction
             deducted_in_unit = remaining_grams / grams_per_unit
             item.quantity -= deducted_in_unit
             item.save()
             _log_deduction(item, deducted_in_unit, item.quantity)
             remaining_grams = Decimal('0')
 
-    # Phase 1: deduct from the preferred item first
     if preferred_item_id:
         try:
             preferred = InventoryItem.objects.select_related('inventory').get(
@@ -140,7 +133,6 @@ def deduct_from_inventory(user, product, amount, preferred_item_id=None, recipe=
         except InventoryItem.DoesNotExist:
             pass
 
-    # Phase 2: cascade to other items (FEFO)
     if remaining_grams > 0:
         items = InventoryItem.objects.filter(
             user=user, product=product

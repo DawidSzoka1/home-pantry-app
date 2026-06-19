@@ -17,14 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.ui.theme.ErrorRed
 
-/**
- * Reusable error message row component.
- * Displays an error icon followed by error text.
- *
- * @param message The error message to display
- * @param color The color for both icon and text (default: ErrorRed)
- * @param modifier Optional modifier for the Row
- */
 @Composable
 fun ErrorMessageRow(
     message: String?,

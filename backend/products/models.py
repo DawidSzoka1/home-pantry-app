@@ -4,7 +4,6 @@ from backend.settings import MAX_DIGITS, DECIMAL_PLACES
 from utils.images import get_product_image_path
 
 
-# Create your models here.
 
 class ProductImage(models.Model):
     class ImageType(models.TextChoices):
@@ -52,15 +51,12 @@ class ProductAllergen(models.Model):
 
 
 class Nutriments(models.Model):
-    # Relacja 1:1 - każdy produkt ma jeden zestaw makro,
-    # a każdy zestaw makro należy do jednego produktu.
     product = models.OneToOneField(
         Product,
         on_delete=models.CASCADE,
         related_name='nutriments'
     )
 
-    # Wszystkie wartości na 100g / 100ml
     calories = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES, default=0)
     carbohydrates = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES, default=0)
     protein = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES, default=0)
@@ -72,7 +68,7 @@ class Nutriments(models.Model):
     cholesterol = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES, default=0)
     caffeine = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES, default=0)
     sodium = models.DecimalField(max_digits=MAX_DIGITS, decimal_places=DECIMAL_PLACES, default=0)
-    nutriscore_grade = models.CharField(max_length=1, null=True, blank=True) # a, b, c, d, e
+    nutriscore_grade = models.CharField(max_length=1, null=True, blank=True)
     nova_group = models.IntegerField(null=True, blank=True)
 
 

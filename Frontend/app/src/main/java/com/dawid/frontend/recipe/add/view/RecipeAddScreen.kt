@@ -38,18 +38,15 @@ fun RecipeAddScreen(
     permissionDataStore: PermissionDataStore,
     inventoryItemViewModel: InventoryItemViewModel = viewModel(),
 ) {
-    // Stan UI z ViewModelu
     val recipeAddUiState by recipeAddViewModel.recipeAddState.collectAsState()
     val inventoryItemState by inventoryItemViewModel.uiState.collectAsState()
     val multiSelectionState by recipeAddViewModel.multiSelectionState.collectAsState()
 
-    // Lokalny stan do kontroli wyświetlania dialogu dodawania składnika
     var showIngredientDialog by remember { mutableStateOf(false) }
     val recipeAddTitle = stringResource(R.string.recipe_add_title)
 
     val context = LocalContext.current
 
-    // Handle save success - navigate back
     LaunchedEffect(recipeAddUiState.saveSuccess) {
         if (recipeAddUiState.saveSuccess) {
             SnackbarManager.showMessage(context.getString(R.string.recipe_added_success))
@@ -58,17 +55,14 @@ fun RecipeAddScreen(
         }
     }
 
-    // Load inventory items when dialog is shown
     LaunchedEffect(showIngredientDialog) {
         if (showIngredientDialog) {
             inventoryItemViewModel.loadItems(forceRefresh = true)
         }
     }
 
-    // Show error snackbar
     recipeAddUiState.saveError?.let { error ->
         LaunchedEffect(error) {
-            // Error will be shown in UI
         }
     }
 
@@ -83,7 +77,6 @@ fun RecipeAddScreen(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // 1. ZDJĘCIE (Bez zmian)
                 item {
                     AddImage(
                         recipeAddUiState.imageUri,
@@ -93,7 +86,6 @@ fun RecipeAddScreen(
                     }
                 }
 
-                // 2. NAZWA
                 item {
                     CustomTextField(
                         title = stringResource(R.string.recipe_name),
@@ -104,13 +96,11 @@ fun RecipeAddScreen(
                     )
                 }
 
-                // 3. CZAS I PORCJE (Nowe pola: cook_time_minutes i usage)
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // Czas
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.time_minutes),
@@ -120,7 +110,7 @@ fun RecipeAddScreen(
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )
                             OutlinedTextField(
-                                value = recipeAddUiState.cookTime, // Zakładam, że w State jest to String
+                                value = recipeAddUiState.cookTime,
                                 onValueChange = { recipeAddViewModel.updateCookTime(it) },
                                 placeholder = { Text(stringResource(R.string.time_placeholder), color = CustomFrontendTheme.colors.textSecondary) },
                                 singleLine = true,
@@ -136,7 +126,6 @@ fun RecipeAddScreen(
                             )
                         }
 
-                        // Porcje (Servings)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.servings),
@@ -164,7 +153,6 @@ fun RecipeAddScreen(
                     }
                 }
 
-                // 4. OPIS
                 item {
                     CustomTextField(
                         title = stringResource(R.string.instructions),
@@ -176,7 +164,6 @@ fun RecipeAddScreen(
                     )
                 }
 
-                // 5. OPUBLIKUJ (Nowe pole: is_published)
                 item {
                     Row(
                         modifier = Modifier
@@ -202,7 +189,6 @@ fun RecipeAddScreen(
                     }
                 }
 
-                // 6. SKŁADNIKI
                 item {
                     Column {
                         Row(
@@ -242,7 +228,6 @@ fun RecipeAddScreen(
 
                         Spacer(Modifier.height(8.dp))
 
-                        // Lista składników
                         if (recipeAddUiState.ingredients.isEmpty()) {
                             Text(
                                 stringResource(R.string.no_ingredients),
@@ -272,7 +257,6 @@ fun RecipeAddScreen(
                 }
             }
 
-            // DIALOG WYBORU SKŁADNIKÓW Z MULTI-SELECT
             if (showIngredientDialog) {
                 IngredientSelectionDialog(
                     state = inventoryItemState,
@@ -307,7 +291,6 @@ fun RecipeAddScreen(
                     onSearch = inventoryItemViewModel::onSearchChanged
                 )
             }
-            // Error message
             recipeAddUiState.saveError?.let { error ->
                 Snackbar(
                     modifier = Modifier.padding(16.dp),

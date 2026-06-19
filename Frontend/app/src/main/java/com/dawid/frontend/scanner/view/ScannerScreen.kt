@@ -88,7 +88,6 @@ fun ScannerScreen(
 
     val showResultCard = uiState.scanResult !is ScanResult.Idle
 
-    // Zoom in when barcode detected, zoom out when dismissed
     LaunchedEffect(showResultCard) {
         cameraControl?.let { ctrl ->
             if (showResultCard) {
@@ -140,7 +139,6 @@ fun ScannerScreen(
                         enlarged = false
                     }
 
-                    // Dynamic bounding box around barcode
                     if (detectedBox != null && !showResultCard) {
                         AnimatedBoundingBox(
                             boundingBox = detectedBox!!,
@@ -152,7 +150,6 @@ fun ScannerScreen(
                         )
                     }
 
-                    // Scanner overlay with viewfinder or manual input
                     if (!showResultCard) {
                         if (showManualInput) {
                             ManualBarcodeInput(
@@ -546,7 +543,6 @@ private fun ScannerOverlay(
 ) {
     val density = LocalDensity.current
 
-    // Animated scan line
     val infiniteTransition = rememberInfiniteTransition(label = "scanLine")
     val scanLineProgress by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -559,24 +555,20 @@ private fun ScannerOverlay(
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Semi-transparent overlay with cutout
         Canvas(modifier = Modifier.fillMaxSize()) {
             val canvasWidth = size.width
             val canvasHeight = size.height
 
-            // Viewfinder dimensions
             val viewfinderWidth = canvasWidth * 0.75f
             val viewfinderHeight = viewfinderWidth * 0.6f
             val left = (canvasWidth - viewfinderWidth) / 2
             val top = canvasHeight * 0.25f
 
-            // Dark overlay
             drawRect(
                 color = Color.Black.copy(alpha = 0.5f),
                 size = size
             )
 
-            // Clear cutout
             drawRoundRect(
                 color = Color.Transparent,
                 topLeft = Offset(left, top),
@@ -585,12 +577,10 @@ private fun ScannerOverlay(
                 blendMode = androidx.compose.ui.graphics.BlendMode.Clear
             )
 
-            // Corner brackets
             val cornerLength = 40f
             val cornerStroke = Stroke(width = 5f)
             val accentColor = Color.White
 
-            // Top-left corner
             drawPath(
                 path = Path().apply {
                     moveTo(left, top + cornerLength)
@@ -601,7 +591,6 @@ private fun ScannerOverlay(
                 color = accentColor,
                 style = cornerStroke
             )
-            // Top-right corner
             drawPath(
                 path = Path().apply {
                     moveTo(left + viewfinderWidth - cornerLength, top)
@@ -612,7 +601,6 @@ private fun ScannerOverlay(
                 color = accentColor,
                 style = cornerStroke
             )
-            // Bottom-left corner
             drawPath(
                 path = Path().apply {
                     moveTo(left, top + viewfinderHeight - cornerLength)
@@ -623,7 +611,6 @@ private fun ScannerOverlay(
                 color = accentColor,
                 style = cornerStroke
             )
-            // Bottom-right corner
             drawPath(
                 path = Path().apply {
                     moveTo(left + viewfinderWidth - cornerLength, top + viewfinderHeight)
@@ -640,7 +627,6 @@ private fun ScannerOverlay(
                 style = cornerStroke
             )
 
-            // Animated scan line
             val scanLineY = top + (viewfinderHeight * scanLineProgress)
             val lineInset = 16f
             drawLine(
@@ -661,7 +647,6 @@ private fun ScannerOverlay(
             )
         }
 
-        // Instruction text above viewfinder
         Text(
             stringResource(R.string.point_camera_at_barcode),
             color = Color.White,
@@ -673,7 +658,6 @@ private fun ScannerOverlay(
                 .padding(top = 60.dp)
         )
 
-        // Manual input button at bottom
         Button(
             onClick = onManualEntry,
             modifier = Modifier

@@ -85,7 +85,6 @@ fun RecipeDetailsScreen(
         viewModel.loadRecipe(recipeId)
     }
 
-    // Check ownership and load similar recipes once recipe is loaded
     LaunchedEffect(uiState.item) {
         if (uiState.item != null) {
             viewModel.checkOwnership()
@@ -171,7 +170,6 @@ fun RecipeDetailsScreen(
                                 )
                             }
 
-                            // Info chips row (cook time + servings)
                             val hasInfo = recipe.cookTimeMinutes != null || recipe.servings != null
                             if (hasInfo) {
                                 Row(
@@ -216,12 +214,10 @@ fun RecipeDetailsScreen(
                                 }
                             }
 
-                            // Availability banner
                             recipe.availability?.let { availability ->
                                 AvailabilityBanner(availability)
                             }
 
-                            // Ingredients header
                             Text(
                                 text = stringResource(R.string.ingredients),
                                 color = CustomFrontendTheme.colors.defaultText,
@@ -269,7 +265,6 @@ fun RecipeDetailsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        // Availability dot
                                         ingredientAvail?.let { avail ->
                                             Box(
                                                 modifier = Modifier
@@ -294,7 +289,6 @@ fun RecipeDetailsScreen(
                                         )
                                     }
 
-                                    // Missing amount info
                                     ingredientAvail?.let { avail ->
                                         if (!avail.isAvailable) {
                                             Text(
@@ -315,7 +309,6 @@ fun RecipeDetailsScreen(
                             }
                         }
 
-                        // Nutrition section
                         recipe.nutrition?.let { nutrition ->
                             item(key = "nutrition_per_serving") {
                                 NutritionPerServingSection(nutrition)
@@ -325,7 +318,6 @@ fun RecipeDetailsScreen(
                             }
                         }
 
-                        // Similar recipes section
                         item(key = "similar_recipes") {
                             SimilarRecipesSection(
                                 similarRecipes = similarRecipes,
@@ -384,7 +376,6 @@ fun RecipeDetailsScreen(
         },
     )
 
-    // Use Recipe bottom sheet
     if (showUseRecipeSheet) {
         UseRecipeSheet(
             state = useRecipeState,
@@ -397,7 +388,6 @@ fun RecipeDetailsScreen(
         )
     }
 
-    // Handle success
     LaunchedEffect(useRecipeState.submitSuccess) {
         if (useRecipeState.submitSuccess) {
             com.dawid.frontend.global.views.snackbar.SnackbarManager.showMessage(
@@ -450,7 +440,6 @@ private fun NutritionPerServingSection(nutrition: NutritionInfo) {
 
     Spacer(modifier = Modifier.height(12.dp))
 
-    // Main macros row
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -489,7 +478,6 @@ private fun NutritionPerServingSection(nutrition: NutritionInfo) {
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    // Secondary macros row
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -521,7 +509,6 @@ private fun NutritionPerServingSection(nutrition: NutritionInfo) {
 
     Spacer(modifier = Modifier.height(12.dp))
 
-    // Health score badge
     HealthScoreBadge(
         grade = nutrition.healthGrade,
         score = nutrition.healthScore
@@ -579,7 +566,6 @@ private fun HealthScoreBadge(grade: String, score: Int) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Grade letter
         Box(
             modifier = Modifier
                 .size(44.dp)
@@ -641,7 +627,6 @@ private fun IngredientNutritionSection(ingredients: List<IngredientNutrition>) {
             .clip(RoundedCornerShape(12.dp))
             .background(CustomFrontendTheme.colors.itemCard)
     ) {
-        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -663,7 +648,6 @@ private fun IngredientNutritionSection(ingredients: List<IngredientNutrition>) {
             )
         }
 
-        // Collapsible content
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(),
@@ -890,7 +874,6 @@ private fun UseRecipeSheet(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Servings input
             OutlinedTextField(
                 value = state.servings,
                 onValueChange = onServingsChange,
@@ -911,7 +894,6 @@ private fun UseRecipeSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Meal type selector
             Text(
                 stringResource(R.string.select_meal_type),
                 color = CustomFrontendTheme.colors.defaultText,
@@ -943,7 +925,6 @@ private fun UseRecipeSheet(
                 }
             }
 
-            // Deduct from inventory toggle
             Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier
@@ -971,7 +952,6 @@ private fun UseRecipeSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Nutrition preview
             Text(
                 stringResource(R.string.nutrition_preview),
                 color = CustomFrontendTheme.colors.defaultText,
@@ -988,7 +968,6 @@ private fun UseRecipeSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Submit button
             Button(
                 onClick = onSubmit,
                 modifier = Modifier
@@ -1016,7 +995,6 @@ private fun UseRecipeSheet(
                 }
             }
 
-            // Error
             state.error?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(

@@ -11,7 +11,6 @@ class UserMacroGoalsSerializer(serializers.ModelSerializer):
         read_only_fields = ('user', 'id')
 
     def save(self, **kwargs):
-        # Pobieranie requesta z kontekstu
         request = self.context.get('request')
         user = get_user_from_request(request)
         kwargs['user'] = user

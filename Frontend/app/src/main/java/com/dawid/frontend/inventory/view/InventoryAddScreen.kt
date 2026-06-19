@@ -75,17 +75,14 @@ fun InventoryAddScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
 
-                // Nazwa magazynu
                 FormTextField(
                     value = uiState.name,
                     onValueChange = { viewModel.onNameChange(it) },
                     label = stringResource(R.string.warehouse_name),
                     placeholder = stringResource(R.string.warehouse_name_placeholder),
-                    // Przekazujemy błąd tylko jeśli pole jest puste i mamy error w stanie
                     errorMessage = if (uiState.error != null && uiState.name.isBlank()) uiState.error else null
                 )
 
-                // Opis
                 FormTextField(
                     value = uiState.description,
                     onValueChange = { viewModel.onDescriptionChange(it) },
@@ -95,7 +92,6 @@ fun InventoryAddScreen(
                     minHeight = 144
                 )
 
-                // Ikona magazynu
                 Row(
                     Modifier
                         .fillMaxWidth()

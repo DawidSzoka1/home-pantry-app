@@ -39,7 +39,6 @@ class AllergenFactory(DjangoModelFactory):
         model = Allergen
         django_get_or_create = ('code',)
 
-    # Używamy unikalnych kodów i nazw dla najczęstszych alergenów
     code = factory.Iterator(['gl', 'la', 'nu', 'pe', 'se', 'mu'])
     name = factory.Iterator([
         'Gluten', 'Laktoza', 'Orzechy', 'Orzeszki ziemne', 'Sezam', 'Gorczyca'
@@ -72,5 +71,4 @@ class ProductUnitConversionFactory(DjangoModelFactory):
 
     product = factory.SubFactory(ProductFactory)
     unit = factory.SubFactory(UnitFactory)
-    # Waga przeliczeniowa (np. 1 sztuka waży 250.00g)
     weight = factory.LazyFunction(lambda: random.uniform(10.0, 1000.0))

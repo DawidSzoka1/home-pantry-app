@@ -7,7 +7,6 @@ from products.models import Unit
 from .nutrition_service import calculate_recipe_nutrition
 
 
-# ============== RECIPE SERIALIZERS ==============
 
 class RecipeCategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -110,7 +109,6 @@ class IngredientSerializer(serializers.ModelSerializer):
         fields = ['id', 'amount', 'unit', 'unit_id', 'product', 'product_details']
 
 
-# ============== RECOMMENDATION SERIALIZERS ==============
 
 class UserRecipeInteractionSerializer(serializers.ModelSerializer):
     recipe_details = RecipeListSerializer(source='recipe', read_only=True)

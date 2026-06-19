@@ -67,10 +67,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             _loginState.value.copy(passwordVisible = !_loginState.value.passwordVisible)
     }
 
-    /**
-     * Validate form fields using FormValidator.
-     * @return true if all fields are valid
-     */
     private fun validateForm(): Boolean {
         val login = _loginState.value.login
         val password = _loginState.value.password
@@ -96,10 +92,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun processLogin() {
-        // Clear previous errors
         _loginState.value = _loginState.value.copy(error = null, loginError = null, passwordError = null)
 
-        // Validate form
         if (!validateForm()) {
             return
         }
@@ -125,9 +119,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /**
-     * Clear error state.
-     */
     fun clearError() {
         _loginState.value = _loginState.value.copy(error = null)
     }

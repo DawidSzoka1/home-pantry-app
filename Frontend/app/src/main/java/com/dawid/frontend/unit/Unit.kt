@@ -2,9 +2,6 @@ package com.dawid.frontend.unit
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Unit of measurement for ingredients.
- */
 data class Unit(
     val id: Int,
     val name: String,
@@ -13,9 +10,6 @@ data class Unit(
     val isBaseUnit: Boolean = false
 )
 
-/**
- * Product unit conversion - defines how much a unit weighs for a specific product.
- */
 data class ProductUnitConversion(
     val id: Int,
     val product: Int,
@@ -23,9 +17,6 @@ data class ProductUnitConversion(
     val weight: Double
 )
 
-/**
- * Default units available when product has no specific conversions.
- */
 object DefaultUnits {
     val GRAM = Unit(id = 1, name = "gram", abbreviation = "g", isBaseUnit = true)
     val KILOGRAM = Unit(id = 2, name = "kilogram", abbreviation = "kg", isBaseUnit = false)

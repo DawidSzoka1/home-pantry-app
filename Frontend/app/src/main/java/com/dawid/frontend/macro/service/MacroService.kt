@@ -16,12 +16,8 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-/**
- * Retrofit service for macro-related API endpoints.
- */
 interface MacroService {
 
-    // --- User Goals ---
 
     @GET("user-goals/")
     suspend fun getGoals(): Response<PaginatedResponse<UserMacroGoals>>
@@ -37,7 +33,6 @@ interface MacroService {
         @Body body: UserMacroGoalsRequest
     ): Response<UserMacroGoals>
 
-    // --- Daily Logs ---
 
     @GET("daily-logs/by-date/{date}/")
     suspend fun getDailyLogsByDate(
@@ -59,7 +54,6 @@ interface MacroService {
         @Body body: LogRecipeRequest
     ): Response<DataWrapper<List<DailyLog>>>
 
-    // --- Full Day Logs ---
 
     @GET("full-daily-log/day-log/{date}/")
     suspend fun getFullDayLogByDate(

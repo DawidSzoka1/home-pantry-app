@@ -12,10 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel for the Support feature.
- * Handles form submission, questions list, and question details.
- */
 class SupportViewModel : ViewModel() {
 
     lateinit var getString: ((Int) -> String)
@@ -25,7 +21,6 @@ class SupportViewModel : ViewModel() {
 
     private val api = ApiProvider.create<SupportService>()
 
-    // --- Form field updates ---
 
     fun onFirstNameChange(value: String) {
         _state.update { it.copy(firstName = value) }
@@ -55,9 +50,6 @@ class SupportViewModel : ViewModel() {
         _state.update { it.copy(sendSuccess = false) }
     }
 
-    /**
-     * Submit a new support question via POST /questions/.
-     */
     fun sendQuestion() {
         val s = _state.value
         if (s.firstName.isBlank() || s.lastName.isBlank() || s.email.isBlank() || s.message.isBlank()) {
@@ -99,9 +91,6 @@ class SupportViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Load all user questions via GET /questions/.
-     */
     fun loadQuestions() {
         viewModelScope.launch {
             _state.update { it.copy(isLoadingQuestions = true, error = null) }
@@ -120,9 +109,6 @@ class SupportViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Load a single question with answers via GET /questions/{id}/.
-     */
     fun loadQuestionDetail(questionId: Int) {
         viewModelScope.launch {
             _state.update { it.copy(isLoadingDetail = true, error = null, selectedQuestion = null) }

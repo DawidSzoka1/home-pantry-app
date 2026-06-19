@@ -4,11 +4,9 @@ import com.dawid.frontend.inventoryItem.controller.InventoryItem
 import com.dawid.frontend.recipe.Recipe
 
 data class IndexState(
-    // Recommendations
     val isLoadingRecommendations: Boolean = false,
     val recommendations: List<Recipe> = emptyList(),
 
-    // Today's macro
     val isLoadingMacro: Boolean = false,
     val hasGoals: Boolean = false,
     val calorieGoal: Int = 0,
@@ -20,7 +18,6 @@ data class IndexState(
     val fatConsumed: Int = 0,
     val carbConsumed: Int = 0,
 
-    // Expiring products
     val isLoadingExpiring: Boolean = false,
     val expiringItems: List<InventoryItem> = emptyList(),
     val expiringCount: Int = 0,

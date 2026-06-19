@@ -2,13 +2,6 @@ package com.dawid.frontend.global.apiTools
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Represents an error response from the backend API.
- *
- * @property errorCode The error code (e.g., "USERNAME_TAKEN", "INVALID_CREDENTIALS")
- * @property message The English error message from the server (not displayed to user)
- * @property httpCode The HTTP status code
- */
 data class ApiError(
     @SerializedName("error_code")
     val errorCode: String,

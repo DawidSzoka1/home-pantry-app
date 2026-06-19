@@ -56,7 +56,6 @@ fun InventoryItemAddScreen(
         viewModel.loadInventories()
     }
 
-    // Handle success
     LaunchedEffect(state.isSuccess) {
         if (state.isSuccess) {
             SnackbarManager.showMessage(context.getString(R.string.item_added_success))
@@ -78,7 +77,6 @@ fun InventoryItemAddScreen(
                     contentPadding = PaddingValues(top = 16.dp, bottom = 100.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    // Error banner
                     state.error?.let { errorMessage ->
                         item {
                             Row(
@@ -106,9 +104,7 @@ fun InventoryItemAddScreen(
                         }
                     }
 
-                    // Barcode section
                     if (state.productId != null && state.barcode.isNotEmpty()) {
-                        // Read-only barcode (product already linked from scanner)
                         item {
                             SectionCard {
                                 Row(
@@ -139,7 +135,6 @@ fun InventoryItemAddScreen(
                             }
                         }
                     } else if (state.productId == null) {
-                        // Editable barcode with lookup button
                         item {
                             SectionCard {
                                 Row(
@@ -192,11 +187,9 @@ fun InventoryItemAddScreen(
                         }
                     }
 
-                    // Product name
                     item {
                         SectionCard {
                             if (state.productId != null) {
-                                // Known product - show name as read-only info
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         Icons.Outlined.QrCode2,
@@ -220,7 +213,6 @@ fun InventoryItemAddScreen(
                                     }
                                 }
                             } else {
-                                // Manual product - editable name + brand
                                 SectionTitle(stringResource(R.string.product_name) + " *")
                                 Spacer(Modifier.height(8.dp))
                                 StyledTextField(
@@ -245,7 +237,6 @@ fun InventoryItemAddScreen(
                         }
                     }
 
-                    // Quantity & Unit
                     item {
                         SectionCard {
                             Row(
@@ -285,7 +276,6 @@ fun InventoryItemAddScreen(
                         }
                     }
 
-                    // Expiry date
                     item {
                         SectionCard {
                             Row(
@@ -314,7 +304,6 @@ fun InventoryItemAddScreen(
                         }
                     }
 
-                    // Inventory selector
                     item {
                         SectionCard {
                             Row(
@@ -342,7 +331,6 @@ fun InventoryItemAddScreen(
                         }
                     }
 
-                    // Macros (only for manual products)
                     if (state.productId == null) {
                         item {
                             SectionCard {
@@ -410,9 +398,6 @@ fun InventoryItemAddScreen(
     )
 }
 
-// ──────────────────────────────────────────────
-// Reusable components
-// ──────────────────────────────────────────────
 
 @Composable
 private fun SectionCard(content: @Composable ColumnScope.() -> Unit) {

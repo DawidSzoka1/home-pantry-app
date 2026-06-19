@@ -10,10 +10,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Singleton in-memory cache for the current user's profile.
- * Shared between AccountViewModel and MenuHeaderViewModel.
- */
 object UserProfileCache : Clearable {
 
     private val _profile = MutableStateFlow<UserProfile?>(null)
@@ -32,18 +28,11 @@ object UserProfileCache : Clearable {
         CacheManager.register(this)
     }
 
-    /**
-     * Load profile if not already loaded.
-     * Safe to call from multiple VMs concurrently — only one fetch runs.
-     */
     suspend fun loadIfNeeded(getString: suspend (Int) -> String) {
         if (isLoaded && _profile.value != null) return
         forceRefresh(getString)
     }
 
-    /**
-     * Force a refresh from the API.
-     */
     suspend fun forceRefresh(getString: suspend (Int) -> String) {
         mutex.withLock {
             if (isLoaded && _profile.value != null) return
@@ -66,10 +55,6 @@ object UserProfileCache : Clearable {
         }
     }
 
-    /**
-     * Update the cached profile directly after a successful save.
-     * Avoids an extra network call.
-     */
     fun updateCachedProfile(profile: UserProfile) {
         _profile.value = profile
         isLoaded = true

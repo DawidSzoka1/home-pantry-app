@@ -31,12 +31,11 @@ fun CalendarRangePicker(
     var startDate by remember { mutableStateOf(initialStart) }
     var endDate by remember { mutableStateOf(initialEnd) }
 
-// Stały rozmiar siatki 6 wierszy x 7 dni
     val totalRows = 6
     val totalCols = 7
     val daysInMonth = currentMonth.lengthOfMonth()
     val firstDayOfMonth = currentMonth.atDay(1)
-    val firstDayOfWeek = (firstDayOfMonth.dayOfWeek.value + 6) % 7// Monday = 1
+    val firstDayOfWeek = (firstDayOfMonth.dayOfWeek.value + 6) % 7
     val weekDays = listOf(
         stringResource(R.string.day_mon),
         stringResource(R.string.day_tue),
@@ -48,7 +47,6 @@ fun CalendarRangePicker(
     )
 
     Column(modifier = modifier.padding(8.dp)) {
-        // Nagłówek z możliwością wyboru miesiąca i roku
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -61,7 +59,6 @@ fun CalendarRangePicker(
                 )
             }
 
-            // Klikalny miesiąc/rok
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable {
 
             }) {
@@ -87,7 +84,6 @@ fun CalendarRangePicker(
 
         Spacer(Modifier.height(8.dp))
 
-        // Weekday labels
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             weekDays.forEach { day ->
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {

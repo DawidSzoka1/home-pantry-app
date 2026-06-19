@@ -84,7 +84,6 @@ fun InventoryItemDetailsScreen(
         productId.toIntOrNull()?.let { viewModel.loadProductDetails(it) }
     }
 
-    // Navigate back when last instance is deleted
     LaunchedEffect(state.deleteSuccessNoInstances) {
         if (state.deleteSuccessNoInstances) {
             viewModel.clearDeleteSuccessNoInstances()
@@ -92,14 +91,12 @@ fun InventoryItemDetailsScreen(
         }
     }
 
-    // Close use-product sheet on success
     LaunchedEffect(state.useProductSuccess) {
         if (state.useProductSuccess) {
             viewModel.dismissUseProduct()
         }
     }
 
-    // Delete confirmation dialog
     if (itemToDelete != null) {
         AlertDialog(
             onDismissRequest = { itemToDelete = null },
@@ -228,7 +225,6 @@ fun InventoryItemDetailsScreen(
         }
     )
 
-    // Use product bottom sheet
     if (state.showUseProductSheet) {
         UseProductSheet(
             state = state,
@@ -242,7 +238,6 @@ fun InventoryItemDetailsScreen(
     }
 }
 
-// ─── Product header with image gallery ───────────────────────────────────────
 
 @Composable
 private fun ProductHeader(product: ProductDto) {
@@ -295,7 +290,6 @@ private fun ProductHeader(product: ProductDto) {
                             )
                         }
                     )
-                    // Image type badge (bottom-left overlay)
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -313,7 +307,6 @@ private fun ProductHeader(product: ProductDto) {
                 }
             }
 
-            // Page indicator dots
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -375,7 +368,6 @@ private fun ProductHeader(product: ProductDto) {
     }
 }
 
-// ─── Product info rows ──────────────────────────────────────────────────────
 
 @Composable
 private fun ProductInfoSection(product: ProductDto) {
@@ -406,7 +398,6 @@ private fun ProductInfoSection(product: ProductDto) {
     }
 }
 
-// ─── Nutriments section ─────────────────────────────────────────────────────
 
 @Composable
 private fun NutrimentsSection(nutriments: NutrimentsDto?) {
@@ -421,7 +412,6 @@ private fun NutrimentsSection(nutriments: NutrimentsDto?) {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
     )
 
-    // Main macros row
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -453,7 +443,6 @@ private fun NutrimentsSection(nutriments: NutrimentsDto?) {
 
     Spacer(Modifier.height(8.dp))
 
-    // Secondary macros row
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -483,7 +472,6 @@ private fun NutrimentsSection(nutriments: NutrimentsDto?) {
         )
     }
 
-    // NutriScore and NOVA
     if (nutriments.nutriscoreGrade != null || nutriments.novaGroup != null) {
         Spacer(Modifier.height(8.dp))
         Row(
@@ -561,7 +549,6 @@ private fun NovaBadge(group: Int) {
     }
 }
 
-// ─── Allergens section ──────────────────────────────────────────────────────
 
 @Composable
 private fun AllergensSection(allergens: List<AllergenDto>?) {
@@ -633,7 +620,6 @@ private fun AllergensSection(allergens: List<AllergenDto>?) {
     }
 }
 
-// ─── Batches section (grouped by warehouse) ──────────────────────────────────
 
 @Composable
 private fun BatchesSection(
@@ -711,7 +697,6 @@ private fun WarehouseGroup(
             .clip(RoundedCornerShape(12.dp))
             .background(CustomFrontendTheme.colors.itemCard)
     ) {
-        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -752,7 +737,6 @@ private fun WarehouseGroup(
             )
         }
 
-        // Items
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
@@ -844,7 +828,6 @@ private fun BatchItem(item: InventoryItem, onDeleteClick: () -> Unit) {
     }
 }
 
-// ─── Conversions section ────────────────────────────────────────────────────
 
 @Composable
 private fun ConversionsSection(conversions: Map<String, Double>?) {
@@ -890,7 +873,6 @@ private fun ConversionsSection(conversions: Map<String, Double>?) {
     }
 }
 
-// ─── Shared components ──────────────────────────────────────────────────────
 
 @Composable
 fun DetailRow(icon: ImageVector, label: String, value: String) {
@@ -988,7 +970,6 @@ fun BottomActionBar(primaryColor: Color, darkBackground: Color, onUseClick: () -
     }
 }
 
-// ─── Utilities ───────────────────────────────────────────────────────────────
 
 private fun formatDateDisplay(dateStr: String): String {
     return try {
@@ -1008,7 +989,6 @@ private fun formatQuantity(qty: Double): String {
     }
 }
 
-// ─── Use Product Sheet ──────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1033,7 +1013,6 @@ private fun UseProductSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp)
         ) {
-            // Header
             Text(
                 text = state.product?.displayName ?: "",
                 color = CustomFrontendTheme.colors.defaultText,
@@ -1044,7 +1023,6 @@ private fun UseProductSheet(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Amount input
             OutlinedTextField(
                 value = state.useProductAmount,
                 onValueChange = onAmountChange,
@@ -1063,7 +1041,6 @@ private fun UseProductSheet(
                 )
             )
 
-            // Unit picker
             if (state.useProductAvailableUnits.size > 1) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -1095,7 +1072,6 @@ private fun UseProductSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Meal type selector
             Text(
                 stringResource(R.string.select_meal_type),
                 color = CustomFrontendTheme.colors.defaultText,
@@ -1127,7 +1103,6 @@ private fun UseProductSheet(
                 }
             }
 
-            // Inventory instance selector
             if (state.instances.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
@@ -1138,7 +1113,6 @@ private fun UseProductSheet(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // No deduction option
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1195,7 +1169,6 @@ private fun UseProductSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Nutrition preview
             Text(
                 stringResource(R.string.nutrition_preview),
                 color = CustomFrontendTheme.colors.defaultText,
@@ -1212,7 +1185,6 @@ private fun UseProductSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Submit button
             Button(
                 onClick = onSubmit,
                 modifier = Modifier
@@ -1240,7 +1212,6 @@ private fun UseProductSheet(
                 }
             }
 
-            // Error
             state.error?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(

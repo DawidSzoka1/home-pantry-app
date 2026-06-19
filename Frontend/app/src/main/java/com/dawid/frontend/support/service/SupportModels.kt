@@ -2,9 +2,6 @@ package com.dawid.frontend.support.service
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Answer from admin to a support question.
- */
 data class Answer(
     val id: Int,
     val question: Int,
@@ -16,9 +13,6 @@ data class Answer(
     val createdAt: String
 )
 
-/**
- * Support question created by a user.
- */
 data class Question(
     val id: Int? = null,
     val user: Int? = null,
@@ -37,9 +31,6 @@ data class Question(
     val answers: List<Answer>? = null
 )
 
-/**
- * Request body for creating a new support question.
- */
 data class QuestionRequest(
     @SerializedName("first_name")
     val firstName: String,
@@ -50,9 +41,6 @@ data class QuestionRequest(
     val message: String
 )
 
-/**
- * Support contact info from the backend.
- */
 data class SupportInfo(
     val id: Int,
     @SerializedName("contact_email")

@@ -37,20 +37,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import androidx.compose.runtime.snapshotFlow
 
-/**
- * Search bar with sort and filter buttons that show bottom sheets.
- *
- * @param modifier Modifier for the row
- * @param sortConfig Sort configuration with options
- * @param filterConfig Filter configuration with items
- * @param onSortChanged Called when sort option is selected
- * @param onFilterChanged Called when filter value changes
- * @param onClearFilters Called when filters are cleared
- * @param onSearch Called when search query changes (debounced)
- * @param showSearch Whether to show search field
- * @param showSort Whether to show sort button
- * @param showFilter Whether to show filter button
- */
 @OptIn(FlowPreview::class)
 @Composable
 fun SearchBarWithFilter(
@@ -69,7 +55,6 @@ fun SearchBarWithFilter(
     var showSortSheet by remember { mutableStateOf(false) }
     var showFilterSheet by remember { mutableStateOf(false) }
 
-    // Debounced search
     LaunchedEffect(searchQuery) {
         snapshotFlow { searchQuery }
             .debounce(400)
@@ -87,7 +72,6 @@ fun SearchBarWithFilter(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Search field
         if (showSearch) {
             OutlinedTextField(
                 value = searchQuery,
@@ -122,7 +106,6 @@ fun SearchBarWithFilter(
             )
         }
 
-        // Sort button
         if (showSort && sortConfig.options.isNotEmpty()) {
             val hasSortSelected = sortConfig.selectedKey.isNotBlank()
 
@@ -138,7 +121,6 @@ fun SearchBarWithFilter(
             }
         }
 
-        // Filter button with badge
         if (showFilter && filterConfig.items.isNotEmpty()) {
             val activeCount = filterConfig.activeCount
 
@@ -167,7 +149,6 @@ fun SearchBarWithFilter(
         }
     }
 
-    // Sort bottom sheet
     if (showSortSheet) {
         SortBottomSheet(
             sortConfig = sortConfig,
@@ -176,7 +157,6 @@ fun SearchBarWithFilter(
         )
     }
 
-    // Filter bottom sheet
     if (showFilterSheet) {
         FilterBottomSheet(
             filterConfig = filterConfig,
@@ -187,9 +167,6 @@ fun SearchBarWithFilter(
     }
 }
 
-/**
- * Simplified search bar without sort/filter (for backwards compatibility).
- */
 @OptIn(FlowPreview::class)
 @Composable
 fun SimpleSearchBar(

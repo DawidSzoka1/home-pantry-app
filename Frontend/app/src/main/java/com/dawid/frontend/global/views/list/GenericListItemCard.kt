@@ -25,20 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Generic list item card component for consistent styling across lists.
- *
- * @param id Unique identifier for the item
- * @param title Primary text to display
- * @param subtitle Secondary text to display (optional)
- * @param icon Icon to display on the left side
- * @param imageUrl Optional image URL for the ImageItemCard
- * @param onClick Callback when the card is clicked
- * @param trailingContent Optional custom trailing content (default: chevron icon)
- * @param subtitleContent Optional composable for custom subtitle layout
- * @param showDivider Whether to show a divider below the card
- * @param modifier Additional modifier for the card
- */
 @Composable
 fun GenericListItemCard(
     id: String,

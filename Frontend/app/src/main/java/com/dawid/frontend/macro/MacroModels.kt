@@ -2,10 +2,6 @@ package com.dawid.frontend.macro
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * User's macro goals.
- * Response from GET /user-goals/
- */
 data class UserMacroGoals(
     val id: Int? = null,
     val user: Int? = null,
@@ -33,9 +29,6 @@ data class UserMacroGoals(
     val cholesterolGoal: Int = 0
 )
 
-/**
- * Request body for creating/updating macro goals.
- */
 data class UserMacroGoalsRequest(
     @SerializedName("calorie_goal")
     val calorieGoal: Int?,
@@ -61,10 +54,6 @@ data class UserMacroGoalsRequest(
     val cholesterolGoal: Int? = null
 )
 
-/**
- * Product details nested in DailyLog response.
- * From ProductListSerializer: id, name, quantity, image, image_url
- */
 data class ProductDetails(
     val id: Int = 0,
     val name: String = "",
@@ -74,10 +63,6 @@ data class ProductDetails(
     val imageUrl: String? = null
 )
 
-/**
- * Single meal log entry.
- * Response from GET /daily-logs/
- */
 data class DailyLog(
     val id: Int? = null,
     val user: Int? = null,
@@ -118,9 +103,6 @@ data class DailyLog(
     val productDetails: ProductDetails? = null
 )
 
-/**
- * Request body for creating a daily log entry.
- */
 data class DailyLogRequest(
     val product: Int,
     @SerializedName("amount_consumed")
@@ -131,10 +113,6 @@ data class DailyLogRequest(
     val inventoryItemId: Int? = null
 )
 
-/**
- * Request body for logging a recipe as a meal.
- * Backend explodes recipe ingredients into individual DailyLog entries.
- */
 data class LogRecipeRequest(
     @SerializedName("recipe_id")
     val recipeId: Int,
@@ -146,10 +124,6 @@ data class LogRecipeRequest(
     val deductFromInventory: Boolean = true
 )
 
-/**
- * Full day summary with aggregated macro totals.
- * Response from GET /full-daily-log/
- */
 data class FullDayLog(
     val id: Int? = null,
     val user: Int? = null,
@@ -186,14 +160,8 @@ data class FullDayLog(
     val dailyLogs: List<DailyLog> = emptyList()
 )
 
-/**
- * Wrapper for custom endpoints that return {"data": ...}
- */
 data class DataWrapper<T>(val data: T)
 
-/**
- * Meal type enum matching backend choices.
- */
 enum class MealType(val value: String) {
     BREAKFAST("breakfast"),
     LUNCH("lunch"),

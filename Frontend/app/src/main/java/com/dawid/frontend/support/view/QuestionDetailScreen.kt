@@ -25,9 +25,6 @@ import com.dawid.frontend.support.controller.SupportViewModel
 import com.dawid.frontend.support.service.Answer
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Screen showing details of a single support question with its answers.
- */
 @Composable
 fun QuestionDetailScreen(
     questionId: Int,
@@ -67,7 +64,6 @@ fun QuestionDetailScreen(
                             .verticalScroll(scrollState)
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        // Status and type
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -78,7 +74,6 @@ fun QuestionDetailScreen(
 
                         Spacer(Modifier.height(12.dp))
 
-                        // Question message card
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -122,7 +117,6 @@ fun QuestionDetailScreen(
 
                         Spacer(Modifier.height(20.dp))
 
-                        // Answers section
                         if (!question.answers.isNullOrEmpty()) {
                             SectionTitle(stringResource(R.string.support_answers))
 
@@ -167,9 +161,6 @@ fun QuestionDetailScreen(
     )
 }
 
-/**
- * Card displaying an admin answer.
- */
 @Composable
 fun AnswerCard(answer: Answer) {
     Column(

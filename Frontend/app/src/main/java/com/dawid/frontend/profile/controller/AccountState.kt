@@ -2,9 +2,6 @@ package com.dawid.frontend.profile.controller
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * User profile data from GET /profile/
- */
 data class UserProfile(
     val id: Int? = null,
     val username: String = "",
@@ -24,9 +21,6 @@ data class UserProfile(
     val dateJoined: String? = null
 )
 
-/**
- * Request body for updating user profile via POST /profile/
- */
 data class UserProfileUpdateRequest(
     @SerializedName("first_name")
     val firstName: String?,
@@ -38,9 +32,6 @@ data class UserProfileUpdateRequest(
     val birthday: String?
 )
 
-/**
- * UI state for the Account screen.
- */
 data class AccountState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
@@ -49,13 +40,11 @@ data class AccountState(
     val error: String? = null,
     val saveSuccess: Boolean = false,
 
-    // Profile data (read-only)
     val username: String = "",
     val email: String = "",
     val imageUrl: String? = null,
     val dateJoined: String? = null,
 
-    // Editable fields
     val firstName: String = "",
     val lastName: String = "",
     val gender: String = "M",

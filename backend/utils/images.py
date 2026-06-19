@@ -21,22 +21,17 @@ def compress_image(image_file, max_size=None, quality=None):
     max_size = max_size or getattr(settings, 'IMAGE_MAX_SIZE', (800, 800))
     quality = quality or getattr(settings, 'IMAGE_QUALITY', 85)
 
-    # Open image
     img = Image.open(image_file)
 
-    # Convert RGBA to RGB (for JPEG compatibility)
     if img.mode in ('RGBA', 'P'):
         img = img.convert('RGB')
 
-    # Resize if larger than max_size
     img.thumbnail(max_size, Image.Resampling.LANCZOS)
 
-    # Save to buffer
     output = io.BytesIO()
     img.save(output, format='JPEG', quality=quality, optimize=True)
     output.seek(0)
 
-    # Generate unique filename
     filename = f"{uuid.uuid4().hex}.jpg"
 
     return InMemoryUploadedFile(

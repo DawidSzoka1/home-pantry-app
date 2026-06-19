@@ -30,9 +30,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.Response
 
-/**
- * State for inventory header (non-paginated data).
- */
 data class InventoryHeaderState(
     val inventory: Inventory? = null,
     val stats: InventoryStats? = null,
@@ -40,10 +37,6 @@ data class InventoryHeaderState(
     val error: String? = null
 )
 
-/**
- * ViewModel for inventory details screen.
- * Combines inventory header data with paginated inventory items list.
- */
 class InventoryDetailsViewModel(
     application: Application,
     savedStateHandle: SavedStateHandle
@@ -59,10 +52,6 @@ class InventoryDetailsViewModel(
 
     override val pageSize: Int = RequestConstants.PAGE_SIZE
 
-    /**
-     * Grouped state that merges inventory items by productId.
-     * Shows one card per product with total quantity and earliest expiry date.
-     */
     val groupedUiState: StateFlow<ListState<InventoryItem>> = _uiState.map { state ->
         val grouped = state.items
             .groupBy { it.product?.id ?: it.id }
@@ -125,9 +114,6 @@ class InventoryDetailsViewModel(
         )
     }
 
-    /**
-     * Load inventory header data (name, icon, description).
-     */
     private fun loadInventoryHeader() {
         viewModelScope.launch {
             _headerState.update { it.copy(isLoading = true, error = null) }
@@ -153,9 +139,6 @@ class InventoryDetailsViewModel(
         }
     }
 
-    /**
-     * Load inventory statistics.
-     */
     private fun loadInventoryStats() {
         viewModelScope.launch {
             handleApiResponse(
@@ -164,14 +147,11 @@ class InventoryDetailsViewModel(
                     _headerState.update { it.copy(stats = stats) }
                 },
                 getString = { getString(it) },
-                onError = { /* Stats are non-critical, silently ignore */ }
+                onError = {  }
             )
         }
     }
 
-    /**
-     * Refresh both header and items list.
-     */
     fun refreshAll() {
         loadInventoryHeader()
         loadInventoryStats()

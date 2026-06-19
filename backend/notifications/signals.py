@@ -49,7 +49,6 @@ def on_inventory_item_saved(sender, instance, **kwargs):
 
     product_name = instance.product.name if instance.product else None
 
-    # --- Low stock ---
     if (
         product_name
         and instance.quantity is not None
@@ -67,7 +66,6 @@ def on_inventory_item_saved(sender, instance, **kwargs):
             ),
         )
 
-    # --- Expiry ---
     if instance.expiration_date and product_name:
         days = (instance.expiration_date - date.today()).days
         if 0 <= days <= EXPIRY_WARNING_DAYS and not _already_notified_today(user, 'e', product_name[:40]):

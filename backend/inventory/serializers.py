@@ -71,7 +71,6 @@ class InventoryItemListSerializer(serializers.ModelSerializer):
         return ProductListSerializer(obj.product, many=False, context=self.context).data
 
 
-# ---- Lightweight inline serializers for InventoryLog ----
 
 class _LogProductSerializer(serializers.Serializer):
     id = serializers.IntegerField()
@@ -98,7 +97,6 @@ class _LogRecipeSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
-# ---- Inventory Stats serializers ----
 
 class _TopProductSerializer(serializers.Serializer):
     product_id = serializers.IntegerField()

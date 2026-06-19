@@ -174,7 +174,6 @@ fun AccountScreen(
                 ) {
                     Spacer(Modifier.height(20.dp))
 
-                    // Profile avatar
                     Box(
                         contentAlignment = Alignment.BottomEnd,
                         modifier = Modifier
@@ -292,7 +291,6 @@ fun AccountScreen(
                         enabled = state.isEditing
                     )
 
-                    // Gender selector
                     GenderSelector(
                         selectedGender = state.gender,
                         onGenderChange = { accountViewModel.onGenderChange(it) },

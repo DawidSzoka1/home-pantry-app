@@ -17,14 +17,13 @@ fun FormTextField(
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String = "",
-    errorMessage: String? = null, // Jeśli nie null, pole świeci na czerwono
+    errorMessage: String? = null,
     isError: Boolean = errorMessage != null,
     modifier: Modifier = Modifier,
     minHeight: Int = 56,
     singleLine: Boolean = true
 ) {
     Column(modifier = modifier) {
-        // 1. Etykieta (Label)
         Text(
             text = label,
             color = CustomFrontendTheme.colors.defaultText,
@@ -32,7 +31,6 @@ fun FormTextField(
         )
         Spacer(Modifier.height(8.dp))
 
-        // 2. Właściwe pole tekstowe
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,

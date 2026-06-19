@@ -14,27 +14,6 @@ import com.dawid.frontend.global.state.PaginatedUiState
 import com.dawid.frontend.global.views.errorMessages.ApiErrorBanner
 import com.dawid.frontend.global.views.screen.BaseScreen
 
-/**
- * Base screen for paginated lists with error handling and infinite scroll.
- *
- * @param state The paginated UI state
- * @param screenTitle Title shown in the toolbar
- * @param emptyTitle Title shown when list is empty
- * @param emptyDescription Description shown when list is empty
- * @param emptyButtonText Button text shown when list is empty
- * @param emptyIcon Icon shown when list is empty
- * @param cardCompose Composable for each item card
- * @param detailsScreen Screen to navigate to on item click
- * @param onLoadMore Called when more items should be loaded
- * @param onClearError Called to clear error state
- * @param onRetry Called to retry failed request
- * @param navController Navigation controller
- * @param onAddClick Called when add button is clicked
- * @param onSortClick Called when sort button is clicked
- * @param onFilterClick Called when filter button is clicked
- * @param onSearch Called when search query changes
- * @param itemKey Function to provide stable keys for items
- */
 @Composable
 inline fun <reified T> PaginatedListScreen(
     state: PaginatedUiState<T>,
@@ -68,26 +47,22 @@ inline fun <reified T> PaginatedListScreen(
         content = { modifier ->
             Box(modifier = modifier.fillMaxSize()) {
                 Column(verticalArrangement = Arrangement.Top) {
-                    // Error banner at top
                     ApiErrorBanner(
                         error = state.error,
                         onDismiss = onClearError,
                         onRetry = onRetry
                     )
 
-                    // Search bar
                     SearchBarWithFilter(
                         modifier = Modifier,
                         onSearch = onSearch,
                         sortConfig = state.sortConfig,
                         filterConfig = state.filterConfig,
-                        // Podpinamy callbacki
                         onSortChanged = onSortChanged,
                         onFilterChanged = onFilterChanged,
                         onClearFilters = onClearFilters
                     )
 
-                    // Content: Empty, Loading, or List
                     when {
                         state.isEmpty && !state.isLoading && state.error == null -> {
                             EmptyList(

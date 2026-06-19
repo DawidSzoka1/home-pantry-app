@@ -3,14 +3,6 @@ package com.dawid.frontend.global.apiTools
 import com.dawid.frontend.R
 import retrofit2.Response
 
-/**
- * Handles API response with automatic error mapping to localized strings.
- *
- * @param call The suspend function that makes the API call
- * @param onSuccess Called with the response data on success
- * @param getString Function to get localized string from resource ID
- * @param onError Called with localized error message on failure
- */
 suspend fun <T> handleApiResponse(
     call: suspend () -> Response<T>,
     onSuccess: suspend (T) -> Unit,
@@ -37,15 +29,6 @@ suspend fun <T> handleApiResponse(
     }
 }
 
-/**
- * Extended version with 404 (Not Found) handling.
- *
- * @param call The suspend function that makes the API call
- * @param onSuccess Called with the response data on success
- * @param getString Function to get localized string from resource ID
- * @param onError Called with localized error message on failure
- * @param onNotFound Called when the resource is not found (HTTP 404)
- */
 suspend fun <T> handleApiResponse(
     call: suspend () -> Response<T>,
     onSuccess: suspend (T) -> Unit,
@@ -78,14 +61,6 @@ suspend fun <T> handleApiResponse(
     }
 }
 
-/**
- * Extended version with full ApiError access for custom handling.
- *
- * @param call The suspend function that makes the API call
- * @param onSuccess Called with the response data on success
- * @param getString Function to get localized string from resource ID
- * @param onError Called with ApiError for custom error handling
- */
 suspend fun <T> handleApiResponseWithError(
     call: suspend () -> Response<T>,
     onSuccess: suspend (T) -> Unit,

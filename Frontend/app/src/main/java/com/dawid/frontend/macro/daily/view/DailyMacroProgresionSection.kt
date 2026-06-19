@@ -51,7 +51,6 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 fun DailyMacroProgressionSection(dailyMacroUiState: DailyMacroState) {
     var extendedExpanded by remember { mutableStateOf(false) }
 
-    // Main macros row (Protein, Fat, Carbs) with circular progress
     Card(
         colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
         shape = RoundedCornerShape(12.dp),
@@ -86,7 +85,6 @@ fun DailyMacroProgressionSection(dailyMacroUiState: DailyMacroState) {
 
     Spacer(modifier = Modifier.height(12.dp))
 
-    // Extended nutrients - collapsible
     Card(
         colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
         shape = RoundedCornerShape(12.dp),
@@ -173,13 +171,11 @@ fun DailyMacroProgressionSection(dailyMacroUiState: DailyMacroState) {
 
     Spacer(modifier = Modifier.height(12.dp))
 
-    // NutriScore badge
     dailyMacroUiState.avgNutriscore?.let { grade ->
         NutriScoreBadge(grade = grade)
         Spacer(modifier = Modifier.height(12.dp))
     }
 
-    // NOVA Group badge
     dailyMacroUiState.avgNovaGroup?.let { nova ->
         NovaGroupBadge(value = nova)
         Spacer(modifier = Modifier.height(4.dp))

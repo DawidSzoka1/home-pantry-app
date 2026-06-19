@@ -24,9 +24,6 @@ import androidx.compose.ui.unit.sp
 import com.dawid.frontend.R
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * List view showing averaged macro summary from API data.
- */
 @Composable
 fun ListChart(
     avgCalories: Int,
@@ -38,7 +35,6 @@ fun ListChart(
     fatGoal: Int,
     carbGoal: Int
 ) {
-    // Two big summary cards
     Row(
         Modifier
             .fillMaxWidth()
@@ -59,7 +55,6 @@ fun ListChart(
 
     Spacer(Modifier.height(16.dp))
 
-    // Macro detail cards
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween

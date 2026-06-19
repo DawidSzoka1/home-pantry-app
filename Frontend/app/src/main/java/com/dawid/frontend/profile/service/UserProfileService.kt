@@ -11,28 +11,16 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 
-/**
- * Retrofit service for user profile endpoints.
- */
 interface UserProfileService {
 
-    /**
-     * Get the authenticated user's profile data.
-     */
     @GET("profile/")
     suspend fun getProfile(): Response<UserProfile>
 
-    /**
-     * Update the authenticated user's profile data.
-     */
     @POST("profile/")
     suspend fun updateProfile(
         @Body body: UserProfileUpdateRequest
     ): Response<UserProfile>
 
-    /**
-     * Upload profile image via multipart form data.
-     */
     @Multipart
     @POST("profile/")
     suspend fun uploadProfileImage(

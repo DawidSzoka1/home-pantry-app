@@ -36,13 +36,11 @@ class AddMealViewModel : ViewModel() {
     private val inventoryItemService = ApiProvider.create<InventoryItemService>()
 
 
-    // --- Tab ---
 
     fun selectTab(tab: AddMealTab) {
         _state.update { it.copy(activeTab = tab) }
     }
 
-    // --- Initial Data Loading ---
 
     fun loadInitialData() {
         viewModelScope.launch {
@@ -61,7 +59,6 @@ class AddMealViewModel : ViewModel() {
             onSuccess = { response ->
                 val items = response.results.filter { it.product != null }
 
-                // Group by product (same logic as InventoryItemViewModel)
                 val grouped = items
                     .groupBy { it.product!!.id }
                     .map { (_, inventoryItems) ->
@@ -76,7 +73,6 @@ class AddMealViewModel : ViewModel() {
                         )
                     }
 
-                // Build map: productId -> list of all inventory instances (for deduction selection)
                 val instanceMap = items
                     .groupBy { it.product!!.id }
 
@@ -114,7 +110,6 @@ class AddMealViewModel : ViewModel() {
         )
     }
 
-    // --- Product Search (local filter on grouped inventory items) ---
 
     private var productSearchJob: Job? = null
 
@@ -136,7 +131,6 @@ class AddMealViewModel : ViewModel() {
         _state.update { it.copy(filteredInventoryItems = localFiltered) }
     }
 
-    // --- Recipe Search (local filter only) ---
 
     fun onRecipeSearchChanged(query: String) {
         _state.update { it.copy(recipeSearchQuery = query) }
@@ -153,13 +147,11 @@ class AddMealViewModel : ViewModel() {
         _state.update { it.copy(filteredRecipes = filtered) }
     }
 
-    // --- Selection ---
 
     fun selectProduct(product: ProductDto) {
         val nut = product.nutriments
         val preloadedInstances = _state.value.inventoryProductMap[product.id]
 
-        // Build available units: always include "g" + conversions from product + portion
         val units = buildMap {
             put("g", 1.0)
             product.conversions?.forEach { (name, gramsPerUnit) ->
@@ -172,7 +164,6 @@ class AddMealViewModel : ViewModel() {
             }
         }
 
-        // Default to 1 portion if serving size available, otherwise 100g
         val hasServing = product.servingSize != null && product.servingSize > 0
         val defaultAmount = if (hasServing) "1" else "100"
         val defaultUnit = if (hasServing) units.keys.first { it.startsWith("porcja") } else "g"
@@ -280,7 +271,6 @@ class AddMealViewModel : ViewModel() {
         }
     }
 
-    // --- Barcode ---
 
     fun onBarcodeDetected(barcode: String) {
         if (_state.value.scanLocked || _state.value.isScanningLookup) return
@@ -314,7 +304,6 @@ class AddMealViewModel : ViewModel() {
         _state.update { it.copy(scannedProduct = null, scannerError = null, isScanningLookup = false, scanLocked = false) }
     }
 
-    // --- Confirmation ---
 
     fun updateAmount(amount: String) {
         _state.update { it.copy(amount = amount) }
@@ -399,7 +388,6 @@ class AddMealViewModel : ViewModel() {
         }
     }
 
-    // --- Submit ---
 
     fun submitMeal() {
         val s = _state.value
@@ -410,7 +398,6 @@ class AddMealViewModel : ViewModel() {
 
             when (val sel = s.selection) {
                 is MealSelection.ProductSelection -> {
-                    // Convert to grams using the selected unit
                     val gramsPerUnit = s.availableUnits[s.selectedUnit] ?: 1.0
                     val amountInGrams = amountVal * gramsPerUnit
                     handleApiResponse(

@@ -14,17 +14,12 @@ import environ
 from pathlib import Path
 
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-gkfhczpgid=&tzt-bkb96k473$piiln@hk3wjniq%)5xt1@-16'
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 ENF_FILE = os.path.join(BASE_DIR.parent / "dev-docker.env")
 env = environ.Env()
@@ -34,7 +29,6 @@ ALLOWED_HOSTS = ['*']
 DECIMAL_PLACES = 5
 MAX_DIGITS = 12
 
-# Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -112,8 +106,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'backend.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
     'default': {
@@ -127,8 +119,6 @@ DATABASES = {
 }
 
 
-# Password validation
-# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -146,8 +136,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
 
@@ -158,21 +146,16 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
 
-# Media files (user uploads)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Image compression settings
-IMAGE_MAX_SIZE = (800, 800)  # Max dimensions for uploaded images
-IMAGE_QUALITY = 85  # JPEG quality (1-100)
-IMAGE_THUMBNAIL_SIZE = (200, 200)  # Thumbnail dimensions
+IMAGE_MAX_SIZE = (800, 800)
+IMAGE_QUALITY = 85
+IMAGE_THUMBNAIL_SIZE = (200, 200)
 
-# Email configuration
 EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
 EMAIL_HOST = env('EMAIL_HOST', default='localhost')
 EMAIL_PORT = env.int('EMAIL_PORT', default=587)
@@ -181,13 +164,9 @@ EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@homepantry.app')
 
-# Frontend deep link base URL
 FRONTEND_URL = env('FRONTEND_URL', default='homepantry://')
 
-# Password reset token expiry (minutes)
 PASSWORD_RESET_TOKEN_EXPIRY = 15
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

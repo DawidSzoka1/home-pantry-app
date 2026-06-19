@@ -9,6 +9,7 @@ Użycie:
   python manage.py seed --skip-keycloak   # utwórz użytkownika bez Keycloak
   python manage.py seed --username demo --password Demo123!
 """
+
 from datetime import date, timedelta
 from decimal import Decimal
 import random
@@ -24,199 +25,427 @@ from products.models import Allergen, Unit, Product, Nutriments, ProductUnitConv
 from products.services import ProductService
 from macros.models import UserMacroGoals, FullDayLog, DailyLog
 from recipe.models import (
-    Recipe, RecipeCategory, RecipeTag, Ingredient, IngredientRecipe,
-    UserRecipeInteraction, UserProductPreference,
-    UserCategoryPreference, UserTagPreference,
-    UserAllergenPreference, UserDietaryProfile,
+    Recipe,
+    RecipeCategory,
+    RecipeTag,
+    Ingredient,
+    IngredientRecipe,
+    UserRecipeInteraction,
+    UserProductPreference,
+    UserCategoryPreference,
+    UserTagPreference,
+    UserAllergenPreference,
+    UserDietaryProfile,
 )
 from notifications.models import Notification
 from support.models import Question, Answer
 
 User = get_user_model()
 
-SEED_USERNAME = "demo"
-SEED_EMAIL = "demo@example.com"
+SEED_USERNAME = "demo123"
+SEED_EMAIL = "demo123@example.com"
 SEED_PASSWORD = "Demo123!"
 
-# ---------------------------------------------------------------------------
-# OFF barcodes – popularne europejskie produkty z dobrym pokryciem w OFF
-# ---------------------------------------------------------------------------
 OFF_BARCODES = [
-    "3017620422003",  # Nutella 400 g
-    "5449000000996",  # Coca-Cola Classic 330 ml
-    "7622210449283",  # Milka Alpine Milk 100 g
-    "8000500310427",  # Ferrero Rocher 200 g
-    "5010677013004",  # Kellogg's Corn Flakes 750 g
-    "8001250131003",  # Barilla Spaghetti n.5 500 g
-    "3045320094084",  # Président Beurre doux 250 g
-    "0070038643890",  # Philadelphia Original 200 g
-    "5000168090706",  # Heinz Tomato Ketchup 570 g
-    "4009900531399",  # Kinder Bueno 43 g
-    "8001250138408",  # Barilla Penne Rigate 500 g
-    "3228857002329",  # Danone Activia Nature 4x125 g
-    "3574660001501",  # Bonduelle Mais Très Fin 285 g
-    "5010029015087",  # Quaker Oats 1 kg
-    "4056489003817",  # some Lidl product
-    "5000054012355",  # Fanta Orange 330 ml
-    "3046920028651",  # Kinder Surprise
-    "8076809513418",  # Panzani Fusilli 500 g
-    "3274080005003",  # Activia drink
-    "7613034626844",  # Nestlé product
+    "3017620422003",
+    "5449000000996",
+    "7622210449283",
+    "8000500310427",
+    "5010677013004",
+    "8001250131003",
+    "3045320094084",
+    "0070038643890",
+    "5000168090706",
+    "4009900531399",
+    "8001250138408",
+    "3228857002329",
+    "3574660001501",
+    "5010029015087",
+    "4056489003817",
+    "5000054012355",
+    "3046920028651",
+    "8076809513418",
+    "3274080005003",
+    "7613034626844",
 ]
 
-# ---------------------------------------------------------------------------
-# Hardcoded fallback – używany dla składników przepisów (zawsze tworzone)
-# ---------------------------------------------------------------------------
 FALLBACK_PRODUCTS = [
     {
-        "name": "Mleko 3.2%", "brand": "Mlekovita", "quantity": "1 l",
-        "nutriments": {"calories": 64, "protein": 3.2, "fat": 3.2, "carbohydrates": 4.7,
-                       "sugar": 4.7, "saturated_fat": 2.0, "fiber": 0, "salt": 0.1,
-                       "nutriscore_grade": "b", "nova_group": 1},
-        "conversions": {"szt": 1000, "op": 1000, "szkl": 250, "łyżka": 15, "łyżeczka": 5, "l": 1000},
+        "name": "Mleko 3.2%",
+        "brand": "Mlekovita",
+        "quantity": "1 l",
+        "nutriments": {
+            "calories": 64,
+            "protein": 3.2,
+            "fat": 3.2,
+            "carbohydrates": 4.7,
+            "sugar": 4.7,
+            "saturated_fat": 2.0,
+            "fiber": 0,
+            "salt": 0.1,
+            "nutriscore_grade": "b",
+            "nova_group": 1,
+        },
+        "conversions": {
+            "szt": 1000,
+            "op": 1000,
+            "szkl": 250,
+            "łyżka": 15,
+            "łyżeczka": 5,
+            "l": 1000,
+        },
     },
     {
-        "name": "Jajka", "brand": "Ferma", "quantity": "10 szt",
-        "nutriments": {"calories": 155, "protein": 13, "fat": 11, "carbohydrates": 1.1,
-                       "sugar": 1.1, "saturated_fat": 3.3, "fiber": 0, "salt": 0.35,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Jajka",
+        "brand": "Ferma",
+        "quantity": "10 szt",
+        "nutriments": {
+            "calories": 155,
+            "protein": 13,
+            "fat": 11,
+            "carbohydrates": 1.1,
+            "sugar": 1.1,
+            "saturated_fat": 3.3,
+            "fiber": 0,
+            "salt": 0.35,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 60, "op": 600},
     },
     {
-        "name": "Masło", "brand": "Łaciate", "quantity": "200 g",
-        "nutriments": {"calories": 735, "protein": 0.5, "fat": 82, "carbohydrates": 0.6,
-                       "sugar": 0.6, "saturated_fat": 52, "fiber": 0, "salt": 0.03,
-                       "nutriscore_grade": "e", "nova_group": 2},
+        "name": "Masło",
+        "brand": "Łaciate",
+        "quantity": "200 g",
+        "nutriments": {
+            "calories": 735,
+            "protein": 0.5,
+            "fat": 82,
+            "carbohydrates": 0.6,
+            "sugar": 0.6,
+            "saturated_fat": 52,
+            "fiber": 0,
+            "salt": 0.03,
+            "nutriscore_grade": "e",
+            "nova_group": 2,
+        },
         "conversions": {"szt": 200, "op": 200, "łyżka": 15, "łyżeczka": 5},
     },
     {
-        "name": "Makaron penne", "brand": "Lubella", "quantity": "500 g",
-        "nutriments": {"calories": 355, "protein": 12, "fat": 1.5, "carbohydrates": 72,
-                       "sugar": 3.0, "saturated_fat": 0.3, "fiber": 3.0, "salt": 0.01,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Makaron penne",
+        "brand": "Lubella",
+        "quantity": "500 g",
+        "nutriments": {
+            "calories": 355,
+            "protein": 12,
+            "fat": 1.5,
+            "carbohydrates": 72,
+            "sugar": 3.0,
+            "saturated_fat": 0.3,
+            "fiber": 3.0,
+            "salt": 0.01,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"op": 500, "szkl": 100},
     },
     {
-        "name": "Pierś z kurczaka", "brand": "Indykpol", "quantity": "500 g",
-        "nutriments": {"calories": 110, "protein": 23, "fat": 1.2, "carbohydrates": 0,
-                       "sugar": 0, "saturated_fat": 0.3, "fiber": 0, "salt": 0.1,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Pierś z kurczaka",
+        "brand": "Indykpol",
+        "quantity": "500 g",
+        "nutriments": {
+            "calories": 110,
+            "protein": 23,
+            "fat": 1.2,
+            "carbohydrates": 0,
+            "sugar": 0,
+            "saturated_fat": 0.3,
+            "fiber": 0,
+            "salt": 0.1,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 200, "op": 500},
     },
     {
-        "name": "Ryż biały", "brand": "Kupiec", "quantity": "1 kg",
-        "nutriments": {"calories": 350, "protein": 7.0, "fat": 0.6, "carbohydrates": 78,
-                       "sugar": 0.1, "saturated_fat": 0.2, "fiber": 1.3, "salt": 0.01,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Ryż biały",
+        "brand": "Kupiec",
+        "quantity": "1 kg",
+        "nutriments": {
+            "calories": 350,
+            "protein": 7.0,
+            "fat": 0.6,
+            "carbohydrates": 78,
+            "sugar": 0.1,
+            "saturated_fat": 0.2,
+            "fiber": 1.3,
+            "salt": 0.01,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"op": 1000, "szkl": 180, "łyżka": 15},
     },
     {
-        "name": "Passata pomidorowa", "brand": "Mutti", "quantity": "700 g",
-        "nutriments": {"calories": 26, "protein": 1.2, "fat": 0.1, "carbohydrates": 4.5,
-                       "sugar": 4.0, "saturated_fat": 0, "fiber": 1.0, "salt": 0.3,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Passata pomidorowa",
+        "brand": "Mutti",
+        "quantity": "700 g",
+        "nutriments": {
+            "calories": 26,
+            "protein": 1.2,
+            "fat": 0.1,
+            "carbohydrates": 4.5,
+            "sugar": 4.0,
+            "saturated_fat": 0,
+            "fiber": 1.0,
+            "salt": 0.3,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 700, "op": 700, "szkl": 250, "łyżka": 15},
     },
     {
-        "name": "Cebula", "brand": "Polski Ogród", "quantity": "1 kg",
-        "nutriments": {"calories": 40, "protein": 1.1, "fat": 0.1, "carbohydrates": 9.3,
-                       "sugar": 4.2, "saturated_fat": 0, "fiber": 1.7, "salt": 0.01,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Cebula",
+        "brand": "Polski Ogród",
+        "quantity": "1 kg",
+        "nutriments": {
+            "calories": 40,
+            "protein": 1.1,
+            "fat": 0.1,
+            "carbohydrates": 9.3,
+            "sugar": 4.2,
+            "saturated_fat": 0,
+            "fiber": 1.7,
+            "salt": 0.01,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 110},
     },
     {
-        "name": "Czosnek", "brand": "Polski Ogród", "quantity": "1 szt",
-        "nutriments": {"calories": 149, "protein": 6.4, "fat": 0.5, "carbohydrates": 33,
-                       "sugar": 1.0, "saturated_fat": 0.1, "fiber": 2.1, "salt": 0.02,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Czosnek",
+        "brand": "Polski Ogród",
+        "quantity": "1 szt",
+        "nutriments": {
+            "calories": 149,
+            "protein": 6.4,
+            "fat": 0.5,
+            "carbohydrates": 33,
+            "sugar": 1.0,
+            "saturated_fat": 0.1,
+            "fiber": 2.1,
+            "salt": 0.02,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 40, "łyżeczka": 3},
     },
     {
-        "name": "Oliwa z oliwek", "brand": "Bertolli", "quantity": "500 ml",
-        "nutriments": {"calories": 884, "protein": 0, "fat": 100, "carbohydrates": 0,
-                       "sugar": 0, "saturated_fat": 14, "fiber": 0, "salt": 0,
-                       "nutriscore_grade": "c", "nova_group": 2},
+        "name": "Oliwa z oliwek",
+        "brand": "Bertolli",
+        "quantity": "500 ml",
+        "nutriments": {
+            "calories": 884,
+            "protein": 0,
+            "fat": 100,
+            "carbohydrates": 0,
+            "sugar": 0,
+            "saturated_fat": 14,
+            "fiber": 0,
+            "salt": 0,
+            "nutriscore_grade": "c",
+            "nova_group": 2,
+        },
         "conversions": {"op": 500, "łyżka": 14, "łyżeczka": 5, "l": 920},
     },
     {
-        "name": "Ser żółty Gouda", "brand": "Hochland", "quantity": "300 g",
-        "nutriments": {"calories": 356, "protein": 25, "fat": 27, "carbohydrates": 2.0,
-                       "sugar": 0, "saturated_fat": 17, "fiber": 0, "salt": 2.0,
-                       "nutriscore_grade": "d", "nova_group": 3},
+        "name": "Ser żółty Gouda",
+        "brand": "Hochland",
+        "quantity": "300 g",
+        "nutriments": {
+            "calories": 356,
+            "protein": 25,
+            "fat": 27,
+            "carbohydrates": 2.0,
+            "sugar": 0,
+            "saturated_fat": 17,
+            "fiber": 0,
+            "salt": 2.0,
+            "nutriscore_grade": "d",
+            "nova_group": 3,
+        },
         "conversions": {"szt": 300, "op": 300, "plaster": 20},
     },
     {
-        "name": "Śmietana 18%", "brand": "Łaciate", "quantity": "200 ml",
-        "nutriments": {"calories": 182, "protein": 2.6, "fat": 18, "carbohydrates": 3.4,
-                       "sugar": 3.4, "saturated_fat": 11, "fiber": 0, "salt": 0.08,
-                       "nutriscore_grade": "c", "nova_group": 2},
+        "name": "Śmietana 18%",
+        "brand": "Łaciate",
+        "quantity": "200 ml",
+        "nutriments": {
+            "calories": 182,
+            "protein": 2.6,
+            "fat": 18,
+            "carbohydrates": 3.4,
+            "sugar": 3.4,
+            "saturated_fat": 11,
+            "fiber": 0,
+            "salt": 0.08,
+            "nutriscore_grade": "c",
+            "nova_group": 2,
+        },
         "conversions": {"szt": 200, "op": 200, "szkl": 200, "łyżka": 15},
     },
     {
-        "name": "Mąka pszenna", "brand": "Polskapol", "quantity": "1 kg",
-        "nutriments": {"calories": 340, "protein": 10, "fat": 1.0, "carbohydrates": 72,
-                       "sugar": 0.3, "saturated_fat": 0.2, "fiber": 2.7, "salt": 0.01,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Mąka pszenna",
+        "brand": "Polskapol",
+        "quantity": "1 kg",
+        "nutriments": {
+            "calories": 340,
+            "protein": 10,
+            "fat": 1.0,
+            "carbohydrates": 72,
+            "sugar": 0.3,
+            "saturated_fat": 0.2,
+            "fiber": 2.7,
+            "salt": 0.01,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"op": 1000, "szkl": 130, "łyżka": 10, "łyżeczka": 3},
     },
     {
-        "name": "Płatki owsiane", "brand": "Melvit", "quantity": "500 g",
-        "nutriments": {"calories": 375, "protein": 13, "fat": 6.5, "carbohydrates": 60,
-                       "sugar": 1.0, "saturated_fat": 1.1, "fiber": 10, "salt": 0.01,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Płatki owsiane",
+        "brand": "Melvit",
+        "quantity": "500 g",
+        "nutriments": {
+            "calories": 375,
+            "protein": 13,
+            "fat": 6.5,
+            "carbohydrates": 60,
+            "sugar": 1.0,
+            "saturated_fat": 1.1,
+            "fiber": 10,
+            "salt": 0.01,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"op": 500, "szkl": 90, "łyżka": 10},
     },
     {
-        "name": "Jogurt Naturalny", "brand": "Zott", "quantity": "400 g",
-        "nutriments": {"calories": 61, "protein": 4.0, "fat": 3.2, "carbohydrates": 4.5,
-                       "sugar": 4.5, "saturated_fat": 2.1, "fiber": 0, "salt": 0.13,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Jogurt Naturalny",
+        "brand": "Zott",
+        "quantity": "400 g",
+        "nutriments": {
+            "calories": 61,
+            "protein": 4.0,
+            "fat": 3.2,
+            "carbohydrates": 4.5,
+            "sugar": 4.5,
+            "saturated_fat": 2.1,
+            "fiber": 0,
+            "salt": 0.13,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 400, "op": 400, "szkl": 200, "łyżka": 15},
     },
     {
-        "name": "Banan", "brand": "Chiquita", "quantity": "1 szt",
-        "nutriments": {"calories": 89, "protein": 1.1, "fat": 0.3, "carbohydrates": 23,
-                       "sugar": 12, "saturated_fat": 0.1, "fiber": 2.6, "salt": 0,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Banan",
+        "brand": "Chiquita",
+        "quantity": "1 szt",
+        "nutriments": {
+            "calories": 89,
+            "protein": 1.1,
+            "fat": 0.3,
+            "carbohydrates": 23,
+            "sugar": 12,
+            "saturated_fat": 0.1,
+            "fiber": 2.6,
+            "salt": 0,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 120},
     },
     {
-        "name": "Pomidory", "brand": "Biedronka", "quantity": "1 kg",
-        "nutriments": {"calories": 18, "protein": 0.9, "fat": 0.2, "carbohydrates": 3.9,
-                       "sugar": 2.6, "saturated_fat": 0, "fiber": 1.2, "salt": 0.01,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Pomidory",
+        "brand": "Biedronka",
+        "quantity": "1 kg",
+        "nutriments": {
+            "calories": 18,
+            "protein": 0.9,
+            "fat": 0.2,
+            "carbohydrates": 3.9,
+            "sugar": 2.6,
+            "saturated_fat": 0,
+            "fiber": 1.2,
+            "salt": 0.01,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 150},
     },
     {
-        "name": "Ziemniaki", "brand": "Polski Ogród", "quantity": "2 kg",
-        "nutriments": {"calories": 77, "protein": 2.0, "fat": 0.1, "carbohydrates": 17,
-                       "sugar": 0.8, "saturated_fat": 0, "fiber": 2.2, "salt": 0.01,
-                       "nutriscore_grade": "a", "nova_group": 1},
+        "name": "Ziemniaki",
+        "brand": "Polski Ogród",
+        "quantity": "2 kg",
+        "nutriments": {
+            "calories": 77,
+            "protein": 2.0,
+            "fat": 0.1,
+            "carbohydrates": 17,
+            "sugar": 0.8,
+            "saturated_fat": 0,
+            "fiber": 2.2,
+            "salt": 0.01,
+            "nutriscore_grade": "a",
+            "nova_group": 1,
+        },
         "conversions": {"szt": 130, "op": 2000},
     },
     {
-        "name": "Szynka parmeńska", "brand": "Krakus", "quantity": "100 g",
-        "nutriments": {"calories": 195, "protein": 26, "fat": 10, "carbohydrates": 0.5,
-                       "sugar": 0, "saturated_fat": 3.5, "fiber": 0, "salt": 5.5,
-                       "nutriscore_grade": "d", "nova_group": 3},
+        "name": "Szynka parmeńska",
+        "brand": "Krakus",
+        "quantity": "100 g",
+        "nutriments": {
+            "calories": 195,
+            "protein": 26,
+            "fat": 10,
+            "carbohydrates": 0.5,
+            "sugar": 0,
+            "saturated_fat": 3.5,
+            "fiber": 0,
+            "salt": 5.5,
+            "nutriscore_grade": "d",
+            "nova_group": 3,
+        },
         "conversions": {"op": 100, "plaster": 15},
     },
     {
-        "name": "Chleb żytni", "brand": "Putka", "quantity": "500 g",
-        "nutriments": {"calories": 250, "protein": 8.5, "fat": 1.2, "carbohydrates": 49,
-                       "sugar": 3.0, "saturated_fat": 0.2, "fiber": 6.0, "salt": 1.2,
-                       "nutriscore_grade": "a", "nova_group": 2},
+        "name": "Chleb żytni",
+        "brand": "Putka",
+        "quantity": "500 g",
+        "nutriments": {
+            "calories": 250,
+            "protein": 8.5,
+            "fat": 1.2,
+            "carbohydrates": 49,
+            "sugar": 3.0,
+            "saturated_fat": 0.2,
+            "fiber": 6.0,
+            "salt": 1.2,
+            "nutriscore_grade": "a",
+            "nova_group": 2,
+        },
         "conversions": {"szt": 500, "op": 500, "plaster": 30},
     },
 ]
 
-# ---------------------------------------------------------------------------
-# Przepisy (zawsze używają produktów z FALLBACK_PRODUCTS)
-# ---------------------------------------------------------------------------
 RECIPE_CATALOG = [
     {
-        "name": "Spaghetti Bolognese", "category": "lunch", "difficulty": "medium",
-        "cook_time": 45, "servings": 4,
+        "name": "Spaghetti Bolognese",
+        "category": "lunch",
+        "difficulty": "medium",
+        "cook_time": 45,
+        "servings": 4,
         "description": "Klasyczne włoskie spaghetti z sosem mięsnym. Idealne na obiad dla całej rodziny.",
         "tags": ["italian", "comfort-food", "high-protein"],
         "ingredients": [
@@ -229,8 +458,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Jajecznica na maśle", "category": "breakfast", "difficulty": "easy",
-        "cook_time": 10, "servings": 2,
+        "name": "Jajecznica na maśle",
+        "category": "breakfast",
+        "difficulty": "easy",
+        "cook_time": 10,
+        "servings": 2,
         "description": "Kremowa jajecznica usmażona na maśle. Klasyczne polskie śniadanie.",
         "tags": ["quick", "easy", "vegetarian", "high-protein"],
         "ingredients": [
@@ -240,8 +472,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Owsianka z bananem", "category": "breakfast", "difficulty": "easy",
-        "cook_time": 10, "servings": 1,
+        "name": "Owsianka z bananem",
+        "category": "breakfast",
+        "difficulty": "easy",
+        "cook_time": 10,
+        "servings": 1,
         "description": "Kremowa owsianka gotowana na mleku z bananem. Pożywne i zdrowe śniadanie.",
         "tags": ["healthy", "vegetarian", "quick"],
         "ingredients": [
@@ -251,8 +486,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Kurczak Curry", "category": "dinner", "difficulty": "medium",
-        "cook_time": 50, "servings": 4,
+        "name": "Kurczak Curry",
+        "category": "dinner",
+        "difficulty": "medium",
+        "cook_time": 50,
+        "servings": 4,
         "description": "Aromatyczny kurczak w kremowym sosie curry z ryżem basmati.",
         "tags": ["asian", "high-protein"],
         "ingredients": [
@@ -265,8 +503,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Zupa pomidorowa", "category": "soup", "difficulty": "easy",
-        "cook_time": 40, "servings": 6,
+        "name": "Zupa pomidorowa",
+        "category": "soup",
+        "difficulty": "easy",
+        "cook_time": 40,
+        "servings": 6,
         "description": "Klasyczna polska zupa pomidorowa z makaronem i śmietaną.",
         "tags": ["polish", "vegetarian", "comfort-food"],
         "ingredients": [
@@ -278,8 +519,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Sałatka z kurczakiem", "category": "salad", "difficulty": "easy",
-        "cook_time": 20, "servings": 2,
+        "name": "Sałatka z kurczakiem",
+        "category": "salad",
+        "difficulty": "easy",
+        "cook_time": 20,
+        "servings": 2,
         "description": "Lekka sałatka z grillowanym kurczakiem, pomidorami i serem.",
         "tags": ["healthy", "quick", "high-protein"],
         "ingredients": [
@@ -290,8 +534,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Placki ziemniaczane", "category": "lunch", "difficulty": "easy",
-        "cook_time": 30, "servings": 3,
+        "name": "Placki ziemniaczane",
+        "category": "lunch",
+        "difficulty": "easy",
+        "cook_time": 30,
+        "servings": 3,
         "description": "Chrupiące placki ziemniaczane smażone na oleju. Podawane ze śmietaną.",
         "tags": ["polish", "vegetarian", "budget-friendly"],
         "ingredients": [
@@ -303,8 +550,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Risotto z kurczakiem", "category": "dinner", "difficulty": "hard",
-        "cook_time": 60, "servings": 4,
+        "name": "Risotto z kurczakiem",
+        "category": "dinner",
+        "difficulty": "hard",
+        "cook_time": 60,
+        "servings": 4,
         "description": "Kremowe włoskie risotto z kurczakiem i parmezanem.",
         "tags": ["italian"],
         "ingredients": [
@@ -317,8 +567,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Naleśniki", "category": "breakfast", "difficulty": "easy",
-        "cook_time": 30, "servings": 4,
+        "name": "Naleśniki",
+        "category": "breakfast",
+        "difficulty": "easy",
+        "cook_time": 30,
+        "servings": 4,
         "description": "Cienkie, delikatne naleśniki. Podawane z dżemem lub Nutellą.",
         "tags": ["vegetarian", "easy"],
         "ingredients": [
@@ -329,8 +582,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Kanapki z szynką i serem", "category": "breakfast", "difficulty": "easy",
-        "cook_time": 5, "servings": 2,
+        "name": "Kanapki z szynką i serem",
+        "category": "breakfast",
+        "difficulty": "easy",
+        "cook_time": 5,
+        "servings": 2,
         "description": "Szybkie kanapki z szynką, serem i masłem. Idealne na szybkie śniadanie.",
         "tags": ["quick", "easy", "high-protein"],
         "ingredients": [
@@ -341,8 +597,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Kotlet z piersi kurczaka", "category": "lunch", "difficulty": "medium",
-        "cook_time": 30, "servings": 2,
+        "name": "Kotlet z piersi kurczaka",
+        "category": "lunch",
+        "difficulty": "medium",
+        "cook_time": 30,
+        "servings": 2,
         "description": "Panierowany kotlet z piersi kurczaka smażony na złoto.",
         "tags": ["polish", "high-protein"],
         "ingredients": [
@@ -353,8 +612,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Makaron z sosem pomidorowym", "category": "lunch", "difficulty": "easy",
-        "cook_time": 25, "servings": 3,
+        "name": "Makaron z sosem pomidorowym",
+        "category": "lunch",
+        "difficulty": "easy",
+        "cook_time": 25,
+        "servings": 3,
         "description": "Prosty makaron z aromatycznym sosem pomidorowym i czosnkiem.",
         "tags": ["italian", "vegetarian", "budget-friendly"],
         "ingredients": [
@@ -367,8 +629,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Smoothie bananowe", "category": "drink", "difficulty": "easy",
-        "cook_time": 5, "servings": 1,
+        "name": "Smoothie bananowe",
+        "category": "drink",
+        "difficulty": "easy",
+        "cook_time": 5,
+        "servings": 1,
         "description": "Kremowe smoothie z bananem, mlekiem i jogurtem. Idealne po treningu.",
         "tags": ["vegetarian", "healthy", "quick"],
         "ingredients": [
@@ -379,8 +644,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Ziemniaki zapiekane z kurczakiem", "category": "dinner", "difficulty": "medium",
-        "cook_time": 55, "servings": 3,
+        "name": "Ziemniaki zapiekane z kurczakiem",
+        "category": "dinner",
+        "difficulty": "medium",
+        "cook_time": 55,
+        "servings": 3,
         "description": "Soczyste ziemniaki zapiekane z kurczakiem i czosnkiem.",
         "tags": ["polish", "high-protein", "comfort-food"],
         "ingredients": [
@@ -392,8 +660,11 @@ RECIPE_CATALOG = [
         ],
     },
     {
-        "name": "Jogurt z płatkami i bananem", "category": "snack", "difficulty": "easy",
-        "cook_time": 5, "servings": 1,
+        "name": "Jogurt z płatkami i bananem",
+        "category": "snack",
+        "difficulty": "easy",
+        "cook_time": 5,
+        "servings": 1,
         "description": "Szybka zdrowa przekąska z jogurtu, płatków owsianych i banana.",
         "tags": ["healthy", "quick", "vegetarian"],
         "ingredients": [
@@ -404,45 +675,43 @@ RECIPE_CATALOG = [
     },
 ]
 
-# Jakie ilości w magazynie dla poszczególnych produktów (wystarczające dla przepisów)
 INVENTORY_STOCK = {
-    # Lodówka
     "Mleko 3.2%": ("Lodówka", 2.0, "l", 8),
     "Jajka": ("Lodówka", 10.0, "szt", 12),
     "Masło": ("Lodówka", 2.0, "szt", 20),
-    "Jogurt Naturalny": ("Lodówka", 3.0, "op", 5),       # wygaśnie za 5 dni
+    "Jogurt Naturalny": ("Lodówka", 3.0, "op", 5),
     "Ser żółty Gouda": ("Lodówka", 300.0, "g", 14),
     "Śmietana 18%": ("Lodówka", 2.0, "szt", 10),
-    "Pierś z kurczaka": ("Lodówka", 800.0, "g", 3),       # wygaśnie za 3 dni!
-    "Pomidory": ("Lodówka", 6.0, "szt", 4),               # wygaśnie za 4 dni
+    "Pierś z kurczaka": ("Lodówka", 800.0, "g", 3),
+    "Pomidory": ("Lodówka", 6.0, "szt", 4),
     "Szynka parmeńska": ("Lodówka", 2.0, "op", 7),
-    # Spiżarnia
     "Makaron penne": ("Spiżarnia", 2.0, "op", 180),
     "Ryż biały": ("Spiżarnia", 2.0, "op", 365),
     "Passata pomidorowa": ("Spiżarnia", 3.0, "op", 365),
     "Mąka pszenna": ("Spiżarnia", 2.0, "op", 180),
     "Płatki owsiane": ("Spiżarnia", 1.0, "op", 180),
-    "Chleb żytni": ("Spiżarnia", 1.0, "szt", 6),          # wygaśnie za 6 dni
-    # Szafka kuchenna
+    "Chleb żytni": ("Spiżarnia", 1.0, "szt", 6),
     "Oliwa z oliwek": ("Szafka kuchenna", 1.0, "op", 365),
     "Czosnek": ("Szafka kuchenna", 3.0, "szt", 60),
     "Cebula": ("Szafka kuchenna", 2.0, "kg", 90),
-    # Zamrażarka
     "Ziemniaki": ("Zamrażarka", 3.0, "kg", 120),
     "Banan": ("Lodówka", 6.0, "szt", 7),
 }
 
 
 class Command(BaseCommand):
-    help = "Seed database with a complete demo user and realistic data (products from Open Food Facts)"
+    help = (
+        "Seed database with a complete demo user and realistic data (products from Open Food Facts)"
+    )
 
     def add_arguments(self, parser):
         parser.add_argument("--username", type=str, default=SEED_USERNAME)
         parser.add_argument("--email", type=str, default=SEED_EMAIL)
         parser.add_argument("--password", type=str, default=SEED_PASSWORD)
         parser.add_argument("--skip-keycloak", action="store_true")
-        parser.add_argument("--skip-off", action="store_true",
-                            help="Skip Open Food Facts fetching (offline mode)")
+        parser.add_argument(
+            "--skip-off", action="store_true", help="Skip Open Food Facts fetching (offline mode)"
+        )
 
     def handle(self, *args, **options):
         username = options["username"]
@@ -452,9 +721,9 @@ class Command(BaseCommand):
         skip_off = options["skip_off"]
 
         if User.objects.filter(username=username).exists():
-            self.stdout.write(self.style.WARNING(
-                f'Użytkownik "{username}" już istnieje – używam istniejącego.'
-            ))
+            self.stdout.write(
+                self.style.WARNING(f'Użytkownik "{username}" już istnieje – używam istniejącego.')
+            )
             user = User.objects.get(username=username)
         else:
             user = None
@@ -474,7 +743,6 @@ class Command(BaseCommand):
                 categories = self._create_categories()
                 tags = self._create_tags()
 
-                # Produkty z OFF (dodatkowe, do magazynów)
                 off_products = []
                 if not skip_off:
                     self.stdout.write("Pobieranie produktów z Open Food Facts...")
@@ -517,25 +785,24 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR(f"Seed nie powiódł się: {e}"))
             raise
 
-        self.stdout.write(self.style.SUCCESS(
-            f"\n{'=' * 55}\n"
-            f"Seed zakończony sukcesem!\n"
-            f"{'=' * 55}\n"
-            f"Login:    {username}\n"
-            f"Hasło:    {password}\n"
-            f"{'=' * 55}\n"
-            f"Produkty fallback:  {len(fallback_products)}\n"
-            f"Produkty OFF:       {len(off_products)}\n"
-            f"Przepisy:           {len(recipes)}\n"
-            f"Pozycje magazynów:  {InventoryItem.objects.filter(user=user).count()}\n"
-            f"Dzienne logi:       {macro_stats['daily_logs']}\n"
-            f"Powiadomienia:      {macro_stats.get('notifications', 5)}\n"
-            f"{'=' * 55}"
-        ))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"\n{'=' * 55}\n"
+                f"Seed zakończony sukcesem!\n"
+                f"{'=' * 55}\n"
+                f"Login:    {username}\n"
+                f"Hasło:    {password}\n"
+                f"{'=' * 55}\n"
+                f"Produkty fallback:  {len(fallback_products)}\n"
+                f"Produkty OFF:       {len(off_products)}\n"
+                f"Przepisy:           {len(recipes)}\n"
+                f"Pozycje magazynów:  {InventoryItem.objects.filter(user=user).count()}\n"
+                f"Dzienne logi:       {macro_stats['daily_logs']}\n"
+                f"Powiadomienia:      {macro_stats.get('notifications', 5)}\n"
+                f"{'=' * 55}"
+            )
+        )
 
-    # -----------------------------------------------------------------------
-    # USER
-    # -----------------------------------------------------------------------
     def _create_user(self, username, email, password, skip_keycloak):
         if skip_keycloak:
             self.stdout.write("Tworzę lokalnego użytkownika (bez Keycloak)...")
@@ -547,33 +814,39 @@ class Command(BaseCommand):
             keycloak_id = KEYCLOAK_ADMIN.create_user(username, password, email)
             self.stdout.write(f"  Nowy użytkownik Keycloak: {keycloak_id}")
         except Exception as exc:
-            self.stdout.write(self.style.WARNING(
-                f"  Keycloak create_user: {exc}. Szukam istniejącego usera..."
-            ))
+            self.stdout.write(
+                self.style.WARNING(f"  Keycloak create_user: {exc}. Szukam istniejącego usera...")
+            )
             keycloak_id = KEYCLOAK_ADMIN.get_user_id_by_username(username)
             if keycloak_id:
-                self.stdout.write(f"  Znaleziono istniejącego usera: {keycloak_id}. Resetuję hasło...")
+                self.stdout.write(
+                    f"  Znaleziono istniejącego usera: {keycloak_id}. Resetuję hasło..."
+                )
                 try:
                     KEYCLOAK_ADMIN.change_user_password(keycloak_id, password)
                 except Exception as pwd_exc:
-                    self.stdout.write(self.style.WARNING(f"  Nie udało się zresetować hasła: {pwd_exc}"))
+                    self.stdout.write(
+                        self.style.WARNING(f"  Nie udało się zresetować hasła: {pwd_exc}")
+                    )
             else:
-                self.stdout.write(self.style.WARNING("  Nie znaleziono usera w Keycloak. Tworzę lokalnie."))
+                self.stdout.write(
+                    self.style.WARNING("  Nie znaleziono usera w Keycloak. Tworzę lokalnie.")
+                )
                 keycloak_id = f"local-{username}"
-        return User.objects.create(
-            username=username, email=email, keycloak_id=keycloak_id
-        )
+        return User.objects.create(username=username, email=email, keycloak_id=keycloak_id)
 
-    # -----------------------------------------------------------------------
-    # UNITS / ALLERGENS / CATEGORIES / TAGS
-    # -----------------------------------------------------------------------
     def _create_units(self):
         units_data = [
-            ("Gram", "g", True), ("Kilogram", "kg", False),
-            ("Sztuka", "szt", False), ("Mililitr", "ml", True),
-            ("Litr", "l", False), ("Opakowanie", "op", False),
-            ("Łyżka", "łyżka", False), ("Łyżeczka", "łyżeczka", False),
-            ("Szklanka", "szkl", False), ("Plaster", "plaster", False),
+            ("Gram", "g", True),
+            ("Kilogram", "kg", False),
+            ("Sztuka", "szt", False),
+            ("Mililitr", "ml", True),
+            ("Litr", "l", False),
+            ("Opakowanie", "op", False),
+            ("Łyżka", "łyżka", False),
+            ("Łyżeczka", "łyżeczka", False),
+            ("Szklanka", "szkl", False),
+            ("Plaster", "plaster", False),
         ]
         unit_map = {}
         for name, abbr, is_base in units_data:
@@ -585,9 +858,14 @@ class Command(BaseCommand):
 
     def _create_allergens(self):
         data = [
-            ("en:gluten", "Gluten"), ("en:milk", "Milk"), ("en:eggs", "Eggs"),
-            ("en:nuts", "Nuts"), ("en:peanuts", "Peanuts"), ("en:sesame-seeds", "Sesame"),
-            ("en:soybeans", "Soy"), ("en:fish", "Fish"),
+            ("en:gluten", "Gluten"),
+            ("en:milk", "Milk"),
+            ("en:eggs", "Eggs"),
+            ("en:nuts", "Nuts"),
+            ("en:peanuts", "Peanuts"),
+            ("en:sesame-seeds", "Sesame"),
+            ("en:soybeans", "Soy"),
+            ("en:fish", "Fish"),
         ]
         allergens = []
         for code, name in data:
@@ -616,12 +894,20 @@ class Command(BaseCommand):
 
     def _create_tags(self):
         data = [
-            ("vegetarian", "Wegetariański"), ("vegan", "Wegański"),
-            ("gluten-free", "Bezglutenowe"), ("dairy-free", "Bez laktozy"),
-            ("quick", "Szybki"), ("easy", "Łatwy"), ("healthy", "Zdrowy"),
-            ("comfort-food", "Comfort food"), ("italian", "Włoski"),
-            ("polish", "Polski"), ("asian", "Azjatycki"), ("mexican", "Meksykański"),
-            ("high-protein", "Wysokobiałkowy"), ("low-carb", "Niskowęglowodanowy"),
+            ("vegetarian", "Wegetariański"),
+            ("vegan", "Wegański"),
+            ("gluten-free", "Bezglutenowe"),
+            ("dairy-free", "Bez laktozy"),
+            ("quick", "Szybki"),
+            ("easy", "Łatwy"),
+            ("healthy", "Zdrowy"),
+            ("comfort-food", "Comfort food"),
+            ("italian", "Włoski"),
+            ("polish", "Polski"),
+            ("asian", "Azjatycki"),
+            ("mexican", "Meksykański"),
+            ("high-protein", "Wysokobiałkowy"),
+            ("low-carb", "Niskowęglowodanowy"),
             ("budget-friendly", "Tani"),
         ]
         tags = []
@@ -630,9 +916,6 @@ class Command(BaseCommand):
             tags.append(tag)
         return tags
 
-    # -----------------------------------------------------------------------
-    # PRODUCTS – Open Food Facts
-    # -----------------------------------------------------------------------
     def _fetch_off_products(self):
         """Próbuje pobrać produkty z OFF dla listy barcodes. Pomija błędy i timeouty."""
         try:
@@ -642,19 +925,18 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("  openfoodfacts nie zainstalowany, pomijam OFF."))
             return []
 
-        OFF_TIMEOUT = 4  # sekundy – pomijamy produkty, które odpowiadają za długo
+        OFF_TIMEOUT = 4
 
         api = openfoodfacts.API(user_agent="HomePantryApp/1.0 (thesis demo)")
         products = []
         for barcode in OFF_BARCODES:
-            # Sprawdź czy już jest w bazie
             existing = Product.objects.filter(barcode=barcode).first()
             if existing:
                 products.append(existing)
                 self.stdout.write(f"  [{barcode}] już w bazie: {existing.name}")
                 continue
             try:
-                data = api.product.get(barcode, timeout=OFF_TIMEOUT)
+                data = api.product.get(barcode)
                 if not data or data.get("status") == 0:
                     self.stdout.write(f"  [{barcode}] nie znaleziono w OFF")
                     continue
@@ -667,9 +949,6 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING(f"  [{barcode}] błąd OFF: {exc}"))
         return products
 
-    # -----------------------------------------------------------------------
-    # PRODUCTS – hardcoded fallback (zawsze tworzone)
-    # -----------------------------------------------------------------------
     def _create_fallback_products(self, unit_map):
         products = []
         product_map = {}
@@ -692,27 +971,28 @@ class Command(BaseCommand):
             n = pdata["nutriments"]
             Nutriments.objects.create(
                 product=product,
-                calories=n["calories"], protein=n["protein"], fat=n["fat"],
-                carbohydrates=n["carbohydrates"], sugar=n.get("sugar", 0),
-                saturated_fat=n.get("saturated_fat", 0), fiber=n.get("fiber", 0),
-                salt=n.get("salt", 0), nutriscore_grade=n.get("nutriscore_grade"),
+                calories=n["calories"],
+                protein=n["protein"],
+                fat=n["fat"],
+                carbohydrates=n["carbohydrates"],
+                sugar=n.get("sugar", 0),
+                saturated_fat=n.get("saturated_fat", 0),
+                fiber=n.get("fiber", 0),
+                salt=n.get("salt", 0),
+                nutriscore_grade=n.get("nutriscore_grade"),
                 nova_group=n.get("nova_group"),
             )
             for abbr, weight in pdata.get("conversions", {}).items():
                 unit = unit_map.get(abbr)
                 if unit:
                     ProductUnitConversion.objects.get_or_create(
-                        product=product, unit=unit,
-                        defaults={"weight": Decimal(str(weight))}
+                        product=product, unit=unit, defaults={"weight": Decimal(str(weight))}
                     )
             products.append(product)
             product_map[pdata["name"]] = product
 
         return products, product_map
 
-    # -----------------------------------------------------------------------
-    # INVENTORIES
-    # -----------------------------------------------------------------------
     def _create_inventories(self, user, product_map, off_products):
         """4 magazyny: Lodówka, Spiżarnia, Zamrażarka, Szafka kuchenna."""
         today = date.today()
@@ -726,44 +1006,47 @@ class Command(BaseCommand):
         inventory_map = {}
         for name, icon, desc in inventory_defs:
             inv, _ = Inventory.objects.get_or_create(
-                user=user, name=name,
-                defaults={"description": desc, "icon_name": icon}
+                user=user, name=name, defaults={"description": desc, "icon_name": icon}
             )
             inventory_map[name] = inv
 
-        # Główne pozycje według INVENTORY_STOCK
         for product_name, (inv_name, qty, unit, days_until_expiry) in INVENTORY_STOCK.items():
             product = product_map.get(product_name)
             inventory = inventory_map.get(inv_name)
             if not product or not inventory:
                 continue
-            if InventoryItem.objects.filter(user=user, product=product, inventory=inventory).exists():
+            if InventoryItem.objects.filter(
+                user=user, product=product, inventory=inventory
+            ).exists():
                 continue
             exp_date = today + timedelta(days=days_until_expiry)
             InventoryItem.objects.create(
-                inventory=inventory, product=product, user=user,
-                quantity=Decimal(str(qty)), unit_of_measure=unit,
+                inventory=inventory,
+                product=product,
+                user=user,
+                quantity=Decimal(str(qty)),
+                unit_of_measure=unit,
                 expiration_date=exp_date,
             )
 
-        # Produkty z OFF rozdzielone między Lodówkę i Spiżarnię
         fridge = inventory_map["Lodówka"]
         pantry = inventory_map["Spiżarnia"]
         for i, product in enumerate(off_products):
             target_inv = fridge if i % 2 == 0 else pantry
-            if InventoryItem.objects.filter(user=user, product=product, inventory=target_inv).exists():
+            if InventoryItem.objects.filter(
+                user=user, product=product, inventory=target_inv
+            ).exists():
                 continue
             exp_days = random.choice([14, 21, 30, 60, 90, 180, 365])
             InventoryItem.objects.create(
-                inventory=target_inv, product=product, user=user,
+                inventory=target_inv,
+                product=product,
+                user=user,
                 quantity=Decimal(str(random.randint(1, 3))),
                 unit_of_measure="szt",
                 expiration_date=today + timedelta(days=exp_days),
             )
 
-    # -----------------------------------------------------------------------
-    # RECIPES
-    # -----------------------------------------------------------------------
     def _create_recipes(self, user, categories, tags, unit_map, product_map):
         cat_map = {c.name: c for c in categories}
         tag_map = {t.name: t for t in tags}
@@ -796,9 +1079,13 @@ class Command(BaseCommand):
                 if not product:
                     continue
                 ingredient = Ingredient.objects.create(
-                    amount=Decimal(str(amount)), unit=unit, product=product,
+                    amount=Decimal(str(amount)),
+                    unit=unit,
+                    product=product,
                 )
-                IngredientRecipe.objects.create(recipe=recipe, ingredient=ingredient, instructions="")
+                IngredientRecipe.objects.create(
+                    recipe=recipe, ingredient=ingredient, instructions=""
+                )
 
             recipes.append(recipe)
 
@@ -806,30 +1093,36 @@ class Command(BaseCommand):
 
     def _recalculate_recipe_nutrition(self, recipes):
         from recipe.nutrition_service import update_recipe_cached_totals
+
         for recipe in recipes:
             update_recipe_cached_totals(recipe)
 
-    # -----------------------------------------------------------------------
-    # DIETARY PROFILE & PREFERENCES
-    # -----------------------------------------------------------------------
     def _create_dietary_profile(self, user):
         UserDietaryProfile.objects.get_or_create(
             user=user,
             defaults={
-                "is_vegetarian": False, "is_vegan": False,
-                "is_gluten_free": False, "is_dairy_free": False,
-                "is_low_carb": False, "is_high_protein": True,
+                "is_vegetarian": False,
+                "is_vegan": False,
+                "is_gluten_free": False,
+                "is_dairy_free": False,
+                "is_low_carb": False,
+                "is_high_protein": True,
                 "preferred_cook_time_max": 60,
                 "preferred_difficulty": "medium",
                 "target_calories_min": 400,
                 "target_calories_max": 700,
-            }
+            },
         )
 
     def _create_user_preferences(self, user, products, categories, tags, allergens):
-        # Lubi produkty zdrowe
-        liked_names = {"Pierś z kurczaka", "Płatki owsiane", "Jogurt Naturalny",
-                       "Ryż biały", "Pomidory", "Banan"}
+        liked_names = {
+            "Pierś z kurczaka",
+            "Płatki owsiane",
+            "Jogurt Naturalny",
+            "Ryż biały",
+            "Pomidory",
+            "Banan",
+        }
         for product in products:
             if product.name in liked_names:
                 UserProductPreference.objects.get_or_create(
@@ -837,8 +1130,12 @@ class Command(BaseCommand):
                 )
 
         cat_weights = {
-            "lunch": 1.5, "dinner": 1.4, "breakfast": 1.3,
-            "snack": 0.9, "dessert": 0.8, "soup": 1.2,
+            "lunch": 1.5,
+            "dinner": 1.4,
+            "breakfast": 1.3,
+            "snack": 0.9,
+            "dessert": 0.8,
+            "soup": 1.2,
         }
         for category in categories:
             weight = cat_weights.get(category.name, 1.0)
@@ -847,8 +1144,11 @@ class Command(BaseCommand):
             )
 
         tag_weights = {
-            "quick": 1.4, "easy": 1.3, "healthy": 1.5,
-            "high-protein": 1.4, "polish": 1.2,
+            "quick": 1.4,
+            "easy": 1.3,
+            "healthy": 1.5,
+            "high-protein": 1.4,
+            "polish": 1.2,
         }
         for tag in tags:
             if tag.name in tag_weights:
@@ -860,39 +1160,44 @@ class Command(BaseCommand):
         if peanut:
             UserAllergenPreference.objects.get_or_create(user=user, allergen=peanut)
 
-    # -----------------------------------------------------------------------
-    # INTERACTIONS
-    # -----------------------------------------------------------------------
     def _create_user_interactions(self, user, recipes):
         if not recipes:
             return
 
-        # Liked
         liked_names = {
-            "Jajecznica na maśle", "Owsianka z bananem", "Sałatka z kurczakiem",
-            "Smoothie bananowe", "Kotlet z piersi kurczaka",
+            "Jajecznica na maśle",
+            "Owsianka z bananem",
+            "Sałatka z kurczakiem",
+            "Smoothie bananowe",
+            "Kotlet z piersi kurczaka",
         }
         liked = [r for r in recipes if r.name in liked_names]
         for recipe in liked:
             UserRecipeInteraction.objects.get_or_create(
-                user=user, recipe=recipe, interaction_type="like",
-                defaults={"rating": random.choice([4, 5])}
+                user=user,
+                recipe=recipe,
+                interaction_type="like",
+                defaults={"rating": random.choice([4, 5])},
             )
 
-        # Cooked
         cooked_names = {
-            "Jajecznica na maśle", "Owsianka z bananem", "Makaron z sosem pomidorowym",
+            "Jajecznica na maśle",
+            "Owsianka z bananem",
+            "Makaron z sosem pomidorowym",
         }
         for recipe in recipes:
             if recipe.name in cooked_names:
                 UserRecipeInteraction.objects.get_or_create(
-                    user=user, recipe=recipe, interaction_type="cook",
-                    defaults={"rating": random.choice([4, 5])}
+                    user=user,
+                    recipe=recipe,
+                    interaction_type="cook",
+                    defaults={"rating": random.choice([4, 5])},
                 )
 
-        # Saved
         saved_names = {
-            "Risotto z kurczakiem", "Kurczak Curry", "Naleśniki",
+            "Risotto z kurczakiem",
+            "Kurczak Curry",
+            "Naleśniki",
         }
         for recipe in recipes:
             if recipe.name in saved_names:
@@ -900,15 +1205,11 @@ class Command(BaseCommand):
                     user=user, recipe=recipe, interaction_type="save"
                 )
 
-        # Views
         for recipe in recipes:
             UserRecipeInteraction.objects.get_or_create(
                 user=user, recipe=recipe, interaction_type="view"
             )
 
-    # -----------------------------------------------------------------------
-    # MACROS & DAILY LOGS
-    # -----------------------------------------------------------------------
     def _create_macros_data(self, user, products):
         goals, _ = UserMacroGoals.objects.get_or_create(
             user=user,
@@ -920,32 +1221,53 @@ class Command(BaseCommand):
                 "fiber_goal": 30,
                 "sugar_goal": 50,
                 "salt_goal": 6,
-            }
+            },
         )
 
-        products_with_nutri = [
-            p for p in products if Nutriments.objects.filter(product=p).exists()
-        ]
+        products_with_nutri = [p for p in products if Nutriments.objects.filter(product=p).exists()]
         if not products_with_nutri:
             return {"daily_logs": 0}
 
         today = date.today()
         total_logs = 0
 
-        # Breakfast choices
         breakfast_combos = [
-            [("Jogurt Naturalny", 200, "breakfast"), ("Płatki owsiane", 80, "breakfast"), ("Banan", 120, "breakfast")],
-            [("Jajka", 120, "breakfast"), ("Chleb żytni", 90, "breakfast"), ("Masło", 10, "breakfast")],
+            [
+                ("Jogurt Naturalny", 200, "breakfast"),
+                ("Płatki owsiane", 80, "breakfast"),
+                ("Banan", 120, "breakfast"),
+            ],
+            [
+                ("Jajka", 120, "breakfast"),
+                ("Chleb żytni", 90, "breakfast"),
+                ("Masło", 10, "breakfast"),
+            ],
             [("Płatki owsiane", 90, "breakfast"), ("Mleko 3.2%", 250, "breakfast")],
         ]
         lunch_combos = [
-            [("Makaron penne", 200, "lunch"), ("Passata pomidorowa", 150, "lunch"), ("Ser żółty Gouda", 40, "lunch")],
-            [("Ryż biały", 180, "lunch"), ("Pierś z kurczaka", 200, "lunch"), ("Pomidory", 150, "lunch")],
+            [
+                ("Makaron penne", 200, "lunch"),
+                ("Passata pomidorowa", 150, "lunch"),
+                ("Ser żółty Gouda", 40, "lunch"),
+            ],
+            [
+                ("Ryż biały", 180, "lunch"),
+                ("Pierś z kurczaka", 200, "lunch"),
+                ("Pomidory", 150, "lunch"),
+            ],
             [("Pierś z kurczaka", 250, "lunch"), ("Ziemniaki", 260, "lunch")],
         ]
         dinner_combos = [
-            [("Pierś z kurczaka", 200, "dinner"), ("Ryż biały", 150, "dinner"), ("Oliwa z oliwek", 10, "dinner")],
-            [("Makaron penne", 200, "dinner"), ("Śmietana 18%", 50, "dinner"), ("Cebula", 80, "dinner")],
+            [
+                ("Pierś z kurczaka", 200, "dinner"),
+                ("Ryż biały", 150, "dinner"),
+                ("Oliwa z oliwek", 10, "dinner"),
+            ],
+            [
+                ("Makaron penne", 200, "dinner"),
+                ("Śmietana 18%", 50, "dinner"),
+                ("Cebula", 80, "dinner"),
+            ],
             [("Jajka", 120, "dinner"), ("Ziemniaki", 200, "dinner"), ("Masło", 10, "dinner")],
         ]
         snack_combos = [
@@ -961,7 +1283,8 @@ class Command(BaseCommand):
                 p = product_map.get(name)
                 if p:
                     DailyLog.objects.create(
-                        user=user, product=p,
+                        user=user,
+                        product=p,
                         amount_consumed=Decimal(str(amount)),
                         meal_type=meal,
                         full_day_log=full_day_log,
@@ -980,7 +1303,6 @@ class Command(BaseCommand):
             if random.random() > 0.35:
                 add_combo(full_day_log, random.choice(snack_combos))
 
-        # Dzisiejszy wpis – częściowo wypełniony (śniadanie + obiad)
         today_log, _ = FullDayLog.objects.get_or_create(user=user, date=today)
         if not DailyLog.objects.filter(full_day_log=today_log).exists():
             add_combo(today_log, random.choice(breakfast_combos))
@@ -988,9 +1310,6 @@ class Command(BaseCommand):
 
         return {"daily_logs": total_logs}
 
-    # -----------------------------------------------------------------------
-    # NOTIFICATIONS
-    # -----------------------------------------------------------------------
     def _create_notifications(self, user):
         now = timezone.now()
         notifications = [
@@ -1046,31 +1365,28 @@ class Command(BaseCommand):
                     "message": n["message"],
                     "received_at": n["received_at"],
                     "sent_at": n["received_at"],
-                }
+                },
             )
 
-    # -----------------------------------------------------------------------
-    # SUPPORT
-    # -----------------------------------------------------------------------
     def _create_support(self, user):
         question, created = Question.objects.get_or_create(
             user=user,
             message="Czy planujecie dodać synchronizację z aplikacją fitness, np. Garmin lub Strava? "
-                    "Byłoby świetnie, gdyby kalorie z treningu były automatycznie uwzględniane w celach dziennych.",
+            "Byłoby świetnie, gdyby kalorie z treningu były automatycznie uwzględniane w celach dziennych.",
             defaults={
                 "first_name": "Demo",
                 "last_name": "User",
                 "email": user.email,
                 "type": "FEA",
                 "status": "REPLIED",
-            }
+            },
         )
         if created:
             Answer.objects.create(
                 question=question,
                 admin=user,
                 message="Dziękujemy za sugestię! Integracja z urządzeniami fitness jest na naszej mapie drogowej "
-                        "na Q3 2026. Śledź aktualizacje w aplikacji. Pozdrawiamy, Zespół Home Pantry.",
+                "na Q3 2026. Śledź aktualizacje w aplikacji. Pozdrawiamy, Zespół Home Pantry.",
             )
             question.status = "REPLIED"
             question.save()

@@ -22,11 +22,6 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/**
- * ViewModel for the Account/Profile screen.
- * Manages loading, editing, and saving user profile data.
- * Uses UserProfileCache for shared profile data.
- */
 class AccountViewModel : ViewModel() {
 
     lateinit var getString: ((Int) -> String)
@@ -37,9 +32,6 @@ class AccountViewModel : ViewModel() {
     private val profileService = ApiProvider.create<UserProfileService>()
     private val authService = ApiProvider.create<AuthService>()
 
-    /**
-     * Load user profile from cache (fetches from API only if not cached).
-     */
     fun loadProfile() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
@@ -68,9 +60,6 @@ class AccountViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Save profile changes to the API.
-     */
     fun saveProfile() {
         val s = _state.value
         val request = UserProfileUpdateRequest(
@@ -111,9 +100,6 @@ class AccountViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Logout the user: call API, clear caches and tokens, navigate to login.
-     */
     fun logout(context: Context, onLoggedOut: () -> Unit) {
         viewModelScope.launch {
             handleApiResponse(
@@ -143,9 +129,6 @@ class AccountViewModel : ViewModel() {
         context.startActivity(intent)
     }
 
-    /**
-     * Upload a profile image from the given URI.
-     */
     fun uploadProfileImage(context: Context, uri: Uri) {
         viewModelScope.launch {
             _state.update { it.copy(isUploadingImage = true, error = null) }
@@ -181,7 +164,6 @@ class AccountViewModel : ViewModel() {
         }
     }
 
-    // --- Field update methods ---
 
     fun toggleEditing() {
         _state.update { it.copy(isEditing = !it.isEditing, saveSuccess = false) }

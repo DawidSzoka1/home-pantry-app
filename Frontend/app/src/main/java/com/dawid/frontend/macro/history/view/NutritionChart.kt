@@ -45,10 +45,8 @@ fun NutritionChart(
     val accent = CustomFrontendTheme.colors.accent
     val lineColor = CustomFrontendTheme.colors.defaultText
 
-    // Dynamic Y-axis: find max value across all datasets
     val allValues = proteinData + fatData + carbsData
     val maxValue = allValues.maxOrNull() ?: 100f
-    // Round up to nearest nice step
     val yStep = when {
         maxValue <= 50f -> 10f
         maxValue <= 150f -> 25f
@@ -72,7 +70,6 @@ fun NutritionChart(
             val marginBottom = 30f
             val marginTop = 10f
 
-            // Horizontal grid lines and Y labels
             val yIntervals = (0..yStepCount).map { it * yStep }
             for (y in yIntervals) {
                 val yPos =
@@ -116,11 +113,10 @@ fun NutritionChart(
                 }
             }
 
-            drawPolyline(proteinData, Color(0xFFEF5350)) // Red
-            drawPolyline(fatData, Color(0xFFFFC107)) // Amber
-            drawPolyline(carbsData, accent) // Blue
+            drawPolyline(proteinData, Color(0xFFEF5350))
+            drawPolyline(fatData, Color(0xFFFFC107))
+            drawPolyline(carbsData, accent)
 
-            // X labels (first, middle, last)
             if (between >= 2) {
                 val xLabels = listOf(0L, between / 2, between)
                 val dataPoints = (proteinData.size - 1).coerceAtLeast(1)

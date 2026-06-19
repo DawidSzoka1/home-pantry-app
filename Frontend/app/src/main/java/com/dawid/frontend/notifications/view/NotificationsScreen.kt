@@ -155,7 +155,6 @@ fun NotificationCard(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Type icon
         Box(
             modifier = Modifier
                 .size(44.dp)
@@ -196,7 +195,6 @@ fun NotificationCard(
             )
         }
 
-        // Unread dot
         if (isUnread) {
             Box(
                 modifier = Modifier

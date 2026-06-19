@@ -45,7 +45,6 @@ class InventoryAddViewModel : ViewModel() {
     fun saveInventory(onSuccessCallback: () -> Unit) {
         val currentState = _state.value
 
-        // Prosta walidacja
         if (currentState.name.isBlank()) {
             _state.update { it.copy(error = "Nazwa jest wymagana") }
             return

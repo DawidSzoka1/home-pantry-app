@@ -3,15 +3,12 @@ from rest_framework import routers
 
 router = routers.DefaultRouter()
 
-# Recipe CRUD
 router.register('ingredients', views.IngredientViewSet)
 router.register('recipes', views.RecipeViewSet)
 
-# Recipe metadata
 router.register('recipe-categories', views.RecipeCategoryViewSet)
 router.register('recipe-tags', views.RecipeTagViewSet)
 
-# User preferences for recommendations
 router.register('user-interactions', views.UserRecipeInteractionViewSet, basename='user-interactions')
 router.register('user-product-preferences', views.UserProductPreferenceViewSet, basename='user-product-preferences')
 router.register('user-category-preferences', views.UserCategoryPreferenceViewSet, basename='user-category-preferences')

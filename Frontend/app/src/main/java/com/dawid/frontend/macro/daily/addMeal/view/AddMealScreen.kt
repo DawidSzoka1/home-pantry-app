@@ -36,7 +36,6 @@ fun AddMealScreen(
         viewModel.loadInitialData()
     }
 
-    // Keep shared InventoryItemViewModel fresh for product list tab
     val inventoryState by inventoryItemViewModel.groupedUiState.collectAsState()
 
     LaunchedEffect(inventoryState.needsRefresh) {
@@ -45,7 +44,6 @@ fun AddMealScreen(
         }
     }
 
-    // Navigate back on success
     LaunchedEffect(state.submitSuccess) {
         if (state.submitSuccess) {
             navController.previousBackStackEntry?.savedStateHandle?.set("meal_added", true)
@@ -84,7 +82,6 @@ fun AddMealScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Tab row
             val tabs = listOf(
                 AddMealTab.PRODUCTS to stringResource(R.string.tab_products),
                 AddMealTab.RECIPES to stringResource(R.string.tab_recipes),
@@ -115,7 +112,6 @@ fun AddMealScreen(
                 }
             }
 
-            // Tab content
             when (state.activeTab) {
                 AddMealTab.PRODUCTS -> ProductSelectionTab(
                     inventoryItemViewModel = inventoryItemViewModel,
@@ -130,7 +126,6 @@ fun AddMealScreen(
             }
         }
 
-        // Confirmation bottom sheet
         if (state.showConfirmation) {
             MealConfirmationSheet(
                 state = state,

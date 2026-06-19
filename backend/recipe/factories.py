@@ -88,7 +88,6 @@ class IngredientRecipeFactory(DjangoModelFactory):
     ])
 
 
-# ============== RECOMMENDATION FACTORIES ==============
 
 class UserRecipeInteractionFactory(DjangoModelFactory):
     class Meta:
@@ -102,7 +101,7 @@ class UserProductPreferenceFactory(DjangoModelFactory):
     class Meta:
         model = UserProductPreference
 
-    preference = factory.Iterator(['like', 'like', 'like', 'dislike'])  # More likes than dislikes
+    preference = factory.Iterator(['like', 'like', 'like', 'dislike'])
 
 
 class UserCategoryPreferenceFactory(DjangoModelFactory):

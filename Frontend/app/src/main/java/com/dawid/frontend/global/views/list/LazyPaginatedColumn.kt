@@ -31,23 +31,6 @@ import com.dawid.frontend.R
 import com.dawid.frontend.global.state.PaginatedUiState
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * A lazy column with built-in pagination support.
- * Automatically loads more items when scrolling near the bottom.
- *
- * @param state The paginated UI state containing items and pagination info
- * @param onLoadMore Callback triggered when more items should be loaded
- * @param itemContent Composable content for each item
- * @param modifier Modifier for the LazyColumn
- * @param contentPadding Padding around the content
- * @param loadMoreThreshold Number of items from end before triggering load more
- * @param emptyContent Composable shown when list is empty
- * @param loadingContent Composable shown during initial loading
- * @param loadingMoreContent Composable shown at bottom while loading more
- * @param errorContent Composable shown when there's an error
- * @param headerContent Optional header content at the top of the list
- * @param key Function to provide stable keys for items
- */
 @Composable
 fun <T> LazyPaginatedColumn(
     state: PaginatedUiState<T>,
@@ -65,10 +48,8 @@ fun <T> LazyPaginatedColumn(
 ) {
     val listState = rememberLazyListState()
 
-    // Keep latest state reference for derivedStateOf to track
     val currentState by rememberUpdatedState(state)
 
-    // Detect when to load more
     val shouldLoadMore by remember {
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
@@ -105,14 +86,12 @@ fun <T> LazyPaginatedColumn(
                 contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
-                // Optional header
                 if (headerContent != null) {
                     item(key = "__header__") {
                         headerContent()
                     }
                 }
 
-                // Items (deduplicate by key to prevent crashes on page overlap)
                 val displayItems = if (key != null) {
                     state.items.distinctBy(key)
                 } else {
@@ -132,14 +111,12 @@ fun <T> LazyPaginatedColumn(
                     }
                 }
 
-                // Loading more indicator
                 if (state.isLoadingMore) {
                     item(key = "__loading_more__") {
                         loadingMoreContent()
                     }
                 }
 
-                // Bottom spacer for nav bar
                 item(key = "__bottom_spacer__") {
                     Spacer(modifier = Modifier.height(80.dp))
                 }
@@ -215,9 +192,6 @@ private fun DefaultErrorContent(message: String) {
     }
 }
 
-/**
- * Extension function to check if LazyListState has scrolled near the end.
- */
 fun LazyListState.isNearEnd(threshold: Int = 3): Boolean {
     val layoutInfo = this.layoutInfo
     val totalItemsNumber = layoutInfo.totalItemsCount

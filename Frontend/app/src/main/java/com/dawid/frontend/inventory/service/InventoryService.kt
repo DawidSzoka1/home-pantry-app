@@ -15,19 +15,9 @@ import retrofit2.http.QueryMap
 
 interface InventoryService {
 
-    /**
-     * Get all inventories (without pagination).
-     */
     @GET("inventory/")
     suspend fun getInventories(): Response<List<Inventory>>
 
-    /**
-     * Get inventories with pagination and sorting support.
-     *
-     * @param page Page number (1-based)
-     * @param pageSize Number of items per page
-     * @param ordering Sort field: name, -name, created_at, -created_at
-     */
     @GET("inventory/")
     suspend fun getAllPaginated(
         @Query("page") page: Int = 1,
@@ -37,43 +27,25 @@ interface InventoryService {
         @QueryMap filters: @JvmSuppressWildcards Map<String, Any?>,
     ): Response<PaginatedResponse<Inventory>>
 
-    /**
-     * Create a new inventory.
-     */
     @POST("inventory/")
     suspend fun createInventory(@Body body: Inventory): Response<Inventory>
 
-    /**
-     * Update an existing inventory.
-     */
     @PUT("inventory/{id}/")
     suspend fun updateInventory(
         @Path("id") id: Int,
         @Body body: Inventory
     ): Response<Inventory>
 
-    /**
-     * Get a single inventory by ID.
-     */
     @GET("inventory/{id}/")
     suspend fun getInventory(@Path("id") id: Int): Response<Inventory>
 
-    /**
-     * Delete an inventory.
-     */
     @DELETE("inventory/{id}/")
     suspend fun deleteInventory(@Path("id") id: Int): Response<Unit>
 
-    /**
-     * Get inventory statistics (summary, nutrition, top products, activity, nutriscore).
-     */
     @GET("inventory/{id}/stats/")
     suspend fun getInventoryStats(@Path("id") id: Int): Response<InventoryStats>
 }
 
-/**
- * Inventory ordering options.
- */
 object InventoryOrdering {
     const val NAME_ASC = "name"
     const val NAME_DESC = "-name"

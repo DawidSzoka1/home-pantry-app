@@ -59,7 +59,6 @@ fun MacroGoalsScreen(viewModel: MacroGoalsViewModel, navController: NavControlle
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Main macros
                     GoalCard(
                         label = stringResource(R.string.kcal_daily),
                         value = state.calorieGoal,
@@ -88,7 +87,6 @@ fun MacroGoalsScreen(viewModel: MacroGoalsViewModel, navController: NavControlle
                         onChange = { viewModel.updateCarbGoal(it) }
                     )
 
-                    // Extended nutriments
                     GoalCard(
                         label = stringResource(R.string.sugar_goal_label),
                         value = state.sugarGoal,
@@ -139,12 +137,10 @@ fun MacroGoalsScreen(viewModel: MacroGoalsViewModel, navController: NavControlle
                         onChange = { viewModel.updateCholesterolGoal(it) }
                     )
 
-                    // Error
                     state.error?.let {
                         Text(it, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
                     }
 
-                    // Save button
                     Button(
                         onClick = { viewModel.saveGoals() },
                         enabled = !state.isSaving,

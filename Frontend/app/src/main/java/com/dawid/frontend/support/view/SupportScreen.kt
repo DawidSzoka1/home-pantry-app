@@ -26,9 +26,6 @@ import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.support.controller.SupportViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Main support screen with FAQ, contact info, form, and link to questions list.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SupportScreen(
@@ -109,7 +106,6 @@ fun SupportScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // My Questions button
                 SectionTitle(stringResource(R.string.support_my_questions))
                 OutlinedButton(
                     onClick = { navController.navigate(Screen.SupportQuestions.route) },
@@ -134,7 +130,6 @@ fun SupportScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Support form
                 SectionTitle(stringResource(R.string.support_form_title))
 
                 OutlinedTextFieldWithIcon(
@@ -168,7 +163,6 @@ fun SupportScreen(
                     icon = Icons.Default.Email
                 )
 
-                // Type dropdown
                 var expanded by remember { mutableStateOf(false) }
 
                 Box {

@@ -10,10 +10,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Singleton in-memory cache for the user's macro goals.
- * Shared between DailyMacroViewModel and MacroHistoryViewModel.
- */
 object MacroGoalsCache : Clearable {
 
     private val _goals = MutableStateFlow<UserMacroGoals?>(null)
@@ -29,17 +25,11 @@ object MacroGoalsCache : Clearable {
         CacheManager.register(this)
     }
 
-    /**
-     * Load goals if not already cached.
-     */
     suspend fun loadIfNeeded(getString: suspend (Int) -> String) {
         if (isLoaded) return
         forceRefresh(getString)
     }
 
-    /**
-     * Force reload from API.
-     */
     suspend fun forceRefresh(getString: suspend (Int) -> String) {
         mutex.withLock {
             if (isLoaded) return
@@ -60,9 +50,6 @@ object MacroGoalsCache : Clearable {
         }
     }
 
-    /**
-     * Update cached goals directly after a successful create/patch.
-     */
     fun updateCachedGoals(goals: UserMacroGoals) {
         _goals.value = goals
         isLoaded = true

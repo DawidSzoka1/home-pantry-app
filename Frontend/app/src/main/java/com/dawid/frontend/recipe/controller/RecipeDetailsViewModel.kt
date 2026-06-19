@@ -84,7 +84,6 @@ class RecipeDetailsViewModel(application: Application) :
         }
     }
 
-    // --- Use Recipe Sheet ---
 
     fun showUseRecipe() {
         val recipe = _uiState.value.item ?: return

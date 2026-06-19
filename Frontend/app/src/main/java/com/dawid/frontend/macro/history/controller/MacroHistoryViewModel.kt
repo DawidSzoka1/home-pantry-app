@@ -13,11 +13,6 @@ import kotlinx.coroutines.launch
 import org.threeten.bp.LocalDate
 import org.threeten.bp.format.DateTimeFormatter
 
-/**
- * ViewModel for the Macro History screen.
- * Loads full day log data for a selected date range.
- * Uses MacroGoalsCache for shared goals data.
- */
 class MacroHistoryViewModel : ViewModel() {
 
     lateinit var getString: ((Int) -> String)
@@ -31,7 +26,6 @@ class MacroHistoryViewModel : ViewModel() {
     private var isDataLoaded = false
 
     init {
-        // Reactively collect goals from cache.
         viewModelScope.launch {
             MacroGoalsCache.goals.collect { goals ->
                 _state.update { it.copy(goals = goals) }
@@ -39,9 +33,6 @@ class MacroHistoryViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Initial data load (guarded — only runs once per VM lifetime).
-     */
     fun loadData() {
         if (isDataLoaded) return
         isDataLoaded = true
@@ -68,18 +59,12 @@ class MacroHistoryViewModel : ViewModel() {
         _state.update { it.copy(selectedTab = tab) }
     }
 
-    /**
-     * Load user's macro goals from cache.
-     */
     private fun loadGoals() {
         viewModelScope.launch {
             MacroGoalsCache.loadIfNeeded(getString)
         }
     }
 
-    /**
-     * Load FullDayLog entries for the selected date range.
-     */
     private fun loadFullDayLogs() {
         val startStr = _state.value.start.format(dateFormatter)
         val endStr = _state.value.end.format(dateFormatter)

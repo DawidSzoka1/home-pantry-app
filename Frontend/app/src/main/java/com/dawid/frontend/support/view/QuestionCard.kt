@@ -21,9 +21,6 @@ import com.dawid.frontend.ui.theme.ErrorRed
 import com.dawid.frontend.ui.theme.SuccessGreen
 import com.dawid.frontend.ui.theme.WarningOrange
 
-/**
- * Card displaying a support question summary in a list.
- */
 @Composable
 fun QuestionCard(
     question: Question,
@@ -65,9 +62,6 @@ fun QuestionCard(
     }
 }
 
-/**
- * Status badge with color coding.
- */
 @Composable
 fun StatusBadge(status: String) {
     val (label, color) = when (status) {
@@ -93,9 +87,6 @@ fun StatusBadge(status: String) {
     )
 }
 
-/**
- * Type badge showing question category.
- */
 @Composable
 fun TypeBadge(type: String) {
     val label = when (type) {
@@ -120,9 +111,6 @@ fun TypeBadge(type: String) {
     )
 }
 
-/**
- * Format ISO date string to a short display format.
- */
 fun formatDate(isoDate: String?): String {
     if (isoDate == null) return ""
     return try {

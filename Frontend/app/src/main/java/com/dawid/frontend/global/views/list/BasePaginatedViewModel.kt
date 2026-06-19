@@ -14,11 +14,6 @@ import kotlinx.coroutines.launch
 import retrofit2.Response
 import kotlin.math.ceil
 
-/**
- * Base ViewModel for paginated lists with sorting and filtering support.
- *
- * @param T The type of items in the list
- */
 abstract class BasePaginatedViewModel<T>(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -31,20 +26,10 @@ abstract class BasePaginatedViewModel<T>(
     }
     protected abstract val pageSize: Int
 
-    /**
-     * Override to provide initial sort configuration.
-     */
     protected open fun getDefaultSortConfig(): SortConfig = SortConfig()
 
-    /**
-     * Override to provide initial filter configuration.
-     */
     protected open fun getDefaultFilterConfig(): FilterConfig = FilterConfig()
 
-    /**
-     * Initialize with default configurations.
-     * Call this in init block of child ViewModel.
-     */
     protected fun initializeConfig() {
         _uiState.value = _uiState.value.copy(
             sortConfig = getDefaultSortConfig(),
@@ -52,13 +37,6 @@ abstract class BasePaginatedViewModel<T>(
         )
     }
 
-    /**
-     * Fetch data from API.
-     *
-     * @param page Page number
-     * @param ordering Sort ordering (e.g., "-created_at", "name")
-     * @param filters Map of filter key-value pairs
-     */
     protected abstract suspend fun fetchData(
         page: Int,
         ordering: String?,
@@ -70,17 +48,10 @@ abstract class BasePaginatedViewModel<T>(
         return if (totalCount == 0) 1 else ceil(totalCount.toDouble() / pageSize).toInt()
     }
 
-    /**
-     * Marks state as needing refresh.
-     * Used after adding/editing an item.
-     */
     fun markNeedsRefresh() {
         _uiState.value = _uiState.value.copy(needsRefresh = true)
     }
 
-    /**
-     * Initial data loading.
-     */
     fun loadItems(forceRefresh: Boolean = false) {
         val current = _uiState.value
         if (current.isLoading || (!forceRefresh && !current.needsRefresh)) return
@@ -113,9 +84,6 @@ abstract class BasePaginatedViewModel<T>(
         }
     }
 
-    /**
-     * Pagination - load more items.
-     */
     fun loadMoreItems() {
         val current = _uiState.value
         if (current.isLoadingMore || !current.hasNextPage || current.error != null) return
@@ -177,9 +145,6 @@ abstract class BasePaginatedViewModel<T>(
         loadItems(forceRefresh = true)
     }
 
-    /**
-     * Called when sort option is changed.
-     */
     fun onSortChanged(sortKey: String) {
         _uiState.value = _uiState.value.copy(
             sortConfig = _uiState.value.sortConfig.withSelected(sortKey),
@@ -188,9 +153,6 @@ abstract class BasePaginatedViewModel<T>(
         loadItems(forceRefresh = true)
     }
 
-    /**
-     * Called when a filter value is changed.
-     */
     fun onFilterChanged(filterKey: String, value: Any?) {
         _uiState.value = _uiState.value.copy(
             filterConfig = _uiState.value.filterConfig.withValue(filterKey, value),
@@ -199,9 +161,6 @@ abstract class BasePaginatedViewModel<T>(
         loadItems(forceRefresh = true)
     }
 
-    /**
-     * Clear all filters.
-     */
     fun clearFilters() {
         _uiState.value = _uiState.value.copy(
             filterConfig = _uiState.value.filterConfig.clear(),
@@ -210,9 +169,6 @@ abstract class BasePaginatedViewModel<T>(
         loadItems(forceRefresh = true)
     }
 
-    /**
-     * Clear sort selection.
-     */
     fun clearSort() {
         _uiState.value = _uiState.value.copy(
             sortConfig = _uiState.value.sortConfig.withSelected(""),

@@ -19,9 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * State for the inventory item details screen.
- */
 data class InventoryItemDetailsState(
     val isLoading: Boolean = false,
     val error: String? = null,
@@ -31,7 +28,6 @@ data class InventoryItemDetailsState(
     val isDeleting: Boolean = false,
     val deleteSuccessNoInstances: Boolean = false,
 
-    // Use product sheet
     val showUseProductSheet: Boolean = false,
     val useProductAmount: String = "100",
     val useProductUnit: String = "g",
@@ -118,7 +114,6 @@ class InventoryItemDetailsViewModel : ViewModel() {
         }
     }
 
-    // --- Delete ---
 
     var onDataChanged: (() -> Unit)? = null
 
@@ -128,7 +123,6 @@ class InventoryItemDetailsViewModel : ViewModel() {
             handleApiResponse(
                 call = { inventoryItemService.deleteInventoryItem(instanceId) },
                 onSuccess = {
-                    // Optimistically remove deleted instance from local state
                     val remaining = _state.value.instances.filter { it.id != instanceId }
                     if (remaining.isEmpty()) {
                         _state.update {
@@ -155,7 +149,6 @@ class InventoryItemDetailsViewModel : ViewModel() {
         _state.update { it.copy(deleteSuccessNoInstances = false) }
     }
 
-    // --- Use Product ---
 
     fun showUseProduct() {
         val product = _state.value.product ?: return
@@ -168,7 +161,6 @@ class InventoryItemDetailsViewModel : ViewModel() {
             }
         }
 
-        // Pre-select instance with shortest expiry (FEFO)
         val instances = _state.value.instances
         val defaultInstance = instances
             .filter { !it.expirationDate.isNullOrBlank() }
@@ -270,7 +262,6 @@ class InventoryItemDetailsViewModel : ViewModel() {
                     _state.update { it.copy(isUseProductSubmitting = false, useProductSuccess = true) }
                     SnackbarManager.showMessage(successMessage)
                     onDataChanged?.invoke()
-                    // Reload product details to reflect inventory changes
                     loadProductDetails(product.id)
                 },
                 getString = getString,

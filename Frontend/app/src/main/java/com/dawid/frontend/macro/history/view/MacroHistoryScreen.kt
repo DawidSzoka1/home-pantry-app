@@ -66,7 +66,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     .background(CustomFrontendTheme.colors.background)
                     .verticalScroll(rememberScrollState())
             ) {
-                // Date range selector
                 Row(
                     modifier = Modifier
                         .padding(16.dp)
@@ -144,7 +143,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     }
                 }
 
-                // Calendar dialog
                 if (uiState.showCalendarDialog) {
                     var tempStart by remember { mutableStateOf(uiState.start) }
                     var tempEnd by remember { mutableStateOf(uiState.end) }
@@ -218,7 +216,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     )
                 }
 
-                // Loading state
                 if (uiState.isLoading) {
                     Box(
                         modifier = Modifier
@@ -229,7 +226,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         CircularProgressIndicator(color = CustomFrontendTheme.colors.accent)
                     }
                 } else if (uiState.fullDayLogs.isEmpty()) {
-                    // Empty state
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -243,7 +239,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         )
                     }
                 } else {
-                    // Main chart card
                     Column(
                         Modifier
                             .padding(horizontal = 16.dp)
@@ -255,7 +250,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                             )
                             .padding(16.dp)
                     ) {
-                        // Header row
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -277,7 +271,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                                 )
                             }
 
-                            // List/Chart toggle
                             Row(
                                 Modifier
                                     .background(
@@ -356,7 +349,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     }
                 }
 
-                // NutriScore average for period
                 uiState.avgNutriscore?.let { grade ->
                     Spacer(Modifier.height(16.dp))
                     Box(Modifier.padding(horizontal = 16.dp)) {
@@ -364,7 +356,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     }
                 }
 
-                // NOVA Group average for period
                 uiState.avgNovaGroup?.let { nova ->
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.padding(horizontal = 16.dp)) {
@@ -372,13 +363,11 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     }
                 }
 
-                // Consumed products list
                 if (uiState.consumedProducts.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
                     ConsumedProductsSection(products = uiState.consumedProducts)
                 }
 
-                // Error display
                 uiState.error?.let { error ->
                     Spacer(Modifier.height(8.dp))
                     Text(

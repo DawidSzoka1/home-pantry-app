@@ -37,14 +37,12 @@ fun ScanResultCard(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Background overlay
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.6f))
     )
 
-    // Bottom sheet
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -129,7 +127,6 @@ private fun FoundProductContent(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Barcode
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -150,7 +147,6 @@ private fun FoundProductContent(
             }
         }
 
-        // Product placeholder image
         Box(
             modifier = Modifier
                 .size(120.dp)
@@ -168,7 +164,6 @@ private fun FoundProductContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Product name
         Text(
             productInfo.displayName,
             fontSize = 22.sp,
@@ -177,7 +172,6 @@ private fun FoundProductContent(
             textAlign = TextAlign.Center
         )
 
-        // Brand
         productInfo.brand?.let { brand ->
             Text(
                 brand,
@@ -187,7 +181,6 @@ private fun FoundProductContent(
             )
         } ?: Spacer(modifier = Modifier.height(20.dp))
 
-        // Buttons
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -256,7 +249,6 @@ private fun NotFoundContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Barcode
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -283,7 +275,6 @@ private fun NotFoundContent(
             modifier = Modifier.padding(bottom = 24.dp)
         )
 
-        // Buttons
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -358,7 +349,6 @@ private fun ErrorContent(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        // Barcode
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -377,7 +367,6 @@ private fun ErrorContent(
             )
         }
 
-        // Buttons
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)

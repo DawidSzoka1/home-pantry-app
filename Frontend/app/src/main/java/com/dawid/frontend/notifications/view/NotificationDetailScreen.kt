@@ -88,7 +88,6 @@ private fun NotificationDetailContent(
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Type badge row
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -98,7 +97,6 @@ private fun NotificationDetailContent(
             ReadStatusBadge(isRead = notification.isRead)
         }
 
-        // Main content card
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -106,7 +104,6 @@ private fun NotificationDetailContent(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Icon + Title
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -141,7 +138,6 @@ private fun NotificationDetailContent(
                 color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f)
             )
 
-            // Message body
             Text(
                 text = notification.message,
                 color = CustomFrontendTheme.colors.defaultText,
@@ -150,7 +146,6 @@ private fun NotificationDetailContent(
             )
         }
 
-        // Timestamps card
         Column(
             modifier = Modifier
                 .fillMaxWidth()

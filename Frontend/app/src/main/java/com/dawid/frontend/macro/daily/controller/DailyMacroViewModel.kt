@@ -113,7 +113,7 @@ class DailyMacroViewModel : ViewModel() {
                     }
                 },
                 getString = getString,
-                onError = { /* non-404 error */ },
+                onError = {  },
                 onNotFound = {
                     _state.update {
                         it.copy(

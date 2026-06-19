@@ -21,9 +21,6 @@ import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.support.controller.SupportViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Screen displaying a list of the user's support questions.
- */
 @Composable
 fun SupportQuestionsScreen(
     supportViewModel: SupportViewModel,

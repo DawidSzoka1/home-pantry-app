@@ -67,9 +67,9 @@ fun RegisterScreen(
         navController.navigate(route = Screen.Login.route)
     }
     val passwordStrength = when {
-        registerState.password.length > 10 -> 1f to PasswordStrengthStrong // green
-        registerState.password.length > 6 -> 0.5f to PasswordStrengthMedium // yellow
-        registerState.password.isNotEmpty() -> 0.25f to PasswordStrengthWeak// red
+        registerState.password.length > 10 -> 1f to PasswordStrengthStrong
+        registerState.password.length > 6 -> 0.5f to PasswordStrengthMedium
+        registerState.password.isNotEmpty() -> 0.25f to PasswordStrengthWeak
         else -> 0f to CustomFrontendTheme.colors.borderColor
     }
     val passwordsMatch = registerState.password == registerState.confirmPassword

@@ -30,18 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
-/**
- * Data class representing a filter option with toggle.
- */
 data class FilterOption(
     val id: String,
     val label: String,
     val isEnabled: Boolean
 )
 
-/**
- * Bottom sheet with filter options (toggle switches).
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterBar(
@@ -93,9 +87,6 @@ fun FilterBar(
     }
 }
 
-/**
- * Single filter option with toggle switch.
- */
 @Composable
 fun FilterToggleOption(
     label: String,
@@ -134,9 +125,6 @@ fun FilterToggleOption(
     }
 }
 
-/**
- * Simple filter bar for "only available" type filters.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SimpleFilterBar(

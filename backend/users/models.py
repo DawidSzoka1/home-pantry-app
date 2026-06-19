@@ -9,7 +9,6 @@ from django.utils import timezone
 from utils.images import get_user_image_path
 
 
-# Create your models here.
 
 
 class User(AbstractUser):

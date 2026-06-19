@@ -4,15 +4,11 @@ import com.dawid.frontend.macro.DailyLog
 import com.dawid.frontend.macro.MealType
 import org.threeten.bp.LocalDate
 
-/**
- * UI state for the Daily Macro screen.
- */
 data class DailyMacroState(
     val currentDate: LocalDate = LocalDate.now(),
     val isLoading: Boolean = false,
     val error: String? = null,
 
-    // Goals
     val goalsId: Int? = null,
     val calorieGoal: Int = 2000,
     val proteinGoal: Int = 100,
@@ -26,7 +22,6 @@ data class DailyMacroState(
     val caffeineGoal: Int = 0,
     val cholesterolGoal: Int = 0,
 
-    // Consumed totals (from FullDayLog)
     val totalCalories: Int = 0,
     val proteinConsumed: Int = 0,
     val fatConsumed: Int = 0,
@@ -41,7 +36,6 @@ data class DailyMacroState(
     val avgNutriscore: String? = null,
     val avgNovaGroup: Double? = null,
 
-    // Daily logs (individual meals from FullDayLog.daily_logs)
     val dailyLogs: List<DailyLog> = emptyList(),
     val fullDayLogId: Int? = null
 ) {
@@ -54,7 +48,6 @@ data class DailyMacroState(
     val formattedDate: String
         get() = "${currentDate.dayOfMonth} ${currentDate.month.name.lowercase().replaceFirstChar { it.uppercase() }}"
 
-    /** Daily logs grouped by meal type in order: breakfast, lunch, dinner, snack */
     val logsByMealType: Map<MealType, List<DailyLog>>
         get() {
             val grouped = dailyLogs.groupBy { log ->

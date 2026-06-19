@@ -5,7 +5,6 @@ from products.models import ProductUnitConversion
 ZERO = Decimal('0')
 HUNDRED = Decimal('100')
 
-# Nutriscore letter -> numeric value (lower is better for scoring)
 NUTRISCORE_MAP = {'a': 5, 'b': 4, 'c': 3, 'd': 2, 'e': 1}
 
 
@@ -42,7 +41,6 @@ def calculate_ingredient_nutrition(ingredient):
     try:
         n = product.nutriments
     except Exception:
-        # Product has no nutriments record
         return {
             'weight_grams': _round2(weight_g),
             'calories': ZERO,
@@ -103,7 +101,6 @@ def calculate_recipe_nutrition(recipe):
         for key in totals:
             totals[key] += nutrition[key]
 
-        # Collect nutriscore for weighted average
         try:
             grade = ing.product.nutriments.nutriscore_grade
             if grade and grade.lower() in NUTRISCORE_MAP:
@@ -122,16 +119,13 @@ def calculate_recipe_nutrition(recipe):
             **nutrition,
         })
 
-    # Round totals
     for key in totals:
         totals[key] = _round2(totals[key])
 
-    # Per serving
     per_serving = {
         key: _round2(val / servings) for key, val in totals.items()
     }
 
-    # Health score calculation
     score = _calculate_health_score(totals, nutriscore_values, servings)
     grade = _score_to_grade(score)
 
@@ -180,31 +174,26 @@ def _calculate_health_score(totals, nutriscore_values, servings):
     fiber = float(totals['fiber'])
     servings_f = float(servings) or 1.0
 
-    # 1. Protein ratio (protein kcal / total kcal)
     protein_cal_ratio = (protein * 4) / cal
     protein_score = min(protein_cal_ratio / 0.25, 1.0) * 20
 
-    # 2. Fiber per serving
     fiber_per_serving = fiber / servings_f
     fiber_score = min(fiber_per_serving / 8.0, 1.0) * 20
 
-    # 3. Sugar to carbs ratio (lower is better)
     sugar_ratio = sugar / carbs
     sugar_score = max(1.0 - (sugar_ratio - 0.10) / 0.70, 0.0) * 20
     sugar_score = min(sugar_score, 20.0)
 
-    # 4. Saturated fat ratio (lower is better)
     sat_ratio = sat_fat / fat
     sat_score = max(1.0 - (sat_ratio - 0.20) / 0.60, 0.0) * 20
     sat_score = min(sat_score, 20.0)
 
-    # 5. Nutriscore weighted average
     if nutriscore_values:
         total_weight = sum(float(w) for _, w in nutriscore_values) or 1.0
         weighted = sum(s * float(w) for s, w in nutriscore_values) / total_weight
         nutri_score = (weighted / 5.0) * 20
     else:
-        nutri_score = 10.0  # neutral
+        nutri_score = 10.0
 
     total = protein_score + fiber_score + sugar_score + sat_score + nutri_score
     return round(max(0, min(100, total)))

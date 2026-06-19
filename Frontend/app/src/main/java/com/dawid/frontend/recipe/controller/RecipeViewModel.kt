@@ -14,9 +14,6 @@ import com.dawid.frontend.recipe.Recipe
 import com.dawid.frontend.recipe.service.RecipeService
 import retrofit2.Response
 
-/**
- * ViewModel for Recipe list with pagination support.
- */
 class RecipeViewModel(application: Application) : BasePaginatedViewModel<Recipe>(application) {
 
     override val pageSize = 20

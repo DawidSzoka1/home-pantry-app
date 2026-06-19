@@ -107,7 +107,6 @@ class RecipeGeneratorViewModel : ViewModel() {
             call = { recipeService.generateRecipes(request) },
             onSuccess = { response ->
                 if (response.recipes.isEmpty() && !isFallbackAttempt && !includePartial) {
-                    // No fully-makeable recipes found – retry with partial matches as fallback
                     doGenerate(inventoryIds, count, includePartial = true, isFallbackAttempt = true)
                 } else {
                     _state.update {

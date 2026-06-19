@@ -97,7 +97,6 @@ fun IndexScreen(
 
                 Spacer(Modifier.height(16.dp))
 
-                // Quick actions
                 QuickActionsRow(
                     onScan = { navController.navigate(Screen.Scanner.route) },
                     onAddRecipe = { navController.navigate(Screen.RecipeAdd.route) },
@@ -106,7 +105,6 @@ fun IndexScreen(
 
                 Spacer(Modifier.height(16.dp))
 
-                // Expiring products card
                 ExpiringProductsCard(
                     isLoading = state.isLoadingExpiring,
                     expiringItems = state.expiringItems,
@@ -241,7 +239,6 @@ private fun ExpiringProductsCard(
                     )
                     Spacer(Modifier.height(8.dp))
 
-                    // Show up to 3 expiring items
                     expiringItems.take(3).forEach { item ->
                         val productName = item.product?.name ?: stringResource(R.string.no_name)
                         val expiryText = getExpiryText(item.expirationDate)

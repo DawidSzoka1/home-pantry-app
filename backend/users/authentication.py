@@ -12,7 +12,6 @@ class UserAuthentication(authentication.TokenAuthentication):
         try:
             user = tools.get_user_from_request(request, token)
         except Exception as e:
-            # Re-raise if it's already our custom exception
             if hasattr(e, 'error_code'):
                 raise e
             raise UnknownError(message=str(e))

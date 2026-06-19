@@ -2,13 +2,6 @@ package com.dawid.frontend.global.views.list
 
 import androidx.annotation.StringRes
 
-/**
- * Configuration for a sort option.
- *
- * @param key The API parameter value (e.g., "-created_at", "name")
- * @param labelResId String resource ID for the label
- * @param label Fallback label if no resource
- */
 data class SortOption(
     val key: String,
     @StringRes val labelResId: Int? = null,
@@ -19,12 +12,6 @@ data class SortOption(
     }
 }
 
-/**
- * Configuration for sorting in a list.
- *
- * @param options Available sort options
- * @param selectedKey Currently selected sort key
- */
 data class SortConfig(
     val options: List<SortOption> = emptyList(),
     val selectedKey: String = ""
@@ -35,26 +22,13 @@ data class SortConfig(
     fun withSelected(key: String) = copy(selectedKey = key)
 }
 
-/**
- * Types of filter inputs.
- */
 enum class FilterType {
-    TOGGLE,      // Boolean switch
-    SINGLE_SELECT, // Radio buttons
-    TEXT,        // Text input
-    NUMBER       // Number input
+    TOGGLE,
+    SINGLE_SELECT,
+    TEXT,
+    NUMBER
 }
 
-/**
- * Configuration for a single filter.
- *
- * @param key The API parameter name
- * @param labelResId String resource ID for the label
- * @param label Fallback label
- * @param type Type of filter input
- * @param options For SINGLE_SELECT: available options
- * @param value Current filter value
- */
 data class FilterItem(
     val key: String,
     @StringRes val labelResId: Int? = null,
@@ -72,20 +46,12 @@ data class FilterItem(
         }
 }
 
-/**
- * Option for SINGLE_SELECT filter.
- */
 data class FilterSelectOption(
     val key: String,
     @StringRes val labelResId: Int? = null,
     val label: String = ""
 )
 
-/**
- * Configuration for all filters in a list.
- *
- * @param items List of filter configurations
- */
 data class FilterConfig(
     val items: List<FilterItem> = emptyList()
 ) {
@@ -116,9 +82,6 @@ data class FilterConfig(
     )
 }
 
-/**
- * Combined list configuration for sort and filter.
- */
 data class ListConfiguration(
     val sortConfig: SortConfig = SortConfig(),
     val filterConfig: FilterConfig = FilterConfig()

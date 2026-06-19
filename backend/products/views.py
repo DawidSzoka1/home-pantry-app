@@ -70,7 +70,6 @@ class ProductViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Delete old image if exists
         if product.image:
             product.image.delete(save=False)
 
@@ -161,7 +160,6 @@ class ProductViewSet(viewsets.ModelViewSet):
         nutriments_data = request.data.get('nutriments', {})
         item_data = request.data.get('inventory_item')
 
-        # Validate inventory exists and belongs to user before creating anything
         inventory = None
         if item_data:
             inv_id = item_data.get('inventory')
@@ -180,7 +178,6 @@ class ProductViewSet(viewsets.ModelViewSet):
                 )
 
         with transaction.atomic():
-            # Create Product
             serving_size_unit = product_data.get('serving_size_unit', 'g')
             product = models.Product.objects.create(
                 name=product_data['name'],
@@ -191,7 +188,6 @@ class ProductViewSet(viewsets.ModelViewSet):
                 servingSize_unit=serving_size_unit,
             )
 
-            # Create Nutriments
             models.Nutriments.objects.create(
                 product=product,
                 calories=nutriments_data.get('calories', 0),
@@ -209,10 +205,8 @@ class ProductViewSet(viewsets.ModelViewSet):
                 nova_group=nutriments_data.get('nova_group', 0),
             )
 
-            # Create standard unit conversions
             ProductService.standard_unit(product, serving_size_unit or 'g')
 
-            # Create InventoryItem if requested
             inventory_item = None
             if item_data and inventory:
                 inventory_item = InventoryItem.objects.create(

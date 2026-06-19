@@ -15,9 +15,6 @@ data class ConsumedProductSummary(
     val totalFat: Double
 )
 
-/**
- * UI state for the Macro History screen.
- */
 data class MacroHistoryState(
     val start: LocalDate = LocalDate.now().minusDays(7),
     val end: LocalDate = LocalDate.now(),

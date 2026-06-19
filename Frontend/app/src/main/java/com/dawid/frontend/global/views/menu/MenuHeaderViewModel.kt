@@ -24,8 +24,6 @@ class MenuHeaderViewModel : ViewModel() {
     val state: StateFlow<MenuHeaderState> = _state.asStateFlow()
 
     init {
-        // Reactively collect profile changes from cache.
-        // When AccountViewModel saves profile, the menu header updates automatically.
         viewModelScope.launch {
             UserProfileCache.profile.collect { profile ->
                 if (profile != null) {

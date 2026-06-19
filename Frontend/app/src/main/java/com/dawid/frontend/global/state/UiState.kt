@@ -3,67 +3,41 @@ package com.dawid.frontend.global.state
 import com.dawid.frontend.global.views.list.FilterConfig
 import com.dawid.frontend.global.views.list.SortConfig
 
-/**
- * Base interface for all UI states providing consistent error handling.
- * Implement this interface in your state classes to get unified error management.
- */
 interface BaseUiState {
-    /** Indicates if a network request is in progress */
     val isLoading: Boolean
 
-    /** Error message from API (already localized) */
     val error: String?
 
-    /** Indicates if the last operation was successful */
     val isSuccess: Boolean
 }
 
-/**
- * Interface for list-based UI states with pagination support.
- * Extends BaseUiState with pagination fields.
- *
- * @param T The type of items in the list
- */
 interface PaginatedUiState<T> : BaseUiState {
-    /** The list of items */
     val items: List<T>
 
-    /** Current page number (1-based) */
     val currentPage: Int
 
-    /** Total number of pages available */
     val totalPages: Int
 
-    /** Total number of items across all pages */
     val totalItems: Int
 
-    /** Number of items per page */
     val pageSize: Int
 
-    /** Indicates if there are more pages to load */
     val hasNextPage: Boolean
         get() = currentPage < totalPages
 
-    /** Indicates if the list is empty */
     val isEmpty: Boolean get() = items.isEmpty() && !isLoading
 
-    /** Indicates if currently loading more items (not initial load) */
     val isLoadingMore: Boolean
 
-    /** Indicates if data needs to be refreshed */
     val needsRefresh: Boolean
 
-    /** Sort configuration */
     val sortConfig: SortConfig
 
-    /** Filter configuration */
     val filterConfig: FilterConfig
 
-    /** Current ordering value for API */
     val ordering: String?
         get() = sortConfig.selectedKey.takeIf { it.isNotBlank() }
 
-    /** Current filters as query map for API */
     val filtersMap: Map<String, Any?>
         get() = filterConfig.toQueryMap()
 
@@ -74,10 +48,6 @@ interface PaginatedUiState<T> : BaseUiState {
     fun copyWithLoadingMore(isLoadingMore: Boolean): PaginatedUiState<T>
 }
 
-/**
- * Data class representing pagination info from API response.
- * Use this to parse pagination metadata from backend.
- */
 data class PaginationInfo(
     val currentPage: Int = 1,
     val totalPages: Int = 1,
@@ -105,10 +75,6 @@ data class PaginationInfo(
     }
 }
 
-/**
- * Sealed class representing the result of a UI operation.
- * Use this for one-time events like showing snackbars or navigation.
- */
 sealed class UiEvent {
     data class ShowError(val message: String) : UiEvent()
     data class ShowSuccess(val message: String) : UiEvent()
@@ -116,9 +82,6 @@ sealed class UiEvent {
     data class Navigate(val route: String) : UiEvent()
 }
 
-/**
- * Extension function to create a copy of PaginatedUiState with error cleared.
- */
 fun <T, S : PaginatedUiState<T>> S.clearError(): S {
     @Suppress("UNCHECKED_CAST")
     return when (this) {
@@ -127,10 +90,6 @@ fun <T, S : PaginatedUiState<T>> S.clearError(): S {
     }
 }
 
-/**
- * Default implementation of PaginatedUiState for common use cases.
- * Can be used directly or as a reference for custom implementations.
- */
 data class ListState<T>(
     override val items: List<T> = emptyList(),
     override val isLoading: Boolean = false,
@@ -163,9 +122,6 @@ data class ListState<T>(
         )
     }
 
-    /**
-     * Returns a copy with new page of items appended.
-     */
     fun appendItems(
         newItems: List<T>,
         pagination: PaginationInfo
@@ -180,9 +136,6 @@ data class ListState<T>(
         isSuccess = true
     )
 
-    /**
-     * Returns a copy with items replaced (for refresh).
-     */
     fun replaceItems(
         newItems: List<T>,
         pagination: PaginationInfo

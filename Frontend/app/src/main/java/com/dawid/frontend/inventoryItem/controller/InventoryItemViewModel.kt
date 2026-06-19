@@ -19,9 +19,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import retrofit2.Response
 
-/**
- * ViewModel for InventoryItem list with pagination support.
- */
 class InventoryItemViewModel(application: Application) :
     BasePaginatedViewModel<InventoryItem>(application) {
 
@@ -29,10 +26,6 @@ class InventoryItemViewModel(application: Application) :
 
     private val api = ApiProvider.create<InventoryItemService>()
 
-    /**
-     * Grouped state that merges inventory items by productId.
-     * Shows one card per product with total quantity and earliest expiry date.
-     */
     val groupedUiState: StateFlow<ListState<InventoryItem>> = _uiState.map { state ->
         val grouped = state.items
             .groupBy { it.product?.id ?: it.id }

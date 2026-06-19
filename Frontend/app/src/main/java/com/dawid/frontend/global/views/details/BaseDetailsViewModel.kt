@@ -9,9 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import retrofit2.Response
 import kotlinx.coroutines.launch
 
-/**
- * State for details screen.
- */
 data class DetailsState<T>(
     val item: T? = null,
     val isLoading: Boolean = false,
@@ -19,12 +16,6 @@ data class DetailsState<T>(
     val isSuccess: Boolean = false
 )
 
-/**
- * Base ViewModel for details screens.
- * Provides common functionality for loading single item details.
- *
- * @param T The type of item being displayed
- */
 abstract class BaseDetailsViewModel<T>(
     application: Application
 ) : AndroidViewModel(application) {
@@ -34,15 +25,8 @@ abstract class BaseDetailsViewModel<T>(
 
     lateinit var getString: ((Int) -> String)
 
-    /**
-     * Fetch item details from API.
-     * Must be implemented by concrete ViewModel.
-     */
     protected abstract suspend fun fetchItem(id: String): Response<T>
 
-    /**
-     * Load item details by ID.
-     */
     fun loadItem(id: String) {
         if (_uiState.value.isLoading) return
 
@@ -71,24 +55,15 @@ abstract class BaseDetailsViewModel<T>(
         }
     }
 
-    /**
-     * Refresh item details.
-     */
     fun refresh(id: String) {
         _uiState.value = _uiState.value.copy(item = null)
         loadItem(id)
     }
 
-    /**
-     * Clear error state.
-     */
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null)
     }
 
-    /**
-     * Reset state to initial.
-     */
     fun reset() {
         _uiState.value = DetailsState()
     }

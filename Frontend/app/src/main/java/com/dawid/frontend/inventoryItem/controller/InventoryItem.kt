@@ -2,9 +2,6 @@ package com.dawid.frontend.inventoryItem.controller
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Inventory item representing a product stored in an inventory.
- */
 data class InventoryItem(
     val id: Int? = null,
     val product: ProductDto? = null,
@@ -25,9 +22,6 @@ data class InventoryItem(
     val instanceCount: Int = 1
 )
 
-/**
- * Request body for creating inventory item.
- */
 data class InventoryItemCreateRequest(
     @SerializedName("product")
     val productId: Int,
@@ -39,9 +33,6 @@ data class InventoryItemCreateRequest(
     val expirationDate: String? = null
 )
 
-/**
- * Additional product image (back photo, nutrition label, ingredients, etc.).
- */
 data class ProductImageDto(
     val id: Int,
     @SerializedName("image_url")
@@ -51,9 +42,6 @@ data class ProductImageDto(
     val order: Int,
 )
 
-/**
- * Product data with full details including nutriments and allergens.
- */
 data class ProductDto(
     val id: Int,
     val name: String?,
@@ -75,9 +63,6 @@ data class ProductDto(
     val displayName: String get() = name ?: ""
 }
 
-/**
- * Nutriments data for a product (per 100g/ml).
- */
 data class NutrimentsDto(
     val id: Int? = null,
     val calories: Double?,
@@ -98,9 +83,6 @@ data class NutrimentsDto(
     val novaGroup: Int?
 )
 
-/**
- * Allergen information.
- */
 data class AllergenDto(
     val id: Int,
     val code: String?,

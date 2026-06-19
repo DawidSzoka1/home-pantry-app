@@ -2,9 +2,6 @@ package com.dawid.frontend.support.controller
 
 import com.dawid.frontend.support.service.Question
 
-/**
- * UI state for the Support form screen.
- */
 data class SupportState(
     val error: String? = null,
     val firstName: String = "",

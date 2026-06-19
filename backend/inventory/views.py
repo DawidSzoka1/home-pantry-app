@@ -40,7 +40,6 @@ class InventoryItemViewSet(viewsets.ModelViewSet):
         write_serializer = self.get_serializer(data=request.data)
         write_serializer.is_valid(raise_exception=True)
         self.perform_create(write_serializer)
-        # Return rich response with nested product data
         read_serializer = serializers.InventoryItemSerializer(write_serializer.instance)
         return Response(read_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -126,7 +125,6 @@ class InventoryViewSet(viewsets.ModelViewSet):
             inventory=inventory, user=user, product__isnull=False
         ).select_related('product__nutriments')
 
-        # --- Summary ---
         total_items = items.count()
         unique_products = items.values('product').distinct().count()
 
@@ -152,7 +150,6 @@ class InventoryViewSet(viewsets.ModelViewSet):
             'nearest_expiring_product': nearest_item.product.name if nearest_item and nearest_item.product else None,
         }
 
-        # --- Nutrition estimate (items with gram-based units) ---
         gram_units = ('g', 'gram', 'grams', 'ml', 'milliliter')
         nutrition_qs = items.filter(
             unit_of_measure__in=gram_units,
@@ -176,7 +173,6 @@ class InventoryViewSet(viewsets.ModelViewSet):
             ),
         )
 
-        # --- Top products (by item count, max 5) ---
         top_products_qs = (
             items.values('product__id', 'product__name')
             .annotate(
@@ -196,7 +192,6 @@ class InventoryViewSet(viewsets.ModelViewSet):
                 'unit': first_item.unit_of_measure if first_item else 'g',
             })
 
-        # --- Activity (last 30 days from InventoryLog) ---
         logs = models.InventoryLog.objects.filter(
             inventory=inventory, user=user,
         )
@@ -209,7 +204,6 @@ class InventoryViewSet(viewsets.ModelViewSet):
             'last_activity_date': logs.order_by('-created_at').values_list('created_at', flat=True).first(),
         }
 
-        # --- NutriScore distribution ---
         nutriscore_qs = (
             items.values('product__nutriments__nutriscore_grade')
             .annotate(count=Count('id'))

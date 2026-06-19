@@ -22,6 +22,7 @@ fun BarcodeScanner(
     onDetected: (DetectedBarcode, Int, Int) -> Unit,
     onCameraStarted: (CameraControl?) -> Unit
 ) {
+
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 

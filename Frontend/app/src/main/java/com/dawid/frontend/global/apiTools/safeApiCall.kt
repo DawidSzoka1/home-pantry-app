@@ -19,7 +19,6 @@ suspend fun <T> safeApiCall(call: suspend () -> Response<T>): Resource<T> {
         if (body != null) {
             return Resource.Success(body)
         }
-        // Handle successful responses with no body (e.g. 204 No Content from DELETE)
         @Suppress("UNCHECKED_CAST")
         return Resource.Success(Unit as T)
     } catch (e: IOException) {

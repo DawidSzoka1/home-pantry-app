@@ -13,7 +13,6 @@ logger = logging.getLogger(__name__)
 class ProductService:
     @staticmethod
     def standard_unit(product, default_unit):
-        # default unit
         unit, _ = Unit.objects.get_or_create(name=default_unit, is_base_unit=True)
         ProductUnitConversion.objects.get_or_create(
             product=product, unit=unit, weight=1
@@ -126,7 +125,6 @@ class ProductService:
         allergen_data = data.get('allergens_tags', [])
         allergens_ingredients = data.get('allergens_from_ingredients', "")
 
-        # Tworzymy obiekt - Zapisujemy wartości na 100g (standard OFF)
         default_unit = data.get('serving_quantity_unit')
         with transaction.atomic():
             product = Product.objects.create(
@@ -148,7 +146,6 @@ class ProductService:
             ProductService.add_allergen(product, allergens_ingredients.split(','))
             ProductService.add_allergen(product, allergen_data)
 
-        # Pobieranie zdjęć poza transakcją — żądania HTTP nie blokują połączenia z DB
         image = ProductService.fetch_product_image(data)
         if image:
             product.image = image

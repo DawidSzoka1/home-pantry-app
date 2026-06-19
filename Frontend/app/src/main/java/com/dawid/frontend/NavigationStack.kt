@@ -92,7 +92,6 @@ fun NavigationStack(
         }
     }
 
-    // Activity-scoped ViewModels — persist across navigation, data is not re-fetched
     val inventoryViewModel: InventoryViewModel = viewModel(activity)
     val recipeViewModel: RecipeViewModel = viewModel(activity)
     val inventoryItemViewModel: InventoryItemViewModel = viewModel(activity)

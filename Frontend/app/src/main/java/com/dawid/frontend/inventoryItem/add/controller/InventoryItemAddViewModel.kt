@@ -136,9 +136,6 @@ class InventoryItemAddViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
-    /**
-     * Product already exists (from scanner) - just create the inventory item.
-     */
     private suspend fun createInventoryItemOnly(state: InventoryItemAddState, onSuccess: () -> Unit) {
         val expirationDate = formatExpirationDate(state.expiryDateMillis)
 
@@ -163,10 +160,6 @@ class InventoryItemAddViewModel(application: Application) : AndroidViewModel(app
         )
     }
 
-    /**
-     * Product doesn't exist - use create-with-item endpoint to create
-     * Product + Nutriments + InventoryItem in one atomic call.
-     */
     private suspend fun createProductWithItem(state: InventoryItemAddState, onSuccess: () -> Unit) {
         val expirationDate = formatExpirationDate(state.expiryDateMillis)
 

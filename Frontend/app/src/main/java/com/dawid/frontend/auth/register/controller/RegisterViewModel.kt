@@ -47,10 +47,6 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
             _registerState.value.copy(passwordVisible = !_registerState.value.passwordVisible)
     }
 
-    /**
-     * Validate all form fields using FormValidator.
-     * @return true if all fields are valid
-     */
     private fun validateForm(): Boolean {
         val login = _registerState.value.login
         val email = _registerState.value.email
@@ -91,10 +87,8 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun onSubmit() {
-        // Clear previous errors
         clearError()
 
-        // Validate form
         if (!validateForm()) {
             return
         }
@@ -122,9 +116,6 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    /**
-     * Clear all error states.
-     */
     fun clearError() {
         _registerState.value = _registerState.value.copy(
             loginError = null,

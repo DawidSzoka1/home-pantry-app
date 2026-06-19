@@ -46,15 +46,6 @@ import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.ErrorRed
 import kotlinx.coroutines.delay
 
-/**
- * Banner displayed at the top of screen when there's an API error.
- * Auto-dismisses after specified duration.
- *
- * @param error The error message to display
- * @param onDismiss Callback when banner is dismissed
- * @param onRetry Optional callback for retry action
- * @param autoDismissMillis Auto-dismiss delay (0 to disable)
- */
 @Composable
 fun ApiErrorBanner(
     error: String?,
@@ -62,7 +53,6 @@ fun ApiErrorBanner(
     onRetry: (() -> Unit)? = null,
     autoDismissMillis: Long = 5000L
 ) {
-    // Auto-dismiss after delay
     if (error != null && autoDismissMillis > 0) {
         LaunchedEffect(error) {
             delay(autoDismissMillis)
@@ -133,13 +123,6 @@ fun ApiErrorBanner(
     }
 }
 
-/**
- * Full-screen error view with retry option.
- * Use when entire screen fails to load.
- *
- * @param message Error message to display
- * @param onRetry Callback when retry button is clicked
- */
 @Composable
 fun FullScreenError(
     message: String,
@@ -203,16 +186,6 @@ fun FullScreenError(
     }
 }
 
-/**
- * Composable wrapper that handles error display based on BaseUiState.
- * Shows error banner for non-critical errors, full screen for critical ones.
- *
- * @param state The UI state implementing BaseUiState
- * @param onClearError Callback to clear error from state
- * @param onRetry Optional retry callback
- * @param showFullScreenOnEmpty If true, shows full screen error when list is empty and has error
- * @param content The main content to display
- */
 @Composable
 fun <T : BaseUiState> ErrorAwareContent(
     state: T,
@@ -222,7 +195,6 @@ fun <T : BaseUiState> ErrorAwareContent(
     content: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // Check if we should show full screen error
         val showFullScreen = state.error != null &&
                 showFullScreenOnEmpty &&
                 (state as? com.dawid.frontend.global.state.PaginatedUiState<*>)?.isEmpty == true
@@ -236,10 +208,8 @@ fun <T : BaseUiState> ErrorAwareContent(
                 }
             )
         } else {
-            // Show main content with error banner overlay
             content()
 
-            // Error banner at top
             ApiErrorBanner(
                 error = state.error,
                 onDismiss = onClearError,

@@ -118,7 +118,6 @@ fun RecipeGeneratorScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Section 1: Inventory selection
             InventorySelectionSection(
                 inventories = state.inventories,
                 selectedIds = state.selectedInventoryIds,
@@ -129,7 +128,6 @@ fun RecipeGeneratorScreen(
 
             HorizontalDivider(color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f))
 
-            // Section 2: Recipe count
             RecipeCountSection(
                 count = state.count,
                 onCountChange = { viewModel.setCount(it) }
@@ -137,7 +135,6 @@ fun RecipeGeneratorScreen(
 
             HorizontalDivider(color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f))
 
-            // Section 3: Only-makeable toggle
             OnlyMakeableSection(
                 onlyMakeable = state.onlyMakeable,
                 onToggle = { viewModel.toggleOnlyMakeable() }
@@ -145,7 +142,6 @@ fun RecipeGeneratorScreen(
 
             HorizontalDivider(color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f))
 
-            // Section 4: Generate button
             Button(
                 onClick = { viewModel.generate() },
                 modifier = Modifier
@@ -176,7 +172,6 @@ fun RecipeGeneratorScreen(
                 }
             }
 
-            // Error
             state.error?.let { error ->
                 Text(
                     text = error,
@@ -185,7 +180,6 @@ fun RecipeGeneratorScreen(
                 )
             }
 
-            // Section 4: Results
             if (state.hasGenerated) {
                 HorizontalDivider(color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f))
                 ResultsSection(
@@ -297,7 +291,6 @@ private fun InventorySelectionSection(
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 32.dp)
             ) {
-                // Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -320,7 +313,6 @@ private fun InventorySelectionSection(
 
                 Spacer(Modifier.height(8.dp))
 
-                // All inventories row
                 InventorySheetRow(
                     icon = { Icon(Icons.Outlined.Warehouse, contentDescription = null, modifier = Modifier.size(20.dp), tint = it) },
                     label = stringResource(R.string.all_inventories),
@@ -336,7 +328,6 @@ private fun InventorySelectionSection(
                     color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.15f)
                 )
 
-                // Individual inventories
                 inventories.forEach { inventory ->
                     val isSelected = inventory.id != null && inventory.id in selectedIds
                     InventorySheetRow(
