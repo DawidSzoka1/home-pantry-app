@@ -1,5 +1,6 @@
 package com.dawid.frontend.support.view
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,16 +13,18 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.dawid.frontend.R
+import com.dawid.frontend.Screen
 import com.dawid.frontend.global.views.genericTextFields.OutlinedTextFieldWithIcon
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
 import com.dawid.frontend.support.controller.SupportViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
-import com.dawid.frontend.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,18 +33,32 @@ fun SupportScreen(
     navController: NavController
 ) {
     val scrollState = rememberScrollState()
+    val state by supportViewModel.state.collectAsState()
+    val context = LocalContext.current
 
-    val supportUiState by supportViewModel.supportState.collectAsState()
-    val defaultTopic = stringResource(R.string.application_error)
     LaunchedEffect(Unit) {
-        supportViewModel.onTopicChange(defaultTopic)
+        supportViewModel.getString = { resId -> context.getString(resId) }
     }
-    val topics = listOf(
-        defaultTopic,
-        stringResource(R.string.general_question),
-        stringResource(R.string.suggestion),
-        stringResource(R.string.other)
+
+    val typeOptions = listOf(
+        "GEN" to stringResource(R.string.support_type_general),
+        "BUG" to stringResource(R.string.support_type_bug),
+        "FEA" to stringResource(R.string.support_type_feature),
+        "ACC" to stringResource(R.string.support_type_account),
+        "OTH" to stringResource(R.string.support_type_other)
     )
+
+    val selectedTypeLabel = typeOptions.find { it.first == state.selectedType }?.second
+        ?: stringResource(R.string.support_type_general)
+
+    val successMessage = stringResource(R.string.support_send_success)
+    LaunchedEffect(state.sendSuccess) {
+        if (state.sendSuccess) {
+            Toast.makeText(context, successMessage, Toast.LENGTH_SHORT).show()
+            supportViewModel.clearSendSuccess()
+        }
+    }
+
     BaseScreen(
         primaryScreenName = stringResource(R.string.support_title),
         navController = navController,
@@ -89,23 +106,59 @@ fun SupportScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                SectionTitle(stringResource(R.string.support_my_questions))
+                OutlinedButton(
+                    onClick = { navController.navigate(Screen.SupportQuestions.route) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = CustomFrontendTheme.colors.accent
+                    ),
+                    border = ButtonDefaults.outlinedButtonBorder(enabled = true)
+                ) {
+                    Icon(
+                        Icons.Outlined.QuestionAnswer,
+                        contentDescription = null,
+                        tint = CustomFrontendTheme.colors.accent
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.support_view_questions),
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
                 SectionTitle(stringResource(R.string.support_form_title))
+
                 OutlinedTextFieldWithIcon(
-                    value = supportUiState.name,
-                    onValueChange = { supportViewModel.onNameChange(it) },
-                    placeholder = stringResource(R.string.name),
+                    value = state.firstName,
+                    onValueChange = { supportViewModel.onFirstNameChange(it) },
+                    placeholder = stringResource(R.string.first_name),
                     isError = false,
-                    errorMassage = "",
+                    errorMessage = "",
                     label = "",
                     icon = Icons.Default.Person,
                     spaceUp = false
                 )
+
                 OutlinedTextFieldWithIcon(
-                    value = supportUiState.email,
+                    value = state.lastName,
+                    onValueChange = { supportViewModel.onLastNameChange(it) },
+                    placeholder = stringResource(R.string.last_name),
+                    isError = false,
+                    errorMessage = "",
+                    label = "",
+                    icon = Icons.Default.Person
+                )
+
+                OutlinedTextFieldWithIcon(
+                    value = state.email,
                     onValueChange = { supportViewModel.onEmailChange(it) },
                     placeholder = stringResource(R.string.e_mail),
                     isError = false,
-                    errorMassage = "",
+                    errorMessage = "",
                     label = "",
                     icon = Icons.Default.Email
                 )
@@ -114,7 +167,7 @@ fun SupportScreen(
 
                 Box {
                     OutlinedTextFieldWithIcon(
-                        value = supportUiState.topic,
+                        value = selectedTypeLabel,
                         onValueChange = { },
                         label = "",
                         placeholder = "",
@@ -129,27 +182,28 @@ fun SupportScreen(
                             }
                         },
                         isError = false,
-                        errorMassage = ""
+                        errorMessage = ""
                     )
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
                         containerColor = CustomFrontendTheme.colors.itemCard
                     ) {
-                        topics.forEach {
+                        typeOptions.forEach { (code, label) ->
                             DropdownMenuItem(
-                                text = { Text(it, color = CustomFrontendTheme.colors.defaultText) },
+                                text = { Text(label, color = CustomFrontendTheme.colors.defaultText) },
                                 onClick = {
-                                    supportViewModel.onTopicChange(it)
+                                    supportViewModel.onTypeChange(code)
                                     expanded = false
                                 }
                             )
                         }
                     }
                 }
+
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(
-                    value = supportUiState.message,
+                    value = state.message,
                     onValueChange = { supportViewModel.onMessageChange(it) },
                     placeholder = {
                         Text(
@@ -169,14 +223,31 @@ fun SupportScreen(
                         .height(140.dp)
                 )
 
+                if (state.error != null) {
+                    Text(
+                        text = state.error!!,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+
                 Button(
-                    onClick = { supportViewModel.onSend() },
+                    onClick = { supportViewModel.sendQuestion() },
+                    enabled = !state.isSending,
                     colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
                 ) {
+                    if (state.isSending) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = CustomFrontendTheme.colors.background,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
                     Text(
                         stringResource(R.string.send),
                         color = CustomFrontendTheme.colors.background,

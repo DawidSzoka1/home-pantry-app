@@ -2,6 +2,7 @@ package com.dawid.frontend.auth.register.view
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Email
@@ -32,8 +34,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
@@ -57,13 +63,13 @@ fun RegisterScreen(
     registerViewModel.getString = { it -> context.getString(it) }
     val registerState by registerViewModel.registerState.collectAsState()
     if (registerState.success) {
-        Screen.Args.REGISTER_SUCCESS = "Pomyślnie stworzono konto zaloguj sie"
+        Screen.Args.REGISTER_SUCCESS = context.getString(R.string.register_success)
         navController.navigate(route = Screen.Login.route)
     }
     val passwordStrength = when {
-        registerState.password.length > 10 -> 1f to PasswordStrengthStrong // green
-        registerState.password.length > 6 -> 0.5f to PasswordStrengthMedium // yellow
-        registerState.password.isNotEmpty() -> 0.25f to PasswordStrengthWeak// red
+        registerState.password.length > 10 -> 1f to PasswordStrengthStrong
+        registerState.password.length > 6 -> 0.5f to PasswordStrengthMedium
+        registerState.password.isNotEmpty() -> 0.25f to PasswordStrengthWeak
         else -> 0f to CustomFrontendTheme.colors.borderColor
     }
     val passwordsMatch = registerState.password == registerState.confirmPassword
@@ -71,6 +77,7 @@ fun RegisterScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(CustomFrontendTheme.colors.background)
+            .statusBarsPadding()
             .padding(horizontal = 16.dp)
             .imePadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -85,7 +92,7 @@ fun RegisterScreen(
                 IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = CustomFrontendTheme.colors.defaultText
                     )
                 }
@@ -112,7 +119,7 @@ fun RegisterScreen(
                 placeholder = stringResource(R.string.put_login),
                 icon = Icons.Default.Person,
                 isError = !registerState.loginError.isNullOrEmpty(),
-                errorMassage = registerState.loginError
+                errorMessage = registerState.loginError
             )
 
             OutlinedTextFieldWithIcon(
@@ -122,7 +129,7 @@ fun RegisterScreen(
                 placeholder = stringResource(R.string.put_email),
                 icon = Icons.Default.Email,
                 isError = !registerState.emailError.isNullOrEmpty(),
-                errorMassage = registerState.emailError
+                errorMessage = registerState.emailError
             )
 
             OutlinedPasswordField(
@@ -173,17 +180,52 @@ fun RegisterScreen(
                 color = CustomFrontendTheme.colors.textSecondary
             )
             Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(R.string.register_click) +
-                        " '${stringResource(R.string.register_title)}'," +
-                        " ${stringResource(R.string.register_accept)} " +
-                        "${stringResource(R.string.register_policy)} " +
-                        stringResource(R.string.and) +
-                        " ${stringResource(R.string.statute)}.",
+            val clickText = stringResource(R.string.register_click)
+            val titleText = stringResource(R.string.register_title)
+            val acceptText = stringResource(R.string.register_accept)
+            val policyText = stringResource(R.string.register_policy)
+            val andText = stringResource(R.string.and)
+            val statuteText = stringResource(R.string.statute)
+
+            val normalStyle = SpanStyle(
                 color = CustomFrontendTheme.colors.textSecondary,
+                fontSize = 12.sp
+            )
+            val linkStyle = SpanStyle(
+                color = CustomFrontendTheme.colors.accent,
                 fontSize = 12.sp,
-                lineHeight = 18.sp,
-                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.Bold,
+                textDecoration = TextDecoration.Underline
+            )
+
+            val annotatedString = buildAnnotatedString {
+                withStyle(normalStyle) { append("$clickText '$titleText', $acceptText ") }
+                pushStringAnnotation(tag = "POLICY", annotation = "policy")
+                withStyle(linkStyle) { append(policyText) }
+                pop()
+                withStyle(normalStyle) { append(" $andText ") }
+                pushStringAnnotation(tag = "STATUTE", annotation = "statute")
+                withStyle(linkStyle) { append(statuteText) }
+                pop()
+                withStyle(normalStyle) { append(".") }
+            }
+
+            ClickableText(
+                text = annotatedString,
+                style = androidx.compose.ui.text.TextStyle(
+                    textAlign = TextAlign.Center,
+                    lineHeight = 18.sp
+                ),
+                onClick = { offset ->
+                    annotatedString.getStringAnnotations("POLICY", offset, offset)
+                        .firstOrNull()?.let {
+                            navController.navigate(Screen.PrivacyPolicy.route)
+                        }
+                    annotatedString.getStringAnnotations("STATUTE", offset, offset)
+                        .firstOrNull()?.let {
+                            navController.navigate(Screen.TermOfUse.route)
+                        }
+                }
             )
         }
     }

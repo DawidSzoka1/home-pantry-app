@@ -17,37 +17,54 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.dawid.frontend.Screen
+import com.dawid.frontend.global.IconMapper
 import com.dawid.frontend.global.views.addViews.AddBottomBar
+import com.dawid.frontend.global.views.form.FormEffectHandler
+import com.dawid.frontend.global.views.form.FormTextField
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.inventory.controller.InventoryAddViewModel
+import com.dawid.frontend.inventory.controller.InventoryViewModel
+import com.dawid.frontend.global.views.snackbar.SnackbarManager
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.R
+import androidx.compose.ui.res.stringResource
 
 
 @Composable
 fun InventoryAddScreen(
-    navController: NavController
+    navController: NavController,
+    viewModel: InventoryAddViewModel,
 ) {
-    var nazwa by remember { mutableStateOf("") }
-    var opis by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    viewModel.getString = { it -> context.getString(it) }
+    val uiState by viewModel.state.collectAsState()
     var showIconPicker by remember { mutableStateOf(false) }
-    var selectedIcon by remember { mutableStateOf<ImageVector?>(Icons.Default.AddReaction) }
+    val currentIconVector = IconMapper.getIconByName(uiState.iconName)
     if (showIconPicker) {
         IconPicker(
-            availableIcons = listOf(
-                Icons.Default.AddReaction,
-                Icons.AutoMirrored.Filled.ArrowBack,
-                Icons.Default.Favorite,
-                Icons.Default.Home
-                // dodaj więcej ikon
-            ),
-            onIconSelected = { selectedIcon = it },
+            availableIcons = IconMapper.availableIcons,
+            onIconSelected = { viewModel.onIconChange(it) },
             onDismiss = { showIconPicker = false }
         )
     }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val nameRequiredError = stringResource(R.string.name_required)
+    val inventoryAddTitle = stringResource(R.string.inventory_add_title)
+    FormEffectHandler(
+        isSuccess = uiState.isSuccess,
+        error = uiState.error,
+        navController = navController,
+        successRoute = Screen.Inventory.route,
+        snackbarHostState = snackbarHostState,
+        ignoreErrorMsg = nameRequiredError,
+    )
     BaseScreen(
         navController = navController,
         content = { modifier ->
@@ -58,77 +75,23 @@ fun InventoryAddScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
 
-                // Nazwa magazynu
-                Column {
-                    Text(
-                        "Nazwa magazynu",
-                        color = CustomFrontendTheme.colors.defaultText,
-                        fontSize = 16.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = nazwa,
-                        onValueChange = { nazwa = it },
-                        placeholder = {
-                            Text(
-                                "np. Kuchnia, Spiżarnia",
-                                color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.4f)
-                            )
-                        },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
-                            focusedTextColor = CustomFrontendTheme.colors.defaultText,
-                            focusedBorderColor = CustomFrontendTheme.colors.accent,
-                            unfocusedBorderColor = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.2f),
-                            focusedContainerColor = CustomFrontendTheme.colors.defaultText.copy(
-                                alpha = 0.05f
-                            ),
-                            unfocusedContainerColor = CustomFrontendTheme.colors.defaultText.copy(
-                                alpha = 0.05f
-                            )
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                    )
-                }
+                FormTextField(
+                    value = uiState.name,
+                    onValueChange = { viewModel.onNameChange(it) },
+                    label = stringResource(R.string.warehouse_name),
+                    placeholder = stringResource(R.string.warehouse_name_placeholder),
+                    errorMessage = if (uiState.error != null && uiState.name.isBlank()) uiState.error else null
+                )
 
-                // Opis
-                Column {
-                    Text(
-                        "Opis (opcjonalnie)",
-                        color = CustomFrontendTheme.colors.defaultText,
-                        fontSize = 16.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = opis,
-                        onValueChange = { opis = it },
-                        placeholder = {
-                            Text(
-                                "Dodaj opis...",
-                                color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.4f)
-                            )
-                        },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
-                            focusedTextColor = CustomFrontendTheme.colors.defaultText,
-                            focusedBorderColor = CustomFrontendTheme.colors.accent,
-                            unfocusedBorderColor = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.2f),
-                            focusedContainerColor = CustomFrontendTheme.colors.defaultText.copy(
-                                alpha = 0.05f
-                            ),
-                            unfocusedContainerColor = CustomFrontendTheme.colors.defaultText.copy(
-                                alpha = 0.05f
-                            )
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 144.dp)
-                    )
-                }
+                FormTextField(
+                    value = uiState.description,
+                    onValueChange = { viewModel.onDescriptionChange(it) },
+                    label = stringResource(R.string.description_optional),
+                    placeholder = stringResource(R.string.add_description),
+                    singleLine = false,
+                    minHeight = 144
+                )
 
-                // Ikona magazynu
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -150,17 +113,17 @@ fun InventoryAddScreen(
                             Icon(
                                 Icons.Default.AddReaction,
                                 contentDescription = null,
-                                tint = CustomFrontendTheme.colors.defaultText,
+                                tint = CustomFrontendTheme.colors.accent,
                                 modifier = Modifier.size(32.dp)
                             )
                         }
 
-                        Text("Ikona magazynu", color = CustomFrontendTheme.colors.defaultText)
+                        Text(stringResource(R.string.warehouse_icon), color = CustomFrontendTheme.colors.defaultText)
                     }
 
                     TextButton(onClick = { showIconPicker = true }) {
                         Text(
-                            "Wybierz ikonę",
+                            stringResource(R.string.select_icon),
                             color = CustomFrontendTheme.colors.accent,
                             fontWeight = FontWeight.Bold
                         )
@@ -172,20 +135,44 @@ fun InventoryAddScreen(
                             .background(Color.White.copy(alpha = 0.1f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        selectedIcon?.let {
                             Icon(
-                                it,
+                                currentIconVector,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = CustomFrontendTheme.colors.accent,
                                 modifier = Modifier.size(32.dp)
                             )
-                        }
+                    }
+                }
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.End),
+                    snackbar = { data ->
+                        Snackbar(
+                            snackbarData = data,
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                )
+            }
+
+        },
+        topBar = { SimpleTopBar(navController = navController, title = inventoryAddTitle) },
+        bottomBar = {
+            AddBottomBar(title = if (uiState.isLoading) stringResource(R.string.saving) else stringResource(R.string.save_warehouse)) {
+                viewModel.saveInventory {
+                    SnackbarManager.showMessage(context.getString(R.string.warehouse_added_success))
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("refresh_inventory", true)
+                    navController.navigate(
+                        Screen.Inventory.route
+                    ) {
+                        popUpTo(Screen.Inventory.route) { inclusive = true }
                     }
                 }
             }
-        },
-        topBar = { SimpleTopBar(navController = navController, title = "Inventory add") },
-        bottomBar = { AddBottomBar(title = "Zapisz magazyn") { } }
+        }
 
     )
 
@@ -212,7 +199,7 @@ fun IconPicker(
                 .padding(16.dp)
                 .fillMaxWidth()
         ) {
-            Text("Wybierz ikonę", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(stringResource(R.string.select_icon), fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Spacer(Modifier.height(16.dp))
 
             val columns = 4

@@ -64,7 +64,10 @@
     <string name="enter_current_password">Wprowadź obecne hasło</string>
     <string name="enter_new_password">Wprowadź nowe hasło</string>
     <string name="enter_confirm_new_password">Potwierdź nowe hasło</string>
-    <string name="logout">Wygloguj się</string>
+    <string name="logout">Wyloguj się</string>
+    <string name="logout_confirm">Czy na pewno chcesz się wylogować?</string>
+    <string name="yes">Tak</string>
+    <string name="no">Nie</string>
     <string name="manage_privacy">Zarządzanie prywatnością</string>
     <string name="welcome_back">Witaj z powrotem!!!</string>
     <string name="login_to_continue">Zaloguje się, aby kontunować</string>
@@ -111,6 +114,60 @@
     <string name="thanks_description">Dziękujemy społeczności open source za nieoceniony wkład,
         który umożliwił stworzenie tej aplikacji. Wasza pasja i zaangażowanie inspirują nas każdego dnia.</string>
     <string name="privacy_policy">Polityka Prywatności</string>
+    <!-- privacy policy strings -->
+    <string name="privacy_policy_section_1_title">1. Wprowadzenie</string>
+    <string name="privacy_policy_section_1_body">Niniejsza Polityka Prywatności określa zasady przetwarzania i ochrony danych osobowych przekazywanych przez Użytkowników w związku z korzystaniem przez nich z aplikacji mobilnej do zarządzania magazynem (\"Aplikacja\"). Dbamy o Twoją prywatność i chcemy, abyś czuł się bezpiecznie korzystając z naszych usług.</string>
+    <string name="privacy_policy_section_2_title">2. Administrator Danych Osobowych</string>
+    <string name="privacy_policy_section_2_body">Administratorem Twoich danych osobowych jest [Nazwa Firmy], z siedzibą w [Adres Firmy], NIP: [Numer NIP]. Kontakt z administratorem jest możliwy pod adresem email: [adres email].</string>
+    <string name="privacy_policy_section_3_title">3. Zakres zbieranych danych</string>
+    <string name="privacy_policy_section_3_item_1">Dane podane dobrowolnie przez użytkownika (np. imię, nazwisko, adres e-mail) podczas rejestracji konta.</string>
+    <string name="privacy_policy_section_3_item_2">Dane zbierane automatycznie podczas korzystania z aplikacji (np. dane o urządzeniu, adres IP, dane z zeskanowanych kodów produktów).</string>
+    <string name="privacy_policy_section_3_item_3">Dane dotyczące przepisów i składników dodawanych przez użytkownika.</string>
+    <string name="privacy_policy_section_4_title">4. Cel przetwarzania danych</string>
+    <string name="privacy_policy_section_4_item_1">Świadczenia usług drogą elektroniczną w ramach Aplikacji.</string>
+    <string name="privacy_policy_section_4_item_2">Obsługi zgłoszeń i zapytań.</string>
+    <string name="privacy_policy_section_4_item_3">Analizy statystycznej i ulepszania działania Aplikacji.</string>
+    <string name="privacy_policy_section_4_item_4">Zapewnienia bezpieczeństwa Aplikacji.</string>
+    <string name="privacy_policy_section_5_title">5. Prawa Użytkownika</string>
+    <string name="privacy_policy_section_5_item_1">Dostępu do swoich danych oraz otrzymania ich kopii.</string>
+    <string name="privacy_policy_section_5_item_2">Sprostowania (poprawiania) swoich danych.</string>
+    <string name="privacy_policy_section_5_item_3">Usunięcia danych.</string>
+    <string name="privacy_policy_section_5_item_4">Ograniczenia przetwarzania danych.</string>
+    <string name="privacy_policy_section_5_item_5">Wniesienia sprzeciwu wobec przetwarzania danych.</string>
+    <string name="privacy_policy_section_5_contact">W celu realizacji swoich praw, skontaktuj się z nami pod adresem e-mail: privacy@example.com.</string>
+    <string name="privacy_policy_section_6_title">6. Udostępnianie danych</string>
+    <string name="privacy_policy_section_6_body">Twoje dane osobowe mogą być udostępniane podmiotom uprawnionym do ich otrzymania na mocy obowiązujących przepisów prawa, w tym właściwym organom wymiaru sprawiedliwości.</string>
+    <string name="privacy_policy_section_7_title">7. Zmiany w polityce prywatności</string>
+    <string name="privacy_policy_section_7_body">Zastrzegamy sobie prawo do wprowadzania zmian w polityce prywatności. O wszelkich zmianach będziemy informować poprzez komunikaty w Aplikacji lub drogą mailową.</string>
+    <string name="privacy_policy_last_updated">Ostatnia aktualizacja: 24 maja 2024 r.</string>
+    <!-- privacy settings strings -->
+    <string name="privacy_settings_title">Zarządzaj prywatnością</string>
+    <string name="privacy_settings_data_sharing">UDOSTĘPNIANIE DANYCH</string>
+    <string name="privacy_settings_analytics_consent">Zgoda na udostępnianie danych analitycznych</string>
+    <string name="privacy_settings_analytics_description">Pomóż nam ulepszać aplikację</string>
+    <string name="privacy_settings_marketing_consents">ZGODY MARKETINGOWE</string>
+    <string name="privacy_settings_marketing_consent">Zgoda na otrzymywanie informacji marketingowych</string>
+    <string name="privacy_settings_marketing_description">Bądź na bieżąco z nowościami</string>
+    <string name="privacy_settings_personalization">PERSONALIZACJA</string>
+    <string name="privacy_settings_ads_consent">Zgoda na personalizację reklam</string>
+    <string name="privacy_settings_ads_description">Otrzymuj reklamy dopasowane do Ciebie</string>
+    <string name="privacy_settings_data_management">ZARZĄDZANIE DANYMI</string>
+    <string name="privacy_settings_export_data">Eksportuj moje dane</string>
+    <string name="privacy_settings_delete_account">Usuń konto i dane</string>
+    <string name="privacy_settings_read_policy">Przeczytaj naszą politykę prywatności</string>
+    <!-- notifications settings strings -->
+    <string name="notifications_section_inventory">Magazyn</string>
+    <string name="notifications_low_stock">Niski stan magazynu</string>
+    <string name="notifications_expiry_date">Data ważności</string>
+    <string name="notifications_section_nutrition">Cele Żywieniowe</string>
+    <string name="notifications_goal_achieved">Osiągnięcie celu makro</string>
+    <string name="notifications_limit_exceeded">Przekroczenie limitu</string>
+    <string name="notifications_section_recipes">Przepisy</string>
+    <string name="notifications_new_recipes">Nowe propozycje przepisów</string>
+    <!-- open source licenses strings -->
+    <string name="open_source_licenses">Licencje Open Source</string>
+    <string name="open_source_licenses_description">Ta aplikacja korzysta z następujących bibliotek open source. Jesteśmy wdzięczni programistom i społecznościom, które udostępniają te projekty.</string>
+    <string name="open_source_open_link">Otwórz link</string>
     <!--   index strings -->
     <string name="see_all">Zobacz wszystkie</string>
     <string name="recipes_for_you">Przepisy dla ciebie</string>
@@ -127,32 +184,49 @@
     <string name="daily_macro">Dzienne Makro</string>
     <string name="macro_history">Historia Makro</string>
     <string name="inventory_history">Historia Magazynu</string>
+    <!-- inventory log strings -->
+    <string name="inventory_log_empty">Brak historii magazynu</string>
+    <string name="inventory_log_empty_desc">Zmiany w magazynie pojawią się tutaj</string>
+    <string name="log_type_added">Dodano</string>
+    <string name="log_type_removed">Usunięto</string>
+    <string name="log_type_increased">Zwiększono</string>
+    <string name="log_type_decreased">Zmniejszono</string>
+    <string name="log_type_recipe_used">Użyto w przepisie</string>
+    <string name="log_added_desc">Dodano %1$s%2$s %3$s do %4$s</string>
+    <string name="log_removed_desc">Usunięto %1$s z %2$s</string>
+    <string name="log_increased_desc">Zwiększono %1$s o %2$s%3$s</string>
+    <string name="log_decreased_desc">Użyto %1$s%2$s %3$s</string>
+    <string name="log_recipe_used_desc">Użyto %1$s%2$s %3$s do %4$s</string>
+    <string name="log_quantity_after">Pozostało: %1$s%2$s</string>
+    <string name="log_item_depleted">Produkt wyczerpany</string>
+    <string name="filter_change_type">Typ zmiany</string>
+    <string name="sort_newest">Od najnowszych</string>
+    <string name="sort_oldest">Od najstarszych</string>
     <!-- daily macro strings  -->
     <string name="set_daily_goals">Ustaw dzienne cele</string>
     <string name="kcal_daily">Kalorie dzienne</string>
-    <string name="save_goals">Save goals</string>
+    <string name="save_goals">Zapisz cele</string>
     <string name="complete_macro">Uzupełnij makro</string>
     <string name="eaten_products_recipes">Spożyte produkty i przepisy</string>
     <!-- term of use     -->
     <string name="last_updated">Ostatnio aktualizowane</string>
-    <string name="read_before_using">Please read these terms and conditions carefully before using Our Service.</string>
-    <string name="interpretation_definitions_title">Interpretation and Definitions</string>
-    <string name="interpretation_definitions_body">The words of which the initial letter is capitalized have meanings defined under the following conditions.
-        The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.</string>
-    <string name="acknowledgment_title">Acknowledgment</string>
-    <string name="acknowledgment_body">These are the Terms and Conditions governing the use of this Service and the agreement that operates between You and the Company. These Terms and Conditions set out the rights and obligations of all users regarding the use of the Service.
-                            Your access to and use of the Service is conditioned on Your acceptance of and compliance with these Terms and Conditions. These Terms and Conditions apply to all visitors, users and others who access or use the Service.
-                            By accessing or using the Service You agree to be bound by these Terms and Conditions. If You disagree with any part of these Terms and Conditions then You may not access the Service.
-                            You represent that you are over the age of 18. The Company does not permit those under 18 to use the Service.
-                            Your access to and use of the Service is also conditioned on Your acceptance of and compliance with the Privacy Policy of the Company. Our Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your personal information when You use the Application or the Website and tells You about Your privacy rights and how the law protects You. Please read Our Privacy Policy carefully before using Our Service.
+    <string name="read_before_using">Prosimy o uważne zapoznanie się z niniejszymi warunkami przed rozpoczęciem korzystania z naszej Usługi.</string>
+    <string name="interpretation_definitions_title">Interpretacja i definicje</string>
+    <string name="interpretation_definitions_body">Słowa, których pierwsza litera jest wielka, mają znaczenie określone w poniższych warunkach. Poniższe definicje mają takie samo znaczenie niezależnie od tego, czy występują w liczbie pojedynczej czy mnogiej.</string>
+    <string name="acknowledgment_title">Akceptacja</string>
+    <string name="acknowledgment_body">Niniejsze Warunki regulują korzystanie z tej Usługi oraz stanowią umowę między Tobą a Firmą. Warunki te określają prawa i obowiązki wszystkich użytkowników w zakresie korzystania z Usługi.
+                            Twój dostęp do Usługi i korzystanie z niej jest uzależnione od akceptacji i przestrzegania niniejszych Warunków. Niniejsze Warunki mają zastosowanie do wszystkich odwiedzających, użytkowników i innych osób, które uzyskują dostęp do Usługi lub z niej korzystają.
+                            Uzyskując dostęp do Usługi lub korzystając z niej, zgadzasz się być związany niniejszymi Warunkami. Jeśli nie zgadzasz się z jakąkolwiek częścią niniejszych Warunków, nie możesz korzystać z Usługi.
+                            Oświadczasz, że masz ukończone 18 lat. Firma nie zezwala osobom poniżej 18 roku życia na korzystanie z Usługi.
+                            Twój dostęp do Usługi i korzystanie z niej jest również uzależnione od akceptacji i przestrzegania Polityki Prywatności Firmy. Nasza Polityka Prywatności opisuje nasze zasady i procedury dotyczące gromadzenia, wykorzystywania i ujawniania Twoich danych osobowych podczas korzystania z Aplikacji lub Strony internetowej oraz informuje o Twoich prawach do prywatności i sposobie ochrony prawnej. Prosimy o uważne zapoznanie się z naszą Polityką Prywatności przed rozpoczęciem korzystania z naszej Usługi.
     </string>
-    <string name="links_other_websites_title">Links to Other Websites</string>
-    <string name="links_other_websites_body">Our Service may contain links to third-party web sites or services that are not owned or controlled by the Company. The Company has no control over, and assumes no responsibility for, the content, privacy policies, or practices of any third party web sites or services.
-                            You further acknowledge and agree that the Company shall not be responsible or liable, directly or indirectly, for any damage or loss caused or alleged to be caused by or in connection with the use of or reliance on any such content, goods or services available on or through any such web sites or services.
-                            We strongly advise You to read the terms and conditions and privacy policies of any third-party web sites or services that You visit.
+    <string name="links_other_websites_title">Linki do innych stron internetowych</string>
+    <string name="links_other_websites_body">Nasza Usługa może zawierać linki do stron internetowych lub usług stron trzecich, które nie są własnością ani nie są kontrolowane przez Firmę. Firma nie ma kontroli nad treścią, polityką prywatności ani praktykami stron internetowych lub usług stron trzecich i nie ponosi za nie odpowiedzialności.
+                            Ponadto przyjmujesz do wiadomości i zgadzasz się, że Firma nie ponosi odpowiedzialności, bezpośredniej ani pośredniej, za jakiekolwiek szkody lub straty spowodowane lub rzekomo spowodowane przez korzystanie lub poleganie na jakichkolwiek treściach, towarach lub usługach dostępnych na takich stronach internetowych lub usługach lub za ich pośrednictwem.
+                            Zdecydowanie zalecamy zapoznanie się z warunkami i politykami prywatności wszystkich odwiedzanych stron internetowych lub usług stron trzecich.
                 </string>
-    <string name="termination_title">Termination</string>
-    <string name="termination_body">We may terminate or suspend Your access immediately, without prior notice or liability, for any reason whatsoever, including without limitation if You breach these Terms and Conditions. Upon termination, Your right to use the Service will cease immediately.
+    <string name="termination_title">Rozwiązanie umowy</string>
+    <string name="termination_body">Możemy natychmiast zakończyć lub zawiesić Twój dostęp, bez uprzedniego powiadomienia lub odpowiedzialności, z dowolnego powodu, w tym między innymi w przypadku naruszenia niniejszych Warunków. Po rozwiązaniu umowy Twoje prawo do korzystania z Usługi natychmiast wygasa.
     </string>
     <!-- empty recipes   -->
     <string name="empty_recipe_title">Brak przepisów</string>
@@ -170,4 +244,390 @@
     <string name="day_fri">Pt</string>
     <string name="day_sat">Sob</string>
     <string name="day_sun">Niedz</string>
+    <!-- pagination and list strings -->
+    <string name="empty_list">Brak elementów</string>
+    <string name="loading_more">Ładowanie…</string>
+    <string name="load_error">Nie udało się załadować danych</string>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="pull_to_refresh">Pociągnij, aby odświeżyć</string>
+
+
+    <string name="sort_by">Sortuj według</string>
+    <string name="sort_default">Domyślne</string>
+    <string name="sort">Sortuj</string>
+    <string name="filter">Filtruj</string>
+    <string name="clear">Wyczyść</string>
+    <string name="close">Zamknij</string>
+    <string name="search_placeholder">Szukaj…</string>
+    <string name="sort_name_asc">Nazwa (A-Z)</string>
+    <string name="sort_name_desc">Nazwa (Z-A)</string>
+    <string name="sort_date_asc">Data (najstarsze)</string>
+    <string name="sort_date_desc">Data (najnowsze)</string>
+    <string name="sort_expiry_asc">Termin (najkrótszy)</string>
+    <string name="sort_expiry_desc">Termin (najdłuższy)</string>
+    <string name="created_at_desc">Data dodania (od najnowszych)</string>
+    <string name="created_at_asc">Data dodania (od najstarszych)</string>
+    <string name="filter_published_only">Tylko opublikowane</string>
+    <string name="filter_available_only">Tylko dostępne</string>
+    <string name="filter_expiring_soon">Wkrótce wygasające</string>
+    <string name="inventory_items_title">Produkty w tym magazynie</string>
+    <string name="inventory_items_empty">Ten magazyn jest pusty</string>
+    <string name="inventory_empty_description">Dodaj produkty, aby rozpocząć śledzenie</string>
+    <string name="add_product">Dodaj produkt</string>
+
+    <string name="error_username_taken">Nazwa użytkownika jest już zajęta</string>
+    <string name="error_email_taken">Adres email jest już zajęty</string>
+    <string name="error_password_mismatch">Hasła nie są zgodne</string>
+    <string name="error_username_empty">Nazwa użytkownika jest wymagana</string>
+    <string name="error_password_empty">Hasło jest wymagane</string>
+    <string name="error_user_not_found">Użytkownik nie istnieje</string>
+    <string name="error_invalid_credentials">Nieprawidłowa nazwa użytkownika lub hasło</string>
+    <string name="error_token_missing">Token autoryzacji jest wymagany</string>
+    <string name="error_invalid_token_header">Nagłówek tokena musi być Bearer token</string>
+    <string name="error_token_expired">Token wygasł</string>
+    <string name="error_invalid_token">Token jest nieprawidłowy</string>
+    <string name="error_invalid_user">Użytkownik powiązany z tokenem nie istnieje</string>
+    <string name="error_keycloak_unavailable">Usługa uwierzytelniania jest niedostępna</string>
+    <string name="error_keycloak_user_creation_failed">Nie udało się utworzyć użytkownika</string>
+    <string name="error_keycloak_logout_failed">Nie udało się wylogować użytkownika</string>
+    <string name="error_refresh_token_invalid">Token odświeżania jest nieprawidłowy</string>
+    <string name="error_unknown">Wystąpił nieoczekiwany błąd</string>
+    <string name="error_validation">Błąd walidacji</string>
+    <string name="error_invalid_current_password">Obecne hasło jest nieprawidłowe</string>
+    <string name="error_password_change_failed">Nie udało się zmienić hasła</string>
+    <string name="error_invalid_reset_token">Nieprawidłowy lub już użyty token resetowania</string>
+    <string name="error_reset_token_expired">Token resetowania wygasł, poproś o nowy</string>
+    <string name="error_email_send_failed">Nie udało się wysłać e-maila</string>
+    <!-- password management strings -->
+    <string name="password_changed_success">Hasło zostało zmienione</string>
+    <string name="password_reset_success">Hasło zostało zresetowane</string>
+    <string name="forgot_password_email_sent">Jeśli konto z tym adresem e-mail istnieje, link do resetowania został wysłany</string>
+    <string name="reset_password">Resetuj hasło</string>
+    <string name="reset_token">Token resetowania</string>
+    <string name="enter_reset_token">Wprowadź token resetowania z e-maila</string>
+    <string name="reset_password_desc">Wprowadź token z e-maila i ustaw nowe hasło.</string>
+    <string name="password_requirements">Hasło musi zawierać co najmniej 8 znaków, jedną wielką literę, jedną małą literę i jedną cyfrę.</string>
+    <!-- common strings -->
+    <string name="back">Wstecz</string>
+    <string name="app_version">Wersja aplikacji 1.0.0</string>
+    <string name="app_version_copyright">Wersja 1.0.0 | © 2024 Barcoder</string>
+    <string name="register_success">Konto zostało utworzone. Zaloguj się.</string>
+    <string name="products_expiring_soon">Masz %d produkty, które wkrótce się przeterminują</string>
+    <string name="collapse">Zwiń</string>
+    <string name="expand">Rozwiń</string>
+    <string name="warning">Uwaga</string>
+    <string name="added_on">Dodano: %s</string>
+    <string name="error_occurred">Wystąpił błąd</string>
+    <string name="try_again">Spróbuj ponownie</string>
+    <string name="no_name">Brak nazwy</string>
+    <string name="product_count">%d produkt</string>
+    <string name="products_count">%d produktów</string>
+    <!-- inventory stats strings -->
+    <string name="stats_total_items">Wszystkie produkty</string>
+    <string name="stats_unique_products">Unikalne produkty</string>
+    <string name="stats_expired">Przeterminowane</string>
+    <string name="stats_expiring_soon">Wkrótce wygasają</string>
+    <string name="stats_nutrition">Szacowane wartości odżywcze</string>
+    <string name="stats_kcal">kcal</string>
+    <string name="stats_protein">Białko</string>
+    <string name="stats_fat">Tłuszcze</string>
+    <string name="stats_carbs">Węglowodany</string>
+    <string name="stats_top_products">Najczęstsze produkty</string>
+    <string name="stats_items_count">%d szt.</string>
+    <string name="stats_activity">Aktywność (30 dni)</string>
+    <string name="stats_added">Dodano</string>
+    <string name="stats_removed">Usunięto</string>
+    <string name="stats_recipes_used">Użyte przepisy</string>
+    <string name="stats_nutriscore">Rozkład NutriScore</string>
+    <string name="stats_no_nutrition_data">Brak danych o wartościach odżywczych</string>
+    <string name="stats_nearest_expiry">Najbliższy termin: %s</string>
+    <!-- scanner strings -->
+    <string name="scanner">Skaner</string>
+    <string name="no_camera_access">Brak dostępu do kamery</string>
+    <string name="enter_code_manually">Wprowadź kod ręcznie</string>
+    <string name="enter_barcode_hint">Wpisz numer kodu kreskowego</string>
+    <string name="search_product">Szukaj produktu</string>
+    <string name="point_camera_at_barcode">Skieruj kamerę na kod kreskowy</string>
+    <string name="searching_product">Szukam produktu…</string>
+    <string name="is_this_product">Czy to ten produkt?</string>
+    <string name="product_not_found_desc">Nie znaleźliśmy tego produktu w bazie.\nMożesz dodać go ręcznie.</string>
+    <string name="yes_add_to_inventory">Tak, dodaj do magazynu</string>
+    <string name="no_scan_again">Nie, skanuj ponownie</string>
+    <string name="add_product_manually">Dodaj produkt ręcznie</string>
+    <!-- inventory item add strings -->
+    <string name="item_add">Dodaj produkt</string>
+    <string name="barcode">Kod kreskowy</string>
+    <string name="product_name">Nazwa produktu</string>
+    <string name="enter_product_name">Wprowadź nazwę produktu</string>
+    <string name="description">Opis</string>
+    <string name="enter_description">Wprowadź opis produktu</string>
+    <string name="macros_per_100g">Makroskładniki (na 100g)</string>
+    <string name="protein_label">Białko</string>
+    <string name="carbs_label">Węgle</string>
+    <string name="fats_label">Tłuszcze</string>
+    <string name="enter_macro">Podaj %s</string>
+    <string name="expiry_date">Termin ważności</string>
+    <string name="target_warehouse">Magazyn docelowy</string>
+    <string name="select_warehouse">Wybierz magazyn</string>
+    <string name="add_item">Dodaj przedmiot</string>
+    <string name="quantity_and_unit">Ilość i jednostka</string>
+    <string name="quantity_label">Ilość</string>
+    <string name="calories_label">Kalorie</string>
+    <string name="select_date">Wybierz datę</string>
+    <string name="confirm">Zatwierdź</string>
+    <string name="item_added_success">Produkt dodany pomyślnie</string>
+    <string name="product_required">Produkt jest wymagany</string>
+    <string name="product_name_required">Nazwa produktu jest wymagana</string>
+    <string name="brand_label">Marka</string>
+    <string name="brand_placeholder">np. Własna marka</string>
+    <string name="barcode_placeholder">Wpisz kod kreskowy</string>
+    <string name="barcode_not_found">Nie znaleziono produktu dla tego kodu kreskowego</string>
+    <string name="instances_label">szt.</string>
+    <string name="quantity_required">Podaj prawidłową ilość</string>
+    <string name="inventory_required">Wybierz magazyn</string>
+    <!-- recipe add strings -->
+    <string name="recipe_add_title">Dodaj przepis</string>
+    <string name="recipe_name">Nazwa przepisu</string>
+    <string name="recipe_name_placeholder">Np. Spaghetti Carbonara</string>
+    <string name="time_minutes">Czas (min)</string>
+    <string name="time_placeholder">Np. 45</string>
+    <string name="servings">Ilość porcji</string>
+    <string name="servings_placeholder">Np. 4</string>
+    <string name="instructions">Opis / Instrukcje</string>
+    <string name="instructions_placeholder">Opisz krok po kroku jak przygotować potrawę…</string>
+    <string name="publish_recipe">Opublikuj przepis</string>
+    <string name="ingredients">Składniki</string>
+    <string name="add_ingredient">Dodaj składnik</string>
+    <string name="no_ingredients">Brak dodanych składników</string>
+    <string name="save_recipe">Zapisz przepis</string>
+    <string name="select_ingredients">Wybierz składniki</string>
+    <string name="selected_count">Wybrano: %d</string>
+    <string name="available_quantity">Dostępne</string>
+    <string name="quantity">Ilość</string>
+    <string name="selected_ingredients">Wybrane składniki</string>
+    <string name="delete">Usuń</string>
+    <string name="delete_item_title">Usunąć produkt?</string>
+    <string name="delete_item_message">Czy na pewno chcesz usunąć %1$s %2$s ze swojej spiżarni? Tej operacji nie można cofnąć.</string>
+    <!-- inventory add strings -->
+    <string name="inventory_add_title">Dodaj magazyn</string>
+    <string name="warehouse_name">Nazwa magazynu</string>
+    <string name="warehouse_name_placeholder">np. Kuchnia, Spiżarnia</string>
+    <string name="description_optional">Opis (opcjonalnie)</string>
+    <string name="add_description">Dodaj opis…</string>
+    <string name="warehouse_icon">Ikona magazynu</string>
+    <string name="select_icon">Wybierz ikonę</string>
+    <string name="saving">Zapisywanie…</string>
+    <string name="save_warehouse">Zapisz magazyn</string>
+    <string name="name_required">Nazwa jest wymagana</string>
+    <!-- inventory item details strings -->
+    <string name="product_details">Szczegóły produktu</string>
+    <string name="macronutrients">Makroskładniki</string>
+    <string name="carbohydrates_label">Węglowodany</string>
+    <string name="batches_locations">Partie i lokalizacje</string>
+    <string name="edit_product">Edytuj produkt</string>
+    <string name="use_product">Wykorzystaj</string>
+    <!-- recipe details strings -->
+    <string name="recipe_details">Szczegóły przepisu</string>
+    <string name="preparation_time">Czas przygotowania: %d min</string>
+    <string name="edit">Edytuj</string>
+    <string name="execute">Wykonaj</string>
+    <!-- daily macro strings -->
+    <string name="today_date">Dzisiaj, %s</string>
+    <string name="previous">Poprzedni</string>
+    <string name="next">Następny</string>
+    <string name="history">Historia</string>
+    <string name="meal_breakfast">Śniadanie</string>
+    <string name="meal_lunch">Obiad</string>
+    <string name="meal_dinner">Kolacja</string>
+    <string name="meal_snack">Przekąska</string>
+    <string name="add_meal">Dodaj posiłek</string>
+    <string name="select_product">Wybierz produkt</string>
+    <string name="amount_grams">Ilość (g)</string>
+    <string name="enter_amount">Podaj ilość</string>
+    <string name="select_meal_type">Typ posiłku</string>
+    <string name="meal_logged">Posiłek zapisany pomyślnie</string>
+    <string name="goals_saved">Cele zapisane pomyślnie</string>
+    <string name="loading">Ładowanie…</string>
+    <string name="no_data_for_day">Brak danych na ten dzień</string>
+    <string name="remaining">Brakuje: %d g</string>
+    <string name="exceeded">Przekroczono o: %d g</string>
+    <!-- macro history strings -->
+    <string name="macro_history_title">Historia makro</string>
+    <string name="period_summary">Podsumowanie okresu</string>
+    <string name="start_date">Początek</string>
+    <string name="end_date">Koniec</string>
+    <string name="select_date_range">Wybierz zakres dat</string>
+    <string name="avg_daily_intake">Średnie dzienne spożycie</string>
+    <string name="goal_achievement">Osiągnięcie celów</string>
+    <string name="avg_percent">Średnio %d%%</string>
+    <string name="kcal_value">%d kcal</string>
+    <string name="grams_value">%dg</string>
+    <string name="below_goal">%dg poniżej celu</string>
+    <string name="above_goal">%dg ponad cel</string>
+    <string name="goal_reached">Cel osiągnięty</string>
+    <string name="popular_this_week">Najpopularniejsze w tym tygodniu</string>
+    <string name="consumed_times">Spożyto %d razy</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Anuluj</string>
+    <string name="no_history_data">Brak danych historycznych dla wybranego zakresu</string>
+    <!-- add meal screen strings -->
+    <string name="add_meal_title">Zaloguj posiłek</string>
+    <string name="tab_products">Produkty</string>
+    <string name="tab_recipes">Przepisy</string>
+    <string name="tab_scan">Skanuj</string>
+    <string name="search_products">Szukaj produktów…</string>
+    <string name="search_recipes">Szukaj przepisów…</string>
+    <string name="no_products_found">Nie znaleziono produktów</string>
+    <string name="no_recipes_found">Nie znaleziono przepisów</string>
+    <string name="per_serving">na porcję</string>
+    <string name="servings_consumed">Porcje</string>
+    <string name="nutrition_preview">Podgląd wartości odżywczych</string>
+    <string name="log_meal">Zaloguj posiłek</string>
+    <string name="logging_meal">Logowanie…</string>
+    <string name="meal_logged_success">Posiłek zalogowany pomyślnie</string>
+    <string name="scan_to_add">Zeskanuj kod kreskowy aby dodać produkt</string>
+    <string name="product_not_found">Nie znaleziono produktu</string>
+    <string name="scan_again">Skanuj ponownie</string>
+    <string name="use_this_product">Użyj tego produktu</string>
+    <string name="deduct_from_inventory">Odejmij z magazynu</string>
+    <string name="no_deduction">Nie odejmuj</string>
+    <string name="expires">Wygasa</string>
+    <!-- profile strings -->
+    <string name="gender">Płeć</string>
+    <string name="gender_male">Mężczyzna</string>
+    <string name="gender_female">Kobieta</string>
+    <string name="weight_kg">Waga (kg)</string>
+    <string name="height_cm">Wzrost (cm)</string>
+    <string name="birthday">Data urodzenia</string>
+    <string name="member_since">Członek od %s</string>
+    <string name="profile_saved">Profil zapisany pomyślnie</string>
+    <string name="edit_profile">Edytuj profil</string>
+    <string name="servings_count">%d porcji</string>
+    <string name="change_photo">Zmień zdjęcie</string>
+    <string name="uploading_image">Przesyłanie zdjęcia…</string>
+    <string name="profile_picture">Zdjęcie profilowe</string>
+    <string name="no_photo_permission">Brak uprawnień do zdjęć</string>
+    <string name="similar_recipes">Podobne przepisy</string>
+    <!-- index screen enhanced -->
+    <string name="quick_actions">Szybkie akcje</string>
+    <string name="scan_product">Skanuj</string>
+    <string name="expiring_in_days">Wygasa za %d dni</string>
+    <string name="expiring_tomorrow">Wygasa jutro</string>
+    <string name="expiring_today">Wygasa dziś</string>
+    <string name="expired">Przeterminowane</string>
+    <string name="no_expiring_products">Brak produktów bliskich przeterminowaniu</string>
+    <string name="set_macro_goals">Ustaw dzienne cele makro</string>
+    <string name="calories">Kalorie</string>
+    <!-- product details strings -->
+    <string name="details_package">Opakowanie</string>
+    <string name="details_serving_size">Porcja</string>
+    <string name="details_sugar">Cukry</string>
+    <string name="details_fiber">Błonnik</string>
+    <string name="details_allergens">Alergeny</string>
+    <string name="allergens_no_info">Brak informacji o alergenach</string>
+    <string name="details_units">Przeliczniki jednostek</string>
+    <!-- product image type labels -->
+    <string name="image_type_front">Przód</string>
+    <string name="image_type_back">Tył</string>
+    <string name="image_type_nutrition">Wartości odżywcze</string>
+    <string name="image_type_label">Skład</string>
+    <string name="image_type_other">Inne</string>
+    <!-- recipe nutrition strings -->
+    <string name="nutrition_per_serving">Wartości odżywcze na porcję</string>
+    <string name="health_score_label">Ocena zdrowotna</string>
+    <string name="saturated_fat_label">Tł. nasycone</string>
+    <string name="salt_label">Sól</string>
+    <string name="ingredient_nutrition">Składniki - wartości odżywcze</string>
+    <!-- cook recipe strings -->
+    <string name="cook_recipe">Ugotuj przepis</string>
+    <string name="cooking_recipe">Gotowanie…</string>
+    <string name="use_recipe_servings">Ile porcji?</string>
+    <string name="deduct_inventory_toggle">Odejmij składniki z magazynu</string>
+    <string name="unit_label">Jednostka</string>
+    <string name="recipe_logged">Przepis został zalogowany</string>
+    <string name="amount_unit_label">Ilość (%s)</string>
+    <string name="product_used_success">Produkt zalogowany pomyślnie</string>
+    <string name="item_deleted_success">Produkt usunięty pomyślnie</string>
+    <string name="warehouse_added_success">Magazyn dodany pomyślnie</string>
+    <string name="recipe_added_success">Przepis dodany pomyślnie</string>
+    <string name="login_success">Zalogowano pomyślnie</string>
+    <string name="logout_success">Wylogowano pomyślnie</string>
+    <!-- support strings -->
+    <string name="support_my_questions">Moje pytania</string>
+    <string name="support_view_questions">Zobacz moje pytania</string>
+    <string name="support_no_questions">Nie wysłałeś jeszcze żadnych pytań.</string>
+    <string name="support_question_detail">Szczegóły pytania</string>
+    <string name="support_answers">Odpowiedzi</string>
+    <string name="support_no_answers">Brak odpowiedzi. Poczekaj na odpowiedź administratora.</string>
+    <string name="support_send_success">Twoje pytanie zostało wysłane pomyślnie!</string>
+    <string name="support_type_general">Ogólne</string>
+    <string name="support_type_bug">Zgłoszenie błędu</string>
+    <string name="support_type_feature">Propozycja funkcji</string>
+    <string name="support_type_account">Problem z kontem</string>
+    <string name="support_type_other">Inne</string>
+    <string name="support_status_new">Nowe</string>
+    <string name="support_status_in_progress">W trakcie</string>
+    <string name="support_status_replied">Odpowiedziano</string>
+    <string name="support_status_resolved">Rozwiązane</string>
+    <string name="support_status_closed">Zamknięte</string>
+
+    <!-- Recipe Availability -->
+    <string name="can_make_recipe">Można przygotować ten przepis</string>
+    <string name="missing_count">-%d brakuje</string>
+    <string name="all_ingredients_available">Masz wszystkie składniki!</string>
+    <string name="missing_ingredients_message">Brakuje %d składnik(ów)</string>
+    <string name="missing_amount_label">Brakuje: %s g</string>
+    <string name="filter_can_make">Możliwe do przygotowania</string>
+    <!-- macro goals strings -->
+    <string name="macro_goals_title">Cele makro</string>
+    <string name="protein_goal_label">Cel białka</string>
+    <string name="fat_goal_label">Cel tłuszczu</string>
+    <string name="carbs_goal_label">Cel węglowodanów</string>
+    <!-- extended nutriments strings -->
+    <string name="sugar_label">Cukry</string>
+    <string name="fiber_label">Błonnik</string>
+    <string name="sodium_label">Sód</string>
+    <string name="caffeine_label">Kofeina</string>
+    <string name="cholesterol_label">Cholesterol</string>
+    <string name="sugar_goal_label">Cel cukrów</string>
+    <string name="saturated_fat_goal_label">Cel tłuszczu nasyconego</string>
+    <string name="fiber_goal_label">Cel błonnika</string>
+    <string name="salt_goal_label">Cel soli</string>
+    <string name="sodium_goal_label">Cel sodu</string>
+    <string name="caffeine_goal_label">Cel kofeiny</string>
+    <string name="cholesterol_goal_label">Cel cholesterolu</string>
+    <string name="nutriscore_label">NutriScore</string>
+    <string name="nutriscore_avg_day">Średnia z dnia</string>
+    <string name="nutriscore_avg_period">Średnia z okresu</string>
+    <string name="nova_group_label">Grupa NOVA</string>
+    <string name="nova_group_desc">Poziom przetworzenia żywności</string>
+    <string name="extended_nutrients_label">Rozszerzone składniki</string>
+    <string name="recipe_generator_title">Generator przepisów</string>
+    <string name="select_inventories">Wybierz magazyny</string>
+    <string name="all_inventories">Wszystkie magazyny</string>
+    <string name="recipe_count">Liczba przepisów</string>
+    <string name="generate">Generuj</string>
+    <string name="generating">Generuję…</string>
+    <string name="regenerate">Generuj ponownie</string>
+    <string name="generated_summary">%1$d przepisów · %2$d dostępnych produktów · %3$d kandydatów</string>
+    <string name="no_recipes_generated">Brak pasujących przepisów</string>
+    <string name="no_recipes_generated_hint">Spróbuj wybrać inne magazyny lub uzupełnij spiżarnię o więcej produktów.</string>
+    <string name="inventories_selected_count">Wybrano %1$d magazynów</string>
+    <string name="only_show_makeable">Tylko przepisy które mogę wykonać</string>
+    <string name="only_show_makeable_hint">Nieprzeterminowane produkty w wystarczającej ilości</string>
+    <string name="recipes_fallback_warning">Nie znaleziono przepisów możliwych do pełnej realizacji. Poniższe przepisy wymagają brakujących składników — możliwe, że nie masz wszystkiego, ale to najlepsze dostępne opcje.</string>
+    <!-- notification list/detail strings -->
+    <string name="notifications_empty">Brak powiadomień</string>
+    <string name="notifications_empty_hint">Tutaj zobaczysz alerty o wygasających produktach, niskim stanie magazynu i nowych przepisach.</string>
+    <string name="notifications_mark_all_read">Oznacz wszystkie jako przeczytane</string>
+    <string name="notification_detail_title">Powiadomienie</string>
+    <string name="notification_type_low_stock">Niski stan</string>
+    <string name="notification_type_expiry">Ostrzeżenie o terminie</string>
+    <string name="notification_type_goal">Cel osiągnięty</string>
+    <string name="notification_type_recipe">Nowy przepis</string>
+    <string name="notification_type_other">Powiadomienie</string>
+    <string name="notification_received">Przeczytane</string>
+    <string name="notification_unread">Nieprzeczytane</string>
+    <string name="notification_sent_at">Wysłano</string>
+    <string name="notification_received_at">Przeczytano</string>
 </resources>

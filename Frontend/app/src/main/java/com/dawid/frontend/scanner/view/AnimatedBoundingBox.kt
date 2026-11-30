@@ -6,11 +6,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 
 @Composable
@@ -40,6 +40,6 @@ fun AnimatedBoundingBox(
         modifier = Modifier
             .absoluteOffset(left.dp, top.dp)
             .size(width.dp, height.dp)
-            .border(4.dp, Color(0xFF53D22D), RoundedCornerShape(8.dp))
+            .border(4.dp, CustomFrontendTheme.colors.accent, RoundedCornerShape(8.dp))
     )
 }

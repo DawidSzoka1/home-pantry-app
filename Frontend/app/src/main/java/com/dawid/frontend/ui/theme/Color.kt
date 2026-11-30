@@ -13,7 +13,6 @@ val LightBeige = Color(0xFFf1edee)
 
 val OliveGreen = Color(0xFF9e2620)
 
-// light theme colors
 val backgroundLight = Color(0xFFFFFFFF)
 val cardLight = Color(0xFFF5F5F7)
 val textPrimaryLight = Color(0xFF003366)
@@ -25,7 +24,6 @@ val borderLight = Color(0xFFD1D5DB)
 val errorLight = Color(0xFFEF4444)
 
 
-//dark theme colors
 val backgroundDark = Color(0xFF000000)
 val cardDark = Color(0xFF1C1C1E)
 val textPrimaryDark = Color(0xFF53D22D)
@@ -35,9 +33,16 @@ val iconBgDark = Color(0x3353D22D)
 val accentDark = Color(0xFF4299E1)
 val borderColor = Color(0xFF4B5563)
 
-// global
 val PasswordStrengthWeak = Color(0xFFF87171)
-val PasswordStrengthMedium = Color(0xFFFBBF24)   // jasnoniebieski (#60A5FA)
-val PasswordStrengthStrong = Color(0xFF34D399)   // zielony (#34D399)
+val PasswordStrengthMedium = Color(0xFFFBBF24)
+val PasswordStrengthStrong = Color(0xFF34D399)
 val ErrorColor = Color(0xFFFF4D4F)
 val WhiteText = Color(0xFFFFFFFF)
+
+val ErrorRed = Color(0xFFD32F2F)
+val SuccessGreen = Color(0xFF4CAF50)
+val WarningOrange = Color(0xFFFF9800)
+val BlueAccent = Color(0xFF3B82F6)
+val PurpleAccent = Color(0xFF8A2BE2)
+val YellowAccent = Color(0xFFFBBF24)
+val TealAccent = Color(0xFF10B981)

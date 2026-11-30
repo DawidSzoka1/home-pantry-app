@@ -28,6 +28,7 @@ fun CustomTextField(
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions? = null,
+    enabled: Boolean = true,
 ) {
     Column {
         Text(
@@ -48,14 +49,18 @@ fun CustomTextField(
             },
             keyboardOptions = keyboardOptions ?: KeyboardOptions(),
             singleLine = singleLine,
+            enabled = enabled,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = CustomFrontendTheme.colors.itemCard,
                 unfocusedContainerColor = CustomFrontendTheme.colors.itemCard,
+                disabledContainerColor = CustomFrontendTheme.colors.itemCard,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
                 cursorColor = CustomFrontendTheme.colors.accent,
                 focusedTextColor = CustomFrontendTheme.colors.defaultText,
-                unfocusedTextColor = CustomFrontendTheme.colors.defaultText
+                unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
+                disabledTextColor = CustomFrontendTheme.colors.textSecondary
             ),
             shape = RoundedCornerShape(12.dp),
             modifier = modifier

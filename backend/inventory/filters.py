@@ -1,7 +1,6 @@
 from django_filters import rest_framework as filters
 
 from . import models
-import django_filters
 
 
 class InventoryItemFilter(filters.FilterSet):
@@ -11,8 +10,7 @@ class InventoryItemFilter(filters.FilterSet):
 
     class Meta:
         model = models.InventoryItem
-        fields = {}
-        exclude = "id"
+        fields = ('product_name', 'product_brand', 'inventory_name', 'inventory')
 
 
 class InventoryFilter(filters.FilterSet):
@@ -21,4 +19,12 @@ class InventoryFilter(filters.FilterSet):
         fields = {
             'name': ['icontains']
         }
-        exclude = "id"
+
+
+class InventoryLogFilter(filters.FilterSet):
+    date_from = filters.DateTimeFilter(field_name='created_at', lookup_expr='gte')
+    date_to = filters.DateTimeFilter(field_name='created_at', lookup_expr='lte')
+
+    class Meta:
+        model = models.InventoryLog
+        fields = ('change_type', 'inventory', 'product', 'recipe', 'date_from', 'date_to')

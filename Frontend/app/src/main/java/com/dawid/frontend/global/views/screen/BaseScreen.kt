@@ -26,10 +26,12 @@ fun BaseScreen(
     content: @Composable (Modifier) -> Unit,
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
-    onAddClick: () -> Unit = {}
+    onAddClick: () -> Unit = {},
+    extraTopBarAction: (@Composable () -> Unit)? = null
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -48,7 +50,8 @@ fun BaseScreen(
                         topTitle,
                         CustomFrontendTheme.colors.itemCard,
                         CustomFrontendTheme.colors.defaultText,
-                        onAddClick = onAddClick
+                        onAddClick = onAddClick,
+                        secondaryAction = extraTopBarAction
                     )
                 }),
             bottomBar = (bottomBar

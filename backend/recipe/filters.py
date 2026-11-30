@@ -12,8 +12,16 @@ class IngredientFilter(filters.FilterSet):
 
 
 class RecipeFilter(filters.FilterSet):
+    can_make = filters.BooleanFilter(method='filter_can_make')
+
     class Meta:
         model = models.Recipe
         fields = {
             'name': ['icontains'],
         }
+
+    def filter_can_make(self, queryset, name, value):
+        if value is None:
+            return queryset
+        self.request._can_make_filter = value
+        return queryset

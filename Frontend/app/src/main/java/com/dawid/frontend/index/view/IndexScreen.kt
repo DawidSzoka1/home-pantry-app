@@ -1,21 +1,41 @@
 package com.dawid.frontend.index.view
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.RamenDining
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,36 +48,22 @@ import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.index.controller.IndexViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WhiteText
+import org.threeten.bp.LocalDate
+import org.threeten.bp.temporal.ChronoUnit
 
 
 @Composable
 fun IndexScreen(
-    indexViewModel: IndexViewModel = IndexViewModel(),
+    indexViewModel: IndexViewModel,
     navController: NavController = rememberNavController()
 ) {
-    // later get from api
-    val recipes = listOf(
-        Recipe(
-            "Sałatka z kurczakiem", "150 kcal",
-            "https://lh3.googleusercontent.com/aida-public/AB6AXuBU2FR12IAAIpYPusjjiResMBGfmXN_AYAa-ZTbnecmYqJXO5cKzL6nlVEEBrMzktf4fZSSwJGUAE8s0Ze1ZGvniU7ngd9Jm7jCx7xbeKqxtQ9up-UkbOHOEsodS-s5XSxu7Z4rJF-fQRhlzIQVcRvk1uvgQ-UZ21f9i-B5P8cMkdWT0WYH-FWNUjby_hVIaOgKmoTO_EI5zcf1QMBl52vBgATzScGju3LTqSqId6w0d91JMXbzAfZ3YtTpER1XIhXIOxUyxtJ5zcDa"
-        ),
-        Recipe(
-            "Pikantne curry", "450 kcal",
-            "https://lh3.googleusercontent.com/aida-public/AB6AXuA-EAQ4sBt97X8ERS99VAX2LBf4M6C-4qZg4SUHGiV8lQHvIRxS1iPTmnAj8dXtLo94uKn6msAEjqFAMj8XpQL38Jve009GJ-MDwkM_7qCd58iUkCXrqyvjDNJkvuRjYiyXKGSV3CZo-Hn_HyrfyNqRMpLPg55Oll0Hh3V4hWGbG2dbJZTIphd7m62Afa0CtilJCQqY-3qDea8rtiWB17ffJpR2Vhg5vdWcHsgV2pgpr6IcLrTIsmNkOKl0y7X2rc0agWwwI-R-oXcC"
-        ),
-        Recipe(
-            "Owsianka z jagodami", "300 kcal",
-            "https://lh3.googleusercontent.com/aida-public/AB6AXuAQwDqQWEojZsnxi19zP2rXXt366_YF2ZH364iFUnse7WxzJQoYHIm7ffs9TBpCTtAH6TEUY1OxvpJQsw2GDQJ8UXtIX5NXNPQ7c43J2NEmdB6kxcVnYtxbsH6uLQaspJzM_usR4mk-09GAMP4hVwRczRhXdju5sqQLt_6lzdol0aT9igNvpGzDnK9tOJzBSbEtJ8ySCm3Yl86pVOQCauKoSg91skZSicbXs5uap76rjSkE-6y1LzYv14p3CiMYKIB-Zmwby_uHmPKO"
-        ),
-        Recipe(
-            "Tosty z awokado", "250 kcal",
-            "https://images.unsplash.com/photo-1604908176997-3b2f3b9a93d5"
-        ),
-        Recipe(
-            "Smoothie truskawkowe", "180 kcal",
-            "https://images.unsplash.com/photo-1572441710534-680b41d4b88e"
-        )
-    )
+    val context = LocalContext.current
+    val state by indexViewModel.state.collectAsState()
+
+    LaunchedEffect(Unit) {
+        indexViewModel.getString = { context.getString(it) }
+        indexViewModel.loadData()
+    }
 
     BaseScreen(
         primaryScreenName = stringResource(R.string.home),
@@ -73,45 +79,255 @@ fun IndexScreen(
                     .padding(16.dp)
             ) {
 
-                MacroSection()
-
-                Spacer(Modifier.height(24.dp))
-
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.stock_status),
-                            color = CustomFrontendTheme.colors.defaultText,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            "Masz 3 produkty, które wkrótce się przeterminują",
-                            color = CustomFrontendTheme.colors.defaultText.copy(0.7f),
-                            fontSize = 14.sp
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = {},
-                            colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.accent),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-                        ) {
-                            Text(stringResource(R.string.add_or_scan), color = WhiteText)
-                        }
+                MacroSection(
+                    isLoading = state.isLoadingMacro,
+                    hasGoals = state.hasGoals,
+                    calorieGoal = state.calorieGoal,
+                    caloriesConsumed = state.caloriesConsumed,
+                    proteinGoal = state.proteinGoal,
+                    proteinConsumed = state.proteinConsumed,
+                    fatGoal = state.fatGoal,
+                    fatConsumed = state.fatConsumed,
+                    carbGoal = state.carbGoal,
+                    carbConsumed = state.carbConsumed,
+                    onNavigateToMacro = {
+                        navController.navigate(Screen.DailyMacro.route)
                     }
-                }
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                QuickActionsRow(
+                    onScan = { navController.navigate(Screen.Scanner.route) },
+                    onAddRecipe = { navController.navigate(Screen.RecipeAdd.route) },
+                    onAddProduct = { navController.navigate(Screen.InventoryItemAdd.route) }
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                ExpiringProductsCard(
+                    isLoading = state.isLoadingExpiring,
+                    expiringItems = state.expiringItems,
+                    expiringCount = state.expiringCount,
+                    onScanClick = { navController.navigate(Screen.Scanner.route) },
+                    onSeeAllClick = { navController.navigate(Screen.InventoryItem.route) }
+                )
 
                 Spacer(Modifier.height(24.dp))
 
                 RecipesSection(
-                    recipes = recipes, navController = navController
+                    recipes = state.recommendations,
+                    isLoading = state.isLoadingRecommendations,
+                    navController = navController
                 )
             }
         }
     )
+}
+
+@Composable
+private fun QuickActionsRow(
+    onScan: () -> Unit,
+    onAddRecipe: () -> Unit,
+    onAddProduct: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        QuickActionButton(
+            icon = Icons.Outlined.QrCodeScanner,
+            label = stringResource(R.string.scan_product),
+            onClick = onScan,
+            modifier = Modifier.weight(1f)
+        )
+        QuickActionButton(
+            icon = Icons.Outlined.RamenDining,
+            label = stringResource(R.string.recipe_add),
+            onClick = onAddRecipe,
+            modifier = Modifier.weight(1f)
+        )
+        QuickActionButton(
+            icon = Icons.Outlined.Add,
+            label = stringResource(R.string.add_product),
+            onClick = onAddProduct,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun QuickActionButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.height(48.dp),
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = CustomFrontendTheme.colors.accent
+        )
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            label,
+            fontSize = 11.sp,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun ExpiringProductsCard(
+    isLoading: Boolean,
+    expiringItems: List<com.dawid.frontend.inventoryItem.controller.InventoryItem>,
+    expiringCount: Int,
+    onScanClick: () -> Unit,
+    onSeeAllClick: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = CustomFrontendTheme.colors.itemCard),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                stringResource(R.string.stock_status),
+                color = CustomFrontendTheme.colors.defaultText,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+
+            when {
+                isLoading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(60.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = CustomFrontendTheme.colors.accent,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+
+                expiringCount == 0 -> {
+                    Text(
+                        stringResource(R.string.no_expiring_products),
+                        color = CustomFrontendTheme.colors.textSecondary,
+                        fontSize = 14.sp
+                    )
+                }
+
+                else -> {
+                    Text(
+                        stringResource(R.string.products_expiring_soon, expiringCount),
+                        color = CustomFrontendTheme.colors.defaultText.copy(0.7f),
+                        fontSize = 14.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+
+                    expiringItems.take(3).forEach { item ->
+                        val productName = item.product?.name ?: stringResource(R.string.no_name)
+                        val expiryText = getExpiryText(item.expirationDate)
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .background(
+                                    CustomFrontendTheme.colors.background.copy(alpha = 0.5f),
+                                    RoundedCornerShape(8.dp)
+                                )
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                productName,
+                                color = CustomFrontendTheme.colors.defaultText,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                expiryText,
+                                color = if (isExpiredOrToday(item.expirationDate))
+                                    MaterialTheme.colorScheme.error
+                                else
+                                    CustomFrontendTheme.colors.textSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onScanClick,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CustomFrontendTheme.colors.accent
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+                ) {
+                    Text(stringResource(R.string.add_or_scan), color = WhiteText)
+                }
+                if (expiringCount > 3) {
+                    OutlinedButton(
+                        onClick = onSeeAllClick,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = CustomFrontendTheme.colors.accent
+                        )
+                    ) {
+                        Text(stringResource(R.string.see_all))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun getExpiryText(expirationDate: String?): String {
+    if (expirationDate == null) return ""
+
+    val expiry = LocalDate.parse(expirationDate)
+    val today = LocalDate.now()
+    val days = ChronoUnit.DAYS.between(today, expiry).toInt()
+
+    return  when {
+        days < 0 -> stringResource(R.string.expired)
+        days == 0 -> stringResource(R.string.expiring_today)
+        days == 1 -> stringResource(R.string.expiring_tomorrow)
+        else -> stringResource(R.string.expiring_in_days, days)
+    }
+}
+
+private fun isExpiredOrToday(expirationDate: String?): Boolean {
+    if (expirationDate == null) return false
+    return try {
+        val expiry = LocalDate.parse(expirationDate)
+        !expiry.isAfter(LocalDate.now())
+    } catch (_: Exception) {
+        false
+    }
 }

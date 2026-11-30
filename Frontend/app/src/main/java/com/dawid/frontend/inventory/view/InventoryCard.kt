@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.global.IconMapper
 import com.dawid.frontend.inventory.responseModel.Inventory
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
@@ -34,7 +35,7 @@ fun InventoryCard(inventory: Inventory, modifier: Modifier, onClick: (String) ->
             .fillMaxWidth()
             .background(CustomFrontendTheme.colors.itemCard, shape = MaterialTheme.shapes.medium)
             .padding(16.dp)
-            .clickable(enabled=true, onClick={ onClick(inventory.id)}),
+            .clickable(enabled=true, onClick={ onClick(inventory.id!!.toString())}),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
@@ -45,9 +46,9 @@ fun InventoryCard(inventory: Inventory, modifier: Modifier, onClick: (String) ->
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.Warehouse,
+                    imageVector = IconMapper.getIconByName(inventory.iconName),
                     contentDescription = null,
-                    tint = Color.White
+                    tint = CustomFrontendTheme.colors.accent
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -58,11 +59,13 @@ fun InventoryCard(inventory: Inventory, modifier: Modifier, onClick: (String) ->
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
-                Text(
-                    inventory.description,
-                    color = CustomFrontendTheme.colors.textSecondary,
-                    fontSize = 13.sp
-                )
+                inventory.description?.let {
+                    Text(
+                        it,
+                        color = CustomFrontendTheme.colors.textSecondary,
+                        fontSize = 13.sp
+                    )
+                }
             }
         }
         Icon(

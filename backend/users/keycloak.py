@@ -1,9 +1,10 @@
-from shutil import RegistryError
-
-import requests
 import json
+import requests
 
-from users.exceptions import PasswordDoesntMatch, UnknownError
+from users.exceptions import (
+    InvalidCredentials, UnknownError, KeycloakUserCreationFailed,
+    KeycloakLogoutFailed, RefreshTokenInvalid, KeycloakPasswordChangeFailed
+)
 
 
 class KeycloakSettings:
@@ -32,7 +33,9 @@ class KeycloakSettings:
         if response.status_code != 200:
             data = response.json()
             if data.get('error') == 'invalid_grant':
-                raise PasswordDoesntMatch()
+                if grant_type == 'refresh_token':
+                    raise RefreshTokenInvalid()
+                raise InvalidCredentials()
             raise UnknownError()
         data = response.json()
         return {
@@ -79,12 +82,51 @@ class KeycloakAdmin(KeycloakSettings):
         if response.status_code != 201:
             try:
                 data = response.json()
-                if data.get('errorMessage'):
-                    raise RegistryError(data.get('errorMessage'))
+                error_message = data.get('errorMessage', 'Failed to create user')
+                raise KeycloakUserCreationFailed(message=error_message)
+            except KeycloakUserCreationFailed:
+                raise
             except Exception:
-                raise Exception('Failed to create user')
+                raise KeycloakUserCreationFailed()
         user_id = response.headers['location'].split('/')[-1]
         return user_id
+
+    def get_user_id_by_username(self, username):
+        """Return the Keycloak UUID for an existing user, or None if not found."""
+        url = f'{self.server_url}admin/realms/{self.realm_name}/users'
+        admin_token = self.admin_token()
+        response = requests.get(
+            url,
+            params={'username': username, 'exact': 'true'},
+            headers={'Authorization': f'Bearer {admin_token}'},
+        )
+        if response.status_code == 200:
+            users = response.json()
+            if users:
+                return users[0]['id']
+        return None
+
+    def change_user_password(self, keycloak_user_id, new_password):
+        """Update a user's password via the Keycloak Admin API."""
+        url = f'{self.server_url}admin/realms/{self.realm_name}/users/{keycloak_user_id}'
+        payload = {
+            'credentials': [{
+                'type': 'password',
+                'value': new_password,
+                'temporary': False,
+            }]
+        }
+        admin_token = self.admin_token()
+        response = requests.put(
+            url,
+            data=json.dumps(payload),
+            headers={
+                'Authorization': f'Bearer {admin_token}',
+                'Content-Type': 'application/json',
+            }
+        )
+        if response.status_code != 204:
+            raise KeycloakPasswordChangeFailed()
 
 
 class KeycloakUser(KeycloakSettings):
@@ -102,4 +144,4 @@ class KeycloakUser(KeycloakSettings):
         response = requests.post(logout_url, headers={'Authorization': f'Bearer {token}'})
         if response.status_code == 204 or response.status_code == 200:
             return
-        raise Exception('Failed to logout')
+        raise KeycloakLogoutFailed()

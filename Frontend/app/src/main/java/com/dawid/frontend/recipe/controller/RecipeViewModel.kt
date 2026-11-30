@@ -1,55 +1,69 @@
 package com.dawid.frontend.recipe.controller
 
 import android.app.Application
-import android.util.Log
-import androidx.lifecycle.AndroidViewModel
-import com.dawid.frontend.global.apiTools.handleApiResponse
-import com.dawid.frontend.recipe.client.RecipeApiClient
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.dawid.frontend.R
+import com.dawid.frontend.global.apiTools.ApiProvider
+import com.dawid.frontend.global.apiTools.PaginatedResponse
+import com.dawid.frontend.global.views.list.BasePaginatedViewModel
+import com.dawid.frontend.global.views.list.FilterConfig
+import com.dawid.frontend.global.views.list.FilterItem
+import com.dawid.frontend.global.views.list.FilterType
+import com.dawid.frontend.global.views.list.SortConfig
+import com.dawid.frontend.global.views.list.SortOption
+import com.dawid.frontend.recipe.Recipe
+import com.dawid.frontend.recipe.service.RecipeService
+import retrofit2.Response
 
-class RecipeViewModel(application: Application) : AndroidViewModel(application) {
-    private val _recipeState = MutableStateFlow(RecipeState())
-    lateinit var getString: ((Int) -> String)
-    private val _apiInstance = RecipeApiClient.provideRecipeClient(application)
-    val recipeState: StateFlow<RecipeState> = _recipeState.asStateFlow()
+class RecipeViewModel(application: Application) : BasePaginatedViewModel<Recipe>(application) {
 
+    override val pageSize = 20
 
-    fun onSortChanged(selected: String) {
-        _recipeState.value = _recipeState.value.copy(selectedSort = selected)
+    private val api = ApiProvider.create<RecipeService>()
+
+    init {
+        initializeConfig()
     }
 
-    suspend fun getData() {
-        handleApiResponse(
-            call = {
-                _apiInstance.getAllRecipes()
-            },
-            onSuccess = { data ->
-                Log.d("RECIPE TEST", "$data")
-                _recipeState.value = _recipeState.value.copy(
-                    data = data,
-                    isEmpty = data.isEmpty(),
-                    needRefresh = false
-                )
-            },
-            getString = getString,
-            onError = { message ->
-                Log.d("RECIPE TEST", message)
-            }
+    override fun getDefaultSortConfig(): SortConfig = SortConfig(
+        options = listOf(
+            SortOption(key = "name", labelResId = R.string.sort_name_asc),
+            SortOption(key = "-name", labelResId = R.string.sort_name_desc),
+            SortOption(key = "-created_at", labelResId = R.string.created_at_desc),
+            SortOption(key = "created_at", labelResId = R.string.created_at_asc),
+            SortOption(key = "cook_time_minutes", label = "Czas przygotowania (rosnąco)"),
+            SortOption(key = "-cook_time_minutes", label = "Czas przygotowania (malejąco)")
+        ),
+        selectedKey = "name"
+    )
+
+    override fun getDefaultFilterConfig(): FilterConfig = FilterConfig(
+        items = listOf(
+            FilterItem(
+                key = "is_published",
+                labelResId = R.string.filter_published_only,
+                type = FilterType.TOGGLE,
+                value = false
+            ),
+            FilterItem(
+                key = "can_make",
+                labelResId = R.string.filter_can_make,
+                type = FilterType.TOGGLE,
+                value = false
+            )
         )
-    }
+    )
 
-    suspend fun getRecipe(id: String) {
-        handleApiResponse(
-            call = { _apiInstance.getRecipeById(recipeId = id) },
-            onSuccess = { data ->
-                _recipeState.value = _recipeState.value.copy(
-                    recipeDetails = data
-                )
-            },
-            getString = getString,
-            onError = {}
+    override suspend fun fetchData(
+        page: Int,
+        ordering: String?,
+        filters: Map<String, Any?>,
+        search: String?,
+    ): Response<PaginatedResponse<Recipe>> {
+        return api.getAllPaginated(
+            page = page,
+            ordering = ordering,
+            filters = filters.filterValues { it != null && it != false },
+            search = search
         )
     }
 }

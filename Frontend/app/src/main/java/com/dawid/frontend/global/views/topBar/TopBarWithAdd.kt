@@ -28,7 +28,8 @@ fun TopBarWithAdd(
     title: String,
     backgroundColor: Color,
     textColor: Color,
-    onAddClick: () -> Unit = {}
+    onAddClick: () -> Unit = {},
+    secondaryAction: (@Composable () -> Unit)? = null
 ) {
     CenterAlignedTopAppBar(
         title = { Text(title) },
@@ -42,6 +43,7 @@ fun TopBarWithAdd(
             }
         },
         actions = {
+            secondaryAction?.invoke()
             TextButton(
                 onClick = { onAddClick() }
             ) {

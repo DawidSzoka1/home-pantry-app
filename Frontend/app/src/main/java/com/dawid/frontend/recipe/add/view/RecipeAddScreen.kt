@@ -1,89 +1,192 @@
 package com.dawid.frontend.recipe.add.view
 
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.Composable
-import androidx.navigation.NavController
-import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import androidx.navigation.NavController
 import com.dawid.frontend.global.permission.PermissionDataStore
-import com.dawid.frontend.global.permission.PermissionManager
 import com.dawid.frontend.global.views.addViews.AddBottomBar
 import com.dawid.frontend.global.views.addViews.AddImage
 import com.dawid.frontend.global.views.addViews.CustomTextField
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.recipe.add.controller.RecipeAddViewModel
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
-
+import com.dawid.frontend.global.views.snackbar.SnackbarManager
+import com.dawid.frontend.R
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dawid.frontend.inventoryItem.controller.InventoryItemViewModel
 
 @Composable
 fun RecipeAddScreen(
     recipeAddViewModel: RecipeAddViewModel,
     navController: NavController,
-    permissionDataStore: PermissionDataStore
+    permissionDataStore: PermissionDataStore,
+    inventoryItemViewModel: InventoryItemViewModel = viewModel(),
 ) {
     val recipeAddUiState by recipeAddViewModel.recipeAddState.collectAsState()
+    val inventoryItemState by inventoryItemViewModel.uiState.collectAsState()
+    val multiSelectionState by recipeAddViewModel.multiSelectionState.collectAsState()
+
+    var showIngredientDialog by remember { mutableStateOf(false) }
+    val recipeAddTitle = stringResource(R.string.recipe_add_title)
+
+    val context = LocalContext.current
+
+    LaunchedEffect(recipeAddUiState.saveSuccess) {
+        if (recipeAddUiState.saveSuccess) {
+            SnackbarManager.showMessage(context.getString(R.string.recipe_added_success))
+            recipeAddViewModel.resetForm()
+            navController.popBackStack()
+        }
+    }
+
+    LaunchedEffect(showIngredientDialog) {
+        if (showIngredientDialog) {
+            inventoryItemViewModel.loadItems(forceRefresh = true)
+        }
+    }
+
+    recipeAddUiState.saveError?.let { error ->
+        LaunchedEffect(error) {
+        }
+    }
+
     BaseScreen(
         navController = navController,
-        primaryScreenName = "Recipe Add",
-        topTitle = "Recie Add",
+        primaryScreenName = recipeAddTitle,
+        topTitle = recipeAddTitle,
         content = { modifier ->
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 item {
                     AddImage(
                         recipeAddUiState.imageUri,
                         permissionDataStore
-                    ){ uri ->
+                    ) { uri ->
                         recipeAddViewModel.updateImage(uri)
                     }
                 }
 
                 item {
-
                     CustomTextField(
-                        title = "Nazwa przepisu",
+                        title = stringResource(R.string.recipe_name),
                         value = recipeAddUiState.name,
                         onValueChange = { recipeAddViewModel.updateName(it) },
-                        placeholder = "Wpisz nazwę...",
+                        placeholder = stringResource(R.string.recipe_name_placeholder),
                         modifier = Modifier.height(56.dp)
                     )
+                }
 
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.time_minutes),
+                                color = CustomFrontendTheme.colors.defaultText,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                            OutlinedTextField(
+                                value = recipeAddUiState.cookTime,
+                                onValueChange = { recipeAddViewModel.updateCookTime(it) },
+                                placeholder = { Text(stringResource(R.string.time_placeholder), color = CustomFrontendTheme.colors.textSecondary) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = CustomFrontendTheme.colors.accent,
+                                    unfocusedBorderColor = CustomFrontendTheme.colors.itemCard,
+                                    focusedTextColor = CustomFrontendTheme.colors.defaultText,
+                                    unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
+                                    cursorColor = CustomFrontendTheme.colors.accent
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.servings),
+                                color = CustomFrontendTheme.colors.defaultText,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                            OutlinedTextField(
+                                value = recipeAddUiState.servings,
+                                onValueChange = { recipeAddViewModel.updateServings(it) },
+                                placeholder = { Text(stringResource(R.string.servings_placeholder), color = CustomFrontendTheme.colors.textSecondary) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = CustomFrontendTheme.colors.accent,
+                                    unfocusedBorderColor = CustomFrontendTheme.colors.itemCard,
+                                    focusedTextColor = CustomFrontendTheme.colors.defaultText,
+                                    unfocusedTextColor = CustomFrontendTheme.colors.defaultText,
+                                    cursorColor = CustomFrontendTheme.colors.accent
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                 }
 
                 item {
                     CustomTextField(
-                        title = "Opis / Instrukcje",
+                        title = stringResource(R.string.instructions),
                         value = recipeAddUiState.description,
                         onValueChange = { recipeAddViewModel.updateDescription(it) },
-                        placeholder = "Wpisz nazwę...",
+                        placeholder = stringResource(R.string.instructions_placeholder),
                         modifier = Modifier.heightIn(min = 140.dp),
                         singleLine = false
                     )
+                }
+
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(CustomFrontendTheme.colors.itemCard, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.publish_recipe),
+                            color = CustomFrontendTheme.colors.defaultText,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Switch(
+                            checked = recipeAddUiState.isPublished,
+                            onCheckedChange = { recipeAddViewModel.updateIsPublished(it) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = CustomFrontendTheme.colors.accent,
+                                checkedTrackColor = CustomFrontendTheme.colors.accent.copy(alpha = 0.5f)
+                            )
+                        )
+                    }
                 }
 
                 item {
@@ -94,14 +197,14 @@ fun RecipeAddScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Składniki",
+                                stringResource(R.string.ingredients),
                                 color = CustomFrontendTheme.colors.defaultText,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
                             Button(
                                 onClick = {
-                                    // ADD screen
+                                    showIngredientDialog = true
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = CustomFrontendTheme.colors.itemCard),
                                 shape = RoundedCornerShape(8.dp),
@@ -116,7 +219,7 @@ fun RecipeAddScreen(
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    "Dodaj składnik",
+                                    stringResource(R.string.add_ingredient),
                                     color = CustomFrontendTheme.colors.defaultText,
                                     fontSize = 13.sp
                                 )
@@ -125,72 +228,96 @@ fun RecipeAddScreen(
 
                         Spacer(Modifier.height(8.dp))
 
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            recipeAddUiState.ingredients.forEachIndexed { index, (name, amount) ->
-                                IngredientItem(
-                                    name = name,
-                                    amount = amount,
-                                    onAmountChange = { new ->
-                                        recipeAddViewModel.changeAmount(index, new)
-                                    },
-                                    onDelete = { recipeAddViewModel.deleteIngredient(index) },
-                                    itemBg = CustomFrontendTheme.colors.itemCard,
-                                    textWhite = CustomFrontendTheme.colors.defaultText,
-                                    textMuted = CustomFrontendTheme.colors.textSecondary
-                                )
+                        if (recipeAddUiState.ingredients.isEmpty()) {
+                            Text(
+                                stringResource(R.string.no_ingredients),
+                                color = CustomFrontendTheme.colors.textSecondary,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                recipeAddUiState.ingredients.forEachIndexed { index, ingredient ->
+                                    IngredientItem(
+                                        name = ingredient.name,
+                                        amount = ingredient.amount,
+                                        unit = ingredient.unit,
+                                        onAmountChange = { new ->
+                                            recipeAddViewModel.changeAmount(index, new)
+                                        },
+                                        onDelete = { recipeAddViewModel.deleteIngredient(index) },
+                                        itemBg = CustomFrontendTheme.colors.itemCard,
+                                        textWhite = CustomFrontendTheme.colors.defaultText,
+                                        textMuted = CustomFrontendTheme.colors.textSecondary
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        },
-        topBar = { SimpleTopBar(navController = navController, title = "Recipe Add") },
-        bottomBar = {
-            AddBottomBar(title = "Save recipe", {})
-        }
-    )
-}
 
-@Composable
-private fun IngredientItem(
-    name: String,
-    amount: String,
-    onAmountChange: (String) -> Unit,
-    onDelete: () -> Unit,
-    itemBg: Color,
-    textWhite: Color,
-    textMuted: Color
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(itemBg, RoundedCornerShape(8.dp))
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(name, color = textWhite, modifier = Modifier.weight(1f))
-        TextField(
-            value = amount,
-            onValueChange = onAmountChange,
-            placeholder = { Text("Ilość", color = textMuted, textAlign = TextAlign.Center) },
-//            colors = TextFieldDefaults.textFieldColors(
-//                containerColor = sectionBg,
-//                textColor = textWhite,
-//                focusedIndicatorColor = primary,
-//                unfocusedIndicatorColor = Color.Transparent
-//            ),
-            singleLine = true,
-            textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center, fontSize = 14.sp),
-            modifier = Modifier
-                .width(90.dp)
-                .height(36.dp)
-        )
-        IconButton(onClick = onDelete) {
-            Icon(
-                Icons.Outlined.Delete,
-                contentDescription = null,
-                tint = CustomFrontendTheme.colors.accent
+            if (showIngredientDialog) {
+                IngredientSelectionDialog(
+                    state = inventoryItemState,
+                    selectedItems = multiSelectionState.selectedItems,
+                    itemAmounts = multiSelectionState.itemAmounts,
+                    onItemToggle = { item ->
+                        recipeAddViewModel.toggleItemSelection(item)
+                    },
+                    onAmountChange = { itemId, amount ->
+                        recipeAddViewModel.updateItemAmount(itemId, amount)
+                    },
+                    onUnitChange = { itemId, unit ->
+                        recipeAddViewModel.updateItemUnit(itemId, unit)
+                    },
+                    getAvailableUnits = { item ->
+                        recipeAddViewModel.getAvailableUnitsForProduct(item)
+                    },
+                    onConfirm = {
+                        recipeAddViewModel.addSelectedItemsAsIngredients()
+                        showIngredientDialog = false
+                    },
+                    onDismiss = {
+                        recipeAddViewModel.clearMultiSelection()
+                        showIngredientDialog = false
+                    },
+                    onLoadMore = inventoryItemViewModel::loadMoreItems,
+                    onClearError = inventoryItemViewModel::clearError,
+                    onRetry = { inventoryItemViewModel.loadItems(forceRefresh = true) },
+                    onSortChanged = inventoryItemViewModel::onSortChanged,
+                    onFilterChanged = inventoryItemViewModel::onFilterChanged,
+                    onClearFilters = inventoryItemViewModel::clearFilters,
+                    onSearch = inventoryItemViewModel::onSearchChanged
+                )
+            }
+            recipeAddUiState.saveError?.let { error ->
+                Snackbar(
+                    modifier = Modifier.padding(16.dp),
+                    action = {
+                        TextButton(onClick = { recipeAddViewModel.clearSaveError() }) {
+                            Text(stringResource(R.string.close), color = CustomFrontendTheme.colors.accent)
+                        }
+                    }
+                ) {
+                    Text(error)
+                }
+            }
+        },
+        topBar = { SimpleTopBar(navController = navController, title = recipeAddTitle) },
+        bottomBar = {
+            AddBottomBar(
+                title = if (recipeAddUiState.isSaving) {
+                    stringResource(R.string.saving)
+                } else {
+                    stringResource(R.string.save_recipe)
+                },
+                onClick = {
+                    if (!recipeAddUiState.isSaving) {
+                        recipeAddViewModel.save()
+                    }
+                }
             )
         }
-    }
+    )
 }

@@ -14,13 +14,9 @@ class Encryptor() {
     private val secretKey: SecretKey by lazy { getOrCreateSecretKey() }
 
     companion object {
-        // Alias for the secret key stored in Android Keystore.
         private const val KEY_ALIAS = "MyAppCredentialKey"
-        // Transformation algorithm for AES encryption/decryption.
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
-        // Initialization Vector (IV) size in bytes for GCM mode.
         private const val IV_SIZE = 12
-        // Authentication Tag size in bits for GCM mode.
         private const val TAG_SIZE = 128
     }
 

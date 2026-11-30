@@ -1,6 +1,7 @@
-from rest_framework import authentication, exceptions
+from rest_framework import authentication
 
 from . import tools
+from .exceptions import UnknownError
 
 
 class UserAuthentication(authentication.TokenAuthentication):
@@ -8,9 +9,11 @@ class UserAuthentication(authentication.TokenAuthentication):
         token = tools.get_token_from_request(request)
         if not token:
             return None
-
-        user = tools.get_user_from_request(request)
-        if not user:
-            return None
+        try:
+            user = tools.get_user_from_request(request, token)
+        except Exception as e:
+            if hasattr(e, 'error_code'):
+                raise e
+            raise UnknownError(message=str(e))
 
         return user, token

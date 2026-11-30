@@ -1,6 +1,5 @@
 package com.dawid.frontend.macro.history.view
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,28 +26,37 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.dawid.frontend.R
 import com.dawid.frontend.global.calendar.CalendarRangePicker
 import com.dawid.frontend.global.calendar.TimeFormat
+import com.dawid.frontend.global.views.list.ProductImage
+import com.dawid.frontend.macro.history.controller.ConsumedProductSummary
 import com.dawid.frontend.macro.history.controller.MacroHistoryViewModel
-
 
 
 @Composable
 fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavController) {
     val uiState by viewModel.state.collectAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.getString = { context.getString(it) }
+        viewModel.loadData()
+    }
+
     BaseScreen(
         navController = navController,
         content = { modifier ->
@@ -58,7 +66,6 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     .background(CustomFrontendTheme.colors.background)
                     .verticalScroll(rememberScrollState())
             ) {
-
                 Row(
                     modifier = Modifier
                         .padding(16.dp)
@@ -77,12 +84,12 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Początek",
+                            stringResource(R.string.start_date),
                             fontSize = 12.sp,
                             color = CustomFrontendTheme.colors.defaultText
                         )
                         Text(
-                            "${uiState.start.format(TimeFormat.fullDateFormat)}",
+                            uiState.start.format(TimeFormat.fullDateFormat),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = CustomFrontendTheme.colors.defaultText
@@ -106,12 +113,12 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Koniec",
+                            stringResource(R.string.end_date),
                             fontSize = 12.sp,
                             color = CustomFrontendTheme.colors.defaultText
                         )
                         Text(
-                            "${uiState.end.format(TimeFormat.fullDateFormat)}",
+                            uiState.end.format(TimeFormat.fullDateFormat),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = CustomFrontendTheme.colors.defaultText
@@ -119,9 +126,7 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                     }
 
                     IconButton(
-                        onClick = {
-                            viewModel.onToggleCalendar(true)
-                        },
+                        onClick = { viewModel.onToggleCalendar(true) },
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .size(40.dp)
@@ -137,7 +142,8 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         )
                     }
                 }
-                if (uiState.showCalendarDialog) { // Tymczasowe daty dla podglądu w kalendarzu
+
+                if (uiState.showCalendarDialog) {
                     var tempStart by remember { mutableStateOf(uiState.start) }
                     var tempEnd by remember { mutableStateOf(uiState.end) }
                     AlertDialog(
@@ -145,7 +151,7 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         title = {
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text(
-                                    text = "Wybierz zakres dat",
+                                    text = stringResource(R.string.select_date_range),
                                     color = CustomFrontendTheme.colors.defaultText,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 16.sp
@@ -175,7 +181,7 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         },
                         containerColor = CustomFrontendTheme.colors.itemCard,
                         text = {
-                            CalendarRangePicker (
+                            CalendarRangePicker(
                                 initialStart = tempStart,
                                 initialEnd = tempEnd,
                                 onTempRangeSelected = { s, e ->
@@ -186,185 +192,281 @@ fun MacroHistoryScreen(viewModel: MacroHistoryViewModel, navController: NavContr
                         },
                         confirmButton = {
                             TextButton(onClick = {
-                                viewModel.onDateRangeSelected(start=tempStart, end=tempEnd)
-                                viewModel.onToggleCalendar(false)
-                            }) { Text("OK", color = CustomFrontendTheme.colors.accent) }
+                                viewModel.onDateRangeSelected(
+                                    start = tempStart,
+                                    end = tempEnd
+                                )
+                            }) {
+                                Text(
+                                    stringResource(R.string.ok),
+                                    color = CustomFrontendTheme.colors.accent
+                                )
+                            }
                         },
                         dismissButton = {
                             TextButton(onClick = {
                                 viewModel.onToggleCalendar(false)
-                            }) { Text("Anuluj", color = CustomFrontendTheme.colors.accent) }
+                            }) {
+                                Text(
+                                    stringResource(R.string.cancel),
+                                    color = CustomFrontendTheme.colors.accent
+                                )
+                            }
                         }
                     )
                 }
-                // Main chart card
-                Column(
-                    Modifier
-                        .padding(horizontal = 16.dp)
-                        .background(Color.Transparent)
-                        .border(
-                            1.dp,
-                            CustomFrontendTheme.colors.itemCard,
-                            RoundedCornerShape(16.dp)
-                        )
-                        .padding(16.dp)
-                ) {
 
-                    // Header row
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                if (uiState.isLoading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Column {
-                            Text(
-                                "Podsumowanie okresu",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = CustomFrontendTheme.colors.defaultText
+                        CircularProgressIndicator(color = CustomFrontendTheme.colors.accent)
+                    }
+                } else if (uiState.fullDayLogs.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            stringResource(R.string.no_history_data),
+                            color = CustomFrontendTheme.colors.textSecondary,
+                            fontSize = 16.sp
+                        )
+                    }
+                } else {
+                    Column(
+                        Modifier
+                            .padding(horizontal = 16.dp)
+                            .background(Color.Transparent)
+                            .border(
+                                1.dp,
+                                CustomFrontendTheme.colors.itemCard,
+                                RoundedCornerShape(16.dp)
                             )
-                            Text(
-                                "${uiState.start.format(TimeFormat.dayMonthFormat)} - ${
-                                    uiState.end.format(
-                                        TimeFormat.dayMonthFormat
-                                    )
-                                }",
-                                fontSize = 14.sp,
-                                color = CustomFrontendTheme.colors.textSecondary
-                            )
-                        }
-
+                            .padding(16.dp)
+                    ) {
                         Row(
-                            Modifier
-                                .background(
-                                    CustomFrontendTheme.colors.itemCard,
-                                    RoundedCornerShape(20.dp)
-                                )
-                                .padding(4.dp),
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.List,
-                                contentDescription = "List view",
-                                tint = if (uiState.selectedTab == "list") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
-                                modifier = Modifier
-                                    .size(24.dp)
+                            Column {
+                                Text(
+                                    stringResource(R.string.period_summary),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = CustomFrontendTheme.colors.defaultText
+                                )
+                                Text(
+                                    "${uiState.start.format(TimeFormat.dayMonthFormat)} - ${
+                                        uiState.end.format(TimeFormat.dayMonthFormat)
+                                    }",
+                                    fontSize = 14.sp,
+                                    color = CustomFrontendTheme.colors.textSecondary
+                                )
+                            }
+
+                            Row(
+                                Modifier
                                     .background(
-                                        if (uiState.selectedTab == "list") CustomFrontendTheme.colors.accent.copy(
-                                            alpha = 0.3f
-                                        ) else Color.Transparent,
-                                        RoundedCornerShape(100)
+                                        CustomFrontendTheme.colors.itemCard,
+                                        RoundedCornerShape(20.dp)
                                     )
-                                    .clickable { viewModel.selectTab("list") }
-                                    .padding(4.dp)
-                            )
-
-                            Spacer(Modifier.width(8.dp))
-
-                            Icon(
-                                Icons.Default.BarChart,
-                                contentDescription = "Chart view",
-                                tint = if (uiState.selectedTab == "chart") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .background(
-                                        if (uiState.selectedTab == "chart") CustomFrontendTheme.colors.accent.copy(
-                                            alpha = 0.3f
-                                        ) else Color.Transparent,
-                                        RoundedCornerShape(100)
-                                    )
-                                    .clickable { viewModel.selectTab("chart") }
-                                    .padding(4.dp)
-                            )
-
-                        }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    when (uiState.selectedTab) {
-                        "list" ->
-                            ListChart()
-
-                        "chart" ->
-                            NutritionChart(
-                                proteinData = listOf(125f, 110f, 140f, 130f, 120f),
-                                fatData = listOf(70f, 60f, 80f, 75f, 65f),
-                                carbsData = listOf(200f, 180f, 210f, 190f, 220f),
-                                startDate = uiState.start,
-                                endDate = uiState.end,
-
+                                    .padding(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.List,
+                                    contentDescription = "List view",
+                                    tint = if (uiState.selectedTab == "list") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .background(
+                                            if (uiState.selectedTab == "list") CustomFrontendTheme.colors.accent.copy(
+                                                alpha = 0.3f
+                                            ) else Color.Transparent,
+                                            RoundedCornerShape(100)
+                                        )
+                                        .clickable { viewModel.selectTab("list") }
+                                        .padding(4.dp)
                                 )
 
+                                Spacer(Modifier.width(8.dp))
+
+                                Icon(
+                                    Icons.Default.BarChart,
+                                    contentDescription = "Chart view",
+                                    tint = if (uiState.selectedTab == "chart") CustomFrontendTheme.colors.accent else CustomFrontendTheme.colors.textSecondary,
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .background(
+                                            if (uiState.selectedTab == "chart") CustomFrontendTheme.colors.accent.copy(
+                                                alpha = 0.3f
+                                            ) else Color.Transparent,
+                                            RoundedCornerShape(100)
+                                        )
+                                        .clickable { viewModel.selectTab("chart") }
+                                        .padding(4.dp)
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        when (uiState.selectedTab) {
+                            "list" -> ListChart(
+                                avgCalories = uiState.avgCalories,
+                                goalPercent = uiState.goalAchievementPercent,
+                                avgProtein = uiState.avgProtein,
+                                avgFats = uiState.avgFats,
+                                avgCarbs = uiState.avgCarbs,
+                                proteinGoal = uiState.goals?.proteinGoal ?: 0,
+                                fatGoal = uiState.goals?.fatGoal ?: 0,
+                                carbGoal = uiState.goals?.carbohydrateGoal ?: 0
+                            )
+
+                            "chart" -> {
+                                if (uiState.proteinData.size >= 2) {
+                                    NutritionChart(
+                                        proteinData = uiState.proteinData,
+                                        fatData = uiState.fatData,
+                                        carbsData = uiState.carbsData,
+                                        startDate = uiState.start,
+                                        endDate = uiState.end
+                                    )
+                                } else {
+                                    Text(
+                                        stringResource(R.string.no_history_data),
+                                        color = CustomFrontendTheme.colors.textSecondary,
+                                        modifier = Modifier.padding(16.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
-
                 }
-                Spacer(Modifier.height(16.dp))
-                // Popular meals
-                Text(
-                    "Najpopularniejsze w tym tygodniu",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = CustomFrontendTheme.colors.defaultText,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
 
-                PopularMealsList(
-                    CustomFrontendTheme.colors.itemCard,
-                    CustomFrontendTheme.colors.defaultText,
-                    CustomFrontendTheme.colors.textSecondary
-                )
+                uiState.avgNutriscore?.let { grade ->
+                    Spacer(Modifier.height(16.dp))
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        com.dawid.frontend.macro.daily.view.NutriScoreBadge(grade = grade)
+                    }
+                }
+
+                uiState.avgNovaGroup?.let { nova ->
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        com.dawid.frontend.macro.daily.view.NovaGroupBadge(value = nova)
+                    }
+                }
+
+                if (uiState.consumedProducts.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    ConsumedProductsSection(products = uiState.consumedProducts)
+                }
+
+                uiState.error?.let { error ->
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = error,
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
             }
         },
         topBar = {
-            SimpleTopBar(title = "Macro history", navController = navController)
+            SimpleTopBar(
+                title = stringResource(R.string.macro_history_title),
+                navController = navController
+            )
         },
     )
 }
 
+@Composable
+private fun ConsumedProductsSection(products: List<ConsumedProductSummary>) {
+    Column(
+        Modifier
+            .padding(horizontal = 16.dp)
+            .background(
+                CustomFrontendTheme.colors.itemCard,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(16.dp)
+    ) {
+        Text(
+            stringResource(R.string.eaten_products_recipes),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = CustomFrontendTheme.colors.defaultText
+        )
+        Spacer(Modifier.height(12.dp))
+
+        products.forEach { product ->
+            ConsumedProductRow(product)
+            if (product != products.last()) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = CustomFrontendTheme.colors.borderColor.copy(alpha = 0.3f)
+                )
+            }
+        }
+    }
+}
 
 @Composable
-fun PopularMealsList(border: Color, text: Color, textSecond: Color) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        val meals = listOf(
-            Triple(
-                "Sałatka z kurczakiem i awokado", "Spożyto 3 razy",
-                "https://lh3.googleusercontent.com/aida-public/AB6AXuByKsABQAFFNWPU4cs9KdzzI14Wmu1IWwxZecwdGCl5lO2imxDiYt6XCOOKxZCQpasBXtH_QS3K82XE68XTczJzROnK8tUhquMJchx41IKxfiAX62Um8_JmrSzpQxJQHD_UlvBjSgNmB4Xg07EiFu3u1KqWxK43gwSTGx_EhjUMa46Zgtvv9_66Z6WLxI-qc5Php_-scfTo6Jf-snh4JB_wXec8oCvHDmW3Whotd_4AErUeRlJpnGa23f7W2D8_YtFBFE9rztesmztH"
-            ),
-            Triple(
-                "Omlet z warzywami", "Spożyto 2 razy",
-                "https://lh3.googleusercontent.com/aida-public/AB6AXuAsRtJ-jKatQYtFSFGA64qbUR6OnXSgknAK1KQetg5ej72cQaV8HK4J4w9zlKYtMcAjL5ypsKG9N-lUHw6kTPPcZ_4r4bIfoDBSad8fwDTdT_fxE_gM5L0SmN8OxgsFiLSF8SSjLMvLFYDpdbpO45acJmSeWcQwuttmxLYOSpHRkiisicSKoHqSKSvI1LORhfmWcs7h3pbTysJkHcYJc77WMcJd-aSmgCCG50QPczaRuYsAdCADyT51l9gNonMaiEEm-LvJFcY6Sl4u"
-            ),
-            Triple(
-                "Owsianka proteinowa", "Spożyto 2 razy",
-                "https://lh3.googleusercontent.com/aida-public/AB6AXuCzP0mTk4CFcVd8ReSpBcj65YbGospJeFb4wz13TTEN9gkM2Lc5NKr8RwkngFkbMKXnJBpl84qKNIj6G6hxb8NH7QtQAeIkBUOPzzACZnPaZuBziECck4iDYvWwBp9woIf8BVvVXTFBykm2ulN5g4gOKH_gnutISbrzjBFrqY_uMBgGVn-zfcBYOEYd-b8ZiZepWlOgHL22VuHBjOfcQIkqxbVcdGWtXkjjSVNX9IhLOgrDqZTQ9y0QvA79idaUCZKLqa2dlQPe2Eil"
-            )
+private fun ConsumedProductRow(product: ConsumedProductSummary) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ProductImage(
+            imageUrl = product.imageUrl,
+            size = 44.dp,
+            shape = RoundedCornerShape(8.dp)
         )
 
-        meals.forEach { (title, subtitle, image) ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, border, RoundedCornerShape(12.dp))
-                    .padding(12.dp)
-                    .padding(bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AsyncImage(
-                    model = image,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(60.dp)
-                        .clip(RoundedCornerShape(10.dp)),
-                    contentScale = ContentScale.Crop
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, color = text, fontWeight = FontWeight.SemiBold)
-                    Text(subtitle, color = textSecond, fontSize = 13.sp)
-                }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = textSecond)
-            }
+        Spacer(Modifier.width(12.dp))
 
-            Spacer(Modifier.height(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = product.productName,
+                color = CustomFrontendTheme.colors.defaultText,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            Text(
+                text = "${product.totalCalories.toInt()} kcal",
+                color = CustomFrontendTheme.colors.textSecondary,
+                fontSize = 12.sp
+            )
+        }
+
+        if (product.count > 1) {
+            Box(
+                modifier = Modifier
+                    .background(
+                        CustomFrontendTheme.colors.accent.copy(alpha = 0.15f),
+                        RoundedCornerShape(12.dp)
+                    )
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = "x${product.count}",
+                    color = CustomFrontendTheme.colors.accent,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+            }
         }
     }
 }

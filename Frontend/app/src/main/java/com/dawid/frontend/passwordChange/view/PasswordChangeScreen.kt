@@ -17,10 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,6 +31,8 @@ import androidx.navigation.compose.rememberNavController
 import com.dawid.frontend.global.views.genericTextFields.OutlinedPasswordField
 import com.dawid.frontend.global.views.screen.BaseScreen
 import com.dawid.frontend.global.views.topBar.SimpleTopBar
+import com.dawid.frontend.global.views.errorMessages.ErrorBanner
+import com.dawid.frontend.global.views.snackbar.SnackbarManager
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.R
 import com.dawid.frontend.Screen
@@ -40,7 +44,17 @@ fun PasswordChangeScreen(
     passwordChangeViewModel: PasswordChangeViewModel,
     navController: NavController = rememberNavController()
 ) {
-    val passwordChangeUiState by passwordChangeViewModel.passwordChangeState.collectAsState()
+    val context = LocalContext.current
+    passwordChangeViewModel.getString = { context.getString(it) }
+    val state by passwordChangeViewModel.passwordChangeState.collectAsState()
+
+    LaunchedEffect(state.success) {
+        if (state.success) {
+            SnackbarManager.showMessage(context.getString(R.string.password_changed_success))
+            navController.popBackStack()
+        }
+    }
+
     BaseScreen(
         primaryScreenName = "",
         navController = navController,
@@ -53,78 +67,85 @@ fun PasswordChangeScreen(
         },
         bottomBar = {},
         content = { modifier ->
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-                    .imePadding(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Spacer(Modifier.width(8.dp))
-                OutlinedPasswordField(
-                    label = stringResource(R.string.current_password),
-                    value = passwordChangeUiState.password,
-                    onValueChange = { passwordChangeViewModel.onPasswordChange(it) },
-                    isVisible = passwordChangeUiState.passwordVisibility,
-                    onVisibilityChange = { passwordChangeViewModel.onPasswordVisibleChange() },
-                    placeholder = stringResource(R.string.enter_current_password)
-                )
-
-                OutlinedPasswordField(
-                    label = stringResource(R.string.new_password),
-                    value = passwordChangeUiState.newPassword,
-                    onValueChange = { passwordChangeViewModel.onNewPasswordChange(it) },
-                    isVisible = passwordChangeUiState.newPasswordVisibility,
-                    onVisibilityChange = { passwordChangeViewModel.onNewPasswordVisibleChange() },
-                    placeholder = stringResource(R.string.enter_new_password)
-                )
-
-                OutlinedPasswordField(
-                    label = stringResource(R.string.confirm_new_password),
-                    value = passwordChangeUiState.confirmNewPassword,
-                    onValueChange = { passwordChangeViewModel.onConfirmNewPasswordChange(it) },
-                    isVisible = passwordChangeUiState.confirmNewPasswordVisibility,
-                    onVisibilityChange = { passwordChangeViewModel.onConfirmNewPasswordVisibleChange() },
-                    placeholder = stringResource(R.string.enter_confirm_new_password)
-                )
-
-                Text(
-                    text = "Hasło musi zawierać co najmniej 8 znaków, jedną wielką literę, " +
-                            "jedną małą literę i jedną cyfrę.",
-                    color = CustomFrontendTheme.colors.textSecondary,
-                    style = MaterialTheme.typography.bodySmall
-                )
-
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center,
+            Box(modifier = modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
+                        .imePadding(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Button(
-                        onClick = { },
-                        modifier = Modifier
+                    Spacer(Modifier.width(8.dp))
+
+                    if (!state.error.isNullOrEmpty()) {
+                        ErrorBanner(message = state.error!!)
+                    }
+
+                    OutlinedPasswordField(
+                        label = stringResource(R.string.current_password),
+                        value = state.password,
+                        onValueChange = { passwordChangeViewModel.onPasswordChange(it) },
+                        isVisible = state.passwordVisibility,
+                        onVisibilityChange = { passwordChangeViewModel.onPasswordVisibleChange() },
+                        placeholder = stringResource(R.string.enter_current_password)
+                    )
+
+                    OutlinedPasswordField(
+                        label = stringResource(R.string.new_password),
+                        value = state.newPassword,
+                        onValueChange = { passwordChangeViewModel.onNewPasswordChange(it) },
+                        isVisible = state.newPasswordVisibility,
+                        onVisibilityChange = { passwordChangeViewModel.onNewPasswordVisibleChange() },
+                        placeholder = stringResource(R.string.enter_new_password)
+                    )
+
+                    OutlinedPasswordField(
+                        label = stringResource(R.string.confirm_new_password),
+                        value = state.confirmNewPassword,
+                        onValueChange = { passwordChangeViewModel.onConfirmNewPasswordChange(it) },
+                        isVisible = state.confirmNewPasswordVisibility,
+                        onVisibilityChange = { passwordChangeViewModel.onConfirmNewPasswordVisibleChange() },
+                        placeholder = stringResource(R.string.enter_confirm_new_password)
+                    )
+
+                    Text(
+                        text = stringResource(R.string.password_requirements),
+                        color = CustomFrontendTheme.colors.textSecondary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    Box(
+                        Modifier
                             .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        enabled = true,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = CustomFrontendTheme.colors.accent,
-                            contentColor = WhiteText
-                        )
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text(stringResource(R.string.save_changes), fontWeight = FontWeight.Bold)
+                        Button(
+                            onClick = { passwordChangeViewModel.changePassword() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            enabled = !state.isLoading,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = CustomFrontendTheme.colors.accent,
+                                contentColor = WhiteText
+                            )
+                        ) {
+                            Text(stringResource(R.string.save_changes), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    TextButton(
+                        onClick = { navController.navigate(Screen.ForgotPassword.route) },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(
+                            stringResource(R.string.forgot_password),
+                            color = CustomFrontendTheme.colors.accent
+                        )
                     }
                 }
-                TextButton(
-                    onClick = { navController.navigate(Screen.ForgotPassword.route) },
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                ) {
-                    Text(
-                        stringResource(R.string.forgot_password),
-                        color = CustomFrontendTheme.colors.accent
-                    )
-                }
+
             }
         }
     )

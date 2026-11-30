@@ -39,7 +39,6 @@ fun PermissionRequester(permissionDataStore: PermissionDataStore) {
     }
 
     LaunchedEffect(Unit) {
-        // IMAGE
         val hasImage = PermissionManager.hasImagePermission(context)
         if (hasImage && !permissionGranted) {
             permissionDataStore.setImagePermissionGranted(true)
@@ -48,7 +47,6 @@ fun PermissionRequester(permissionDataStore: PermissionDataStore) {
             launcher.launch(PermissionManager.getImagePermission())
         }
 
-        // CAMERA
         val hasCamera = PermissionManager.hasCameraPermission(context)
         if (hasCamera && !cameraPermissionGranted) {
             permissionDataStore.setCameraPermissionGranted(true)

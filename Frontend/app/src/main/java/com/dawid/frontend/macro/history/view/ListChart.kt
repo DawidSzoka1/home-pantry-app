@@ -17,64 +17,101 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.R
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 
 @Composable
-fun ListChart() {
-
-    // Two big cards
+fun ListChart(
+    avgCalories: Int,
+    goalPercent: Int,
+    avgProtein: Int,
+    avgFats: Int,
+    avgCarbs: Int,
+    proteinGoal: Int,
+    fatGoal: Int,
+    carbGoal: Int
+) {
     Row(
         Modifier
             .fillMaxWidth()
             .fillMaxHeight()
     ) {
         SummaryBigCard(
-            "Średnie dzienne spożycie",
-            "2150 kcal",
+            stringResource(R.string.avg_daily_intake),
+            stringResource(R.string.kcal_value, avgCalories),
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(12.dp))
         SummaryBigCard(
-            "Osiągnięcie celów",
-            "Średnio 95%",
+            stringResource(R.string.goal_achievement),
+            stringResource(R.string.avg_percent, goalPercent),
             modifier = Modifier.weight(1f)
         )
     }
 
     Spacer(Modifier.height(16.dp))
 
-    // Macros (3 columns)
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        val proteinDiff = avgProtein - proteinGoal
+        val proteinNote = when {
+            proteinGoal == 0 -> "-"
+            proteinDiff < 0 -> stringResource(R.string.below_goal, -proteinDiff)
+            proteinDiff > 0 -> stringResource(R.string.above_goal, proteinDiff)
+            else -> stringResource(R.string.goal_reached)
+        }
+        val proteinProgress = if (proteinGoal > 0) (avgProtein.toFloat() / proteinGoal).coerceAtMost(1f) else 0f
+
         MacroCard(
-            "Białko",
-            "125g",
-            "-15g do celu",
-            Color.Red,
-            0.892f,
+            stringResource(R.string.protein),
+            stringResource(R.string.grams_value, avgProtein),
+            proteinNote,
+            Color(0xFFEF5350),
+            proteinProgress,
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(12.dp))
+
+        val fatDiff = avgFats - fatGoal
+        val fatNote = when {
+            fatGoal == 0 -> "-"
+            fatDiff < 0 -> stringResource(R.string.below_goal, -fatDiff)
+            fatDiff > 0 -> stringResource(R.string.above_goal, fatDiff)
+            else -> stringResource(R.string.goal_reached)
+        }
+        val fatProgress = if (fatGoal > 0) (avgFats.toFloat() / fatGoal).coerceAtMost(1f) else 0f
+
         MacroCard(
-            "Tłuszcze",
-            "65g",
-            "+5g ponad cel",
+            stringResource(R.string.fat),
+            stringResource(R.string.grams_value, avgFats),
+            fatNote,
             Color(0xFFFFB300),
-            1f,
+            fatProgress,
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(12.dp))
+
+        val carbDiff = avgCarbs - carbGoal
+        val carbNote = when {
+            carbGoal == 0 -> "-"
+            carbDiff < 0 -> stringResource(R.string.below_goal, -carbDiff)
+            carbDiff > 0 -> stringResource(R.string.above_goal, carbDiff)
+            else -> stringResource(R.string.goal_reached)
+        }
+        val carbProgress = if (carbGoal > 0) (avgCarbs.toFloat() / carbGoal).coerceAtMost(1f) else 0f
+
         MacroCard(
-            "Węgle",
-            "240g",
-            "Cel osiągnięty",
+            stringResource(R.string.carbohydrates),
+            stringResource(R.string.grams_value, avgCarbs),
+            carbNote,
             Color(0xFF53D22D),
-            1f,
+            carbProgress,
             modifier = Modifier.weight(1f)
         )
     }

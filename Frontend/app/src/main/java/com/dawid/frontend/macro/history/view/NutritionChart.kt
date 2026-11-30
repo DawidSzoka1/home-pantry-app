@@ -3,6 +3,7 @@ package com.dawid.frontend.macro.history.view
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import org.threeten.bp.LocalDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +23,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dawid.frontend.R
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import org.threeten.bp.format.TextStyle
 import org.threeten.bp.temporal.ChronoUnit
+import kotlin.math.ceil
 
 
 @Composable
@@ -42,6 +45,18 @@ fun NutritionChart(
     val accent = CustomFrontendTheme.colors.accent
     val lineColor = CustomFrontendTheme.colors.defaultText
 
+    val allValues = proteinData + fatData + carbsData
+    val maxValue = allValues.maxOrNull() ?: 100f
+    val yStep = when {
+        maxValue <= 50f -> 10f
+        maxValue <= 150f -> 25f
+        maxValue <= 300f -> 50f
+        maxValue <= 600f -> 100f
+        else -> 200f
+    }
+    val yStepCount = ceil(maxValue / yStep).toInt().coerceAtLeast(2)
+    val maxY = yStepCount * yStep
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -55,10 +70,7 @@ fun NutritionChart(
             val marginBottom = 30f
             val marginTop = 10f
 
-            val maxY = 250f
-
-            // Linie poziome i etykiety Y
-            val yIntervals = listOf(0f, 50f, 100f, 150f, 200f, 250f)
+            val yIntervals = (0..yStepCount).map { it * yStep }
             for (y in yIntervals) {
                 val yPos =
                     chartHeight - marginBottom - ((y / maxY) * (chartHeight - marginBottom - marginTop))
@@ -82,11 +94,13 @@ fun NutritionChart(
             }
 
             fun drawPolyline(data: List<Float>, color: Color) {
+                if (data.size < 2) return
                 val step = (chartWidth - marginLeft - marginRight) / (data.size - 1)
                 val points = data.mapIndexed { index, value ->
+                    val clampedValue = value.coerceIn(0f, maxY)
                     Offset(
                         marginLeft + index * step,
-                        chartHeight - marginBottom - ((value / maxY) * (chartHeight - marginBottom - marginTop))
+                        chartHeight - marginBottom - ((clampedValue / maxY) * (chartHeight - marginBottom - marginTop))
                     )
                 }
                 for (i in 0 until points.size - 1) {
@@ -99,27 +113,30 @@ fun NutritionChart(
                 }
             }
 
-            drawPolyline(proteinData, Color(0xFFEF5350)) // Red
-            drawPolyline(fatData, Color(0xFFFFC107)) // Amber
-            drawPolyline(carbsData, accent) // Blue
-            // Etykiety X (tylko pierwszy, środek, ostatni)
-            val xLabels = listOf(0, between / 2, between)
-            xLabels.forEach { i ->
-                val x =
-                    marginLeft + (if (i == between) i-1 else i) * (chartWidth - marginLeft - marginRight) / (between - 1)
-                val date = startDate.plusDays(i)
-                val monthStr = date.month.getDisplayName(TextStyle.SHORT, locale)
-                drawContext.canvas.nativeCanvas.apply {
-                    drawText(
-                        "${date.dayOfMonth} $monthStr",
-                        x,
-                        chartHeight - marginBottom + 60f,
-                        android.graphics.Paint().apply {
-                            color = gray
-                            textSize = 34f
-                            textAlign = android.graphics.Paint.Align.CENTER
-                        }
-                    )
+            drawPolyline(proteinData, Color(0xFFEF5350))
+            drawPolyline(fatData, Color(0xFFFFC107))
+            drawPolyline(carbsData, accent)
+
+            if (between >= 2) {
+                val xLabels = listOf(0L, between / 2, between)
+                val dataPoints = (proteinData.size - 1).coerceAtLeast(1)
+                xLabels.forEach { i ->
+                    val x = marginLeft + (i.coerceAtMost(between - 1)) *
+                            (chartWidth - marginLeft - marginRight) / dataPoints
+                    val date = startDate.plusDays(i)
+                    val monthStr = date.month.getDisplayName(TextStyle.SHORT, locale)
+                    drawContext.canvas.nativeCanvas.apply {
+                        drawText(
+                            "${date.dayOfMonth} $monthStr",
+                            x,
+                            chartHeight - marginBottom + 60f,
+                            android.graphics.Paint().apply {
+                                color = gray
+                                textSize = 34f
+                                textAlign = android.graphics.Paint.Align.CENTER
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -140,7 +157,7 @@ fun NutritionChart(
                     .size(6.dp)
                     .background(Color(0xFFEF5350), RoundedCornerShape(2.dp))
             )
-            Text("Białko", fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
+            Text(stringResource(R.string.protein), fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -151,7 +168,7 @@ fun NutritionChart(
                     .size(6.dp)
                     .background(Color(0xFFFFC107), RoundedCornerShape(2.dp))
             )
-            Text("Tłuszcze", fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
+            Text(stringResource(R.string.fat), fontSize = 12.sp, color = CustomFrontendTheme.colors.defaultText)
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -163,12 +180,10 @@ fun NutritionChart(
                     .background(accent, RoundedCornerShape(2.dp))
             )
             Text(
-                "Węglowodany",
+                stringResource(R.string.carbohydrates),
                 fontSize = 12.sp,
                 color = CustomFrontendTheme.colors.defaultText
             )
         }
     }
-
-
 }

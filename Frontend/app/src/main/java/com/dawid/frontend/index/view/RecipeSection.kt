@@ -18,36 +18,39 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.RamenDining
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.dawid.frontend.ui.theme.CustomFrontendTheme
 import com.dawid.frontend.ui.theme.WhiteText
 import com.dawid.frontend.R
 import com.dawid.frontend.Screen
+import com.dawid.frontend.recipe.Recipe
 
 @Composable
-fun RecipesSection(recipes: List<Recipe>, navController: NavController) {
+fun RecipesSection(
+    recipes: List<Recipe>,
+    isLoading: Boolean,
+    navController: NavController
+) {
     val listState = rememberLazyListState()
     val flingBehavior = rememberSnapFlingBehavior(listState)
 
@@ -72,7 +75,7 @@ fun RecipesSection(recipes: List<Recipe>, navController: NavController) {
                 onClick = {
                     navController.navigate(route = Screen.Recipe.route)
                 },
-            ){
+            ) {
                 Text(
                     text = stringResource(R.string.see_all),
                     color = CustomFrontendTheme.colors.accent,
@@ -83,35 +86,88 @@ fun RecipesSection(recipes: List<Recipe>, navController: NavController) {
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        LazyRow(
-            state = listState,
-            flingBehavior = flingBehavior,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(recipes) { recipe ->
-                RecipeCard(recipe)
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = CustomFrontendTheme.colors.accent,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+
+            recipes.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        stringResource(R.string.recipe_empty),
+                        color = CustomFrontendTheme.colors.textSecondary
+                    )
+                }
+            }
+
+            else -> {
+                LazyRow(
+                    state = listState,
+                    flingBehavior = flingBehavior,
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(recipes, key = { it.id ?: 0 }) { recipe ->
+                        RecipeCard(recipe = recipe, onClick = {
+                            recipe.id?.let {
+                                navController.navigate(Screen.RecipeDetails.route + "/$it")
+                            }
+                        })
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun RecipeCard(recipe: Recipe) {
+fun RecipeCard(recipe: Recipe, onClick: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .width(200.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(CustomFrontendTheme.colors.itemCard)
     ) {
-        AsyncImage(
-            model = recipe.imageUrl,
-            contentDescription = recipe.name,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16 / 9f)
-        )
+        if (recipe.imageUrl != null) {
+            AsyncImage(
+                model = recipe.imageUrl,
+                contentDescription = recipe.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16 / 9f)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16 / 9f)
+                    .background(CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.RamenDining,
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp),
+                    tint = CustomFrontendTheme.colors.textSecondary
+                )
+            }
+        }
         Column(
             modifier = Modifier.padding(12.dp)
         ) {
@@ -119,16 +175,19 @@ fun RecipeCard(recipe: Recipe) {
                 recipe.name,
                 color = CustomFrontendTheme.colors.defaultText,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Text(
-                recipe.calories,
-                color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f),
-                style = MaterialTheme.typography.bodySmall
-            )
+            recipe.cookTimeMinutes?.let { time ->
+                Text(
+                    stringResource(R.string.preparation_time, time),
+                    color = CustomFrontendTheme.colors.defaultText.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Button(
-                onClick = {  },
+                onClick = onClick,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = CustomFrontendTheme.colors.accent,
                     contentColor = WhiteText
@@ -140,9 +199,3 @@ fun RecipeCard(recipe: Recipe) {
         }
     }
 }
-
-data class Recipe(
-    val name: String,
-    val calories: String,
-    val imageUrl: String
-)

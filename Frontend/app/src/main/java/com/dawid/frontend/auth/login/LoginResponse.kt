@@ -1,8 +1,13 @@
 package com.dawid.frontend.auth.login
 
-data class LoginResponse (
+import com.google.gson.annotations.SerializedName
+
+data class LoginResponse(
     val message: String?,
-    val error: String?,
     val token: String?,
-    val refreshToken: String?
+    @SerializedName("expires_in")
+    val expiresIn: Int?,
+    val refreshToken: String?,
+    @SerializedName("refresh_expires_in")
+    val refreshExpiresIn: Int?
 )

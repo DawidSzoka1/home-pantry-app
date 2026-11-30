@@ -30,7 +30,7 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
             .verticalScroll(scroll)
             .padding(bottom = 16.dp)
     ) {
-        MenuHeader()
+        MenuHeader(navController)
 
         HorizontalDivider(
             thickness = 0.5.dp,
@@ -70,7 +70,9 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
         )
         MenuItem(
             icon = Icons.Outlined.History,
-            label = stringResource(R.string.inventory_history)
+            label = stringResource(R.string.inventory_history),
+            selected = currentRoute == Screen.InventoryLog.route,
+            onClick = { navController.navigate(route = Screen.InventoryLog.route) }
         )
 
         HorizontalDivider(
@@ -81,7 +83,9 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
 
         MenuItem(
             icon = Icons.Outlined.EditNote,
-            label = stringResource(R.string.create_recipe)
+            label = stringResource(R.string.create_recipe),
+            selected = currentRoute == Screen.RecipeAdd.route,
+            onClick = { navController.navigate(route = Screen.RecipeAdd.route) }
         )
         MenuItem(
             icon = Icons.AutoMirrored.Outlined.MenuBook,
@@ -116,6 +120,6 @@ fun MenuContent(currentRoute: String?, navController: NavController) {
             color = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.2f)
         )
 
-        DrawerLogout()
+        DrawerLogout(navController)
     }
 }

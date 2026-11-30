@@ -15,18 +15,14 @@ class CredentialManager(private val context: Context) {
 
     private var refreshToken = DataStoreEntity(stringPreferencesKey(REFRESH_TOKEN))
     private var accessToken = DataStoreEntity(stringPreferencesKey(ACCESS_TOKEN))
-    inner class DataStoreEntity(private val key: Preferences.Key<String>) {
-        private var value: String? = null
 
+    inner class DataStoreEntity(private val key: Preferences.Key<String>) {
         suspend fun get(): String? {
-            if (value == null) {
-                val prefs = context.dataStore.data.first()
-                val encrypted = prefs[key]
-                val decrypted = encrypted?.let {encryptor.decrypt(it)}
-                value = decrypted
-            }
-            return value
+            val prefs = context.dataStore.data.first()
+            val encrypted = prefs[key]
+            return encrypted?.let { encryptor.decrypt(it) }
         }
+
         suspend fun set(input: String?) {
             context.dataStore.edit { mutablePreferences ->
                 if (input == null) {
@@ -35,14 +31,12 @@ class CredentialManager(private val context: Context) {
                     mutablePreferences[key] = encryptor.encrypt(input)
                 }
             }
-            value = input
         }
     }
 
     suspend fun saveRefreshToken(token: String) {
         refreshToken.set(token)
     }
-
 
     suspend fun saveAccessToken(token: String) {
         accessToken.set(token)
@@ -52,20 +46,16 @@ class CredentialManager(private val context: Context) {
         return accessToken.get()
     }
 
-
     suspend fun getRefreshToken(): String? {
         return refreshToken.get()
     }
-
 
     suspend fun clearTokens() {
         accessToken.set(null)
         refreshToken.set(null)
     }
 
-
     companion object {
-
         private const val ACCESS_TOKEN = "access_token_key"
         private const val REFRESH_TOKEN = "refresh_token_key"
     }

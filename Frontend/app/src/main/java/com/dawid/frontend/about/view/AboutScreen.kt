@@ -50,9 +50,9 @@ fun AboutScreen(navController: NavController) {
                         )
                         AboutItem(
                             iconName = "code",
-                            title = "Licencje Open Source",
+                            title = stringResource(R.string.open_source_licenses),
                             description = null,
-                            onClick = {}
+                            onClick = { navController.navigate(Screen.OpenSourceLicenses.route) }
                         )
                     }
 

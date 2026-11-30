@@ -1,39 +1,53 @@
 package com.dawid.frontend.inventory.controller
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import com.dawid.frontend.global.apiTools.handleApiResponse
-import com.dawid.frontend.inventory.client.InventoryApiClient
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import com.dawid.frontend.R
+import com.dawid.frontend.global.apiTools.ApiProvider
+import com.dawid.frontend.global.apiTools.PaginatedResponse
+import com.dawid.frontend.global.views.list.BasePaginatedViewModel
+import com.dawid.frontend.global.views.list.FilterConfig
+import com.dawid.frontend.global.views.list.SortConfig
+import com.dawid.frontend.global.views.list.SortOption
+import com.dawid.frontend.inventory.responseModel.Inventory
+import com.dawid.frontend.inventory.service.InventoryService
+import retrofit2.Response
 
-class InventoryViewModel(application: Application) : AndroidViewModel(application) {
-    private val _inventoryState = MutableStateFlow(InventoryState())
-    lateinit var getString: ((Int) -> String)
-    private val apiInstance = InventoryApiClient.provideInventoryClient(application)
-    val inventoryState: StateFlow<InventoryState> = _inventoryState.asStateFlow()
+class InventoryViewModel(application: Application) :
+    BasePaginatedViewModel<Inventory>(application) {
 
+    override val pageSize = 20
 
-    fun loadInventories() {
-        viewModelScope.launch {
-            handleApiResponse(
-                call = {
-                    apiInstance.getInventories()
-                },
-                onSuccess = { data ->
-                    _inventoryState.value = _inventoryState.value.copy(
-                        data = data,
-                        needRefresh = false,
-                        isEmpty = data.isEmpty()
-                    )
-                },
-                getString = getString,
-                onError = { message ->
-                }
-            )
-        }
+    private val api = ApiProvider.create<InventoryService>()
+
+    init {
+        initializeConfig()
+    }
+
+    override fun getDefaultSortConfig(): SortConfig = SortConfig(
+        options = listOf(
+            SortOption(key = "name", labelResId = R.string.sort_name_asc),
+            SortOption(key = "-name", labelResId = R.string.sort_name_desc),
+            SortOption(key = "-created_at", labelResId = R.string.created_at_desc),
+            SortOption(key = "created_at", labelResId = R.string.created_at_asc)
+        ),
+        selectedKey = "name"
+    )
+
+    override fun getDefaultFilterConfig(): FilterConfig = FilterConfig(
+        items = emptyList()
+    )
+
+    override suspend fun fetchData(
+        page: Int,
+        ordering: String?,
+        filters: Map<String, Any?>,
+        search: String?,
+    ): Response<PaginatedResponse<Inventory>> {
+        return api.getAllPaginated(
+            page = page,
+            ordering = ordering,
+            filters = filters.filterValues { it != null && it != false },
+            search = search
+        )
     }
 }

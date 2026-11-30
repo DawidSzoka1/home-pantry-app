@@ -5,139 +5,409 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import com.dawid.frontend.R
+import com.dawid.frontend.scanner.controller.ScanResult
+import com.dawid.frontend.scanner.service.FindProductResponse
+import com.dawid.frontend.ui.theme.CustomFrontendTheme
+import com.dawid.frontend.ui.theme.WarningOrange
 
 
 @Composable
-fun FoundProductCard(
-    barcode: String,
-    productName: String = "Mleko UHT 3.2%",
-    productDescription: String = "Mleko spożywcze, UHT, 3,2% tłuszczu",
-    productImage: String = "https://lh3.googleusercontent.com/aida-public/AB6AXuBHAMcUJYN_nUbN8B-yZ6m8eqHXcV5jZ9mVxwgdvAPyig64KxDq3yqZHO1bc49cbu7VQVPZeq73lWDyfDOxHEnaxbop_dCmxMitvfv7xySu6wzL73pab2sxS2EW6I8ZpPaRCCuvav1oN1PlNaVdvxPOfwbf3AMjsVZaNDJnxSnOgNgQ-WQGz3pYWwh0_sj1O2wGOHPoZWWestQ8ocO3w2kbeZvYiqYBY6ZU-XZffW43p4prBFOuNdYfHFlUbg77Ol5-44dE5WI3sUHq",
-    onAccept: (String) -> Unit,
+fun ScanResultCard(
+    scanResult: ScanResult,
+    onAccept: (FindProductResponse) -> Unit,
+    onAddManually: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
-    // TŁO Z BLUREM – półprzezroczyste
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.7f))
+            .background(Color.Black.copy(alpha = 0.6f))
     )
 
-    // BOTTOM SHEET
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF1A1A1A), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+            .background(
+                CustomFrontendTheme.colors.itemCard,
+                RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            )
             .padding(24.dp)
     ) {
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            // TYTUŁ
-            Text(
-                "Czy to ten produkt?",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // KOD KRESKOWY + IKONA
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(bottom = 12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.QrCode2,
-                    contentDescription = null,
-                    tint = Color(0xFFAAAAAA)
+        when (scanResult) {
+            is ScanResult.Scanning -> {
+                LoadingContent()
+            }
+            is ScanResult.Found -> {
+                FoundProductContent(
+                    product = scanResult.product,
+                    onAccept = { onAccept(scanResult.product) },
+                    onDismiss = onDismiss
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+            }
+            is ScanResult.NotFound -> {
+                NotFoundContent(
+                    barcode = scanResult.barcode,
+                    onAddManually = { onAddManually(scanResult.barcode) },
+                    onDismiss = onDismiss
+                )
+            }
+            is ScanResult.Error -> {
+                ErrorContent(
+                    message = scanResult.message,
+                    barcode = scanResult.barcode,
+                    onAddManually = { onAddManually(scanResult.barcode) },
+                    onDismiss = onDismiss
+                )
+            }
+            else -> {}
+        }
+    }
+}
+
+@Composable
+private fun LoadingContent() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            stringResource(R.string.searching_product),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = CustomFrontendTheme.colors.defaultText
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        CircularProgressIndicator(
+            color = CustomFrontendTheme.colors.accent,
+            modifier = Modifier.size(48.dp)
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun FoundProductContent(
+    product: FindProductResponse,
+    onAccept: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val productInfo = product.product ?: return
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            stringResource(R.string.is_this_product),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = CustomFrontendTheme.colors.defaultText
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(bottom = 12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.QrCode2,
+                contentDescription = null,
+                tint = CustomFrontendTheme.colors.textSecondary
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            productInfo.barcode?.let {
                 Text(
-                    barcode,
-                    color = Color(0xFFAAAAAA),
+                    it,
+                    color = CustomFrontendTheme.colors.textSecondary,
                     fontSize = 14.sp
                 )
             }
+        }
 
-            // ZDJĘCIE PRODUKTU
-            AsyncImage(
-                model = productImage,
-                contentDescription = "Zdjęcie produktu",
-                modifier = Modifier
-                    .size(150.dp)
-                    .clip(RoundedCornerShape(16.dp)),
-                contentScale = ContentScale.Crop
+        Box(
+            modifier = Modifier
+                .size(120.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CustomFrontendTheme.colors.background),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.QrCode2,
+                contentDescription = null,
+                tint = CustomFrontendTheme.colors.textSecondary.copy(alpha = 0.5f),
+                modifier = Modifier.size(56.dp)
             )
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            // NAZWA PRODUKTU
+        Text(
+            productInfo.displayName,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color = CustomFrontendTheme.colors.defaultText,
+            textAlign = TextAlign.Center
+        )
+
+        productInfo.brand?.let { brand ->
             Text(
-                productName,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            // OPIS
-            Text(
-                productDescription,
-                color = Color(0xFFAAAAAA),
-                fontSize = 14.sp,
+                brand,
+                color = CustomFrontendTheme.colors.textSecondary,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(bottom = 20.dp)
             )
+        } ?: Spacer(modifier = Modifier.height(20.dp))
 
-            // PRZYCISKI
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = onAccept,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.accent
+                )
             ) {
+                Text(
+                    stringResource(R.string.yes_add_to_inventory),
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
-                // AKCEPTUJ
-                Button(
-                    onClick = { onAccept(barcode) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF53D22D)
-                    )
-                ) {
-                    Text("Tak, akceptuj", color = Color.Black, fontWeight = FontWeight.Bold)
-                }
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.background
+                )
+            ) {
+                Text(
+                    stringResource(R.string.no_scan_again),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
 
-                // ANULUJ
-                Button(
-                    onClick = { onDismiss() },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF2A2A2A)
-                    )
-                ) {
-                    Text("Nie, to inny", color = Color.White, fontWeight = FontWeight.Bold)
-                }
+@Composable
+private fun NotFoundContent(
+    barcode: String,
+    onAddManually: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = Icons.Default.SearchOff,
+            contentDescription = null,
+            tint = WarningOrange,
+            modifier = Modifier.size(64.dp)
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            stringResource(R.string.product_not_found),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = CustomFrontendTheme.colors.defaultText
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(bottom = 12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.QrCode2,
+                contentDescription = null,
+                tint = CustomFrontendTheme.colors.textSecondary
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                barcode,
+                color = CustomFrontendTheme.colors.textSecondary,
+                fontSize = 14.sp
+            )
+        }
+
+        Text(
+            stringResource(R.string.product_not_found_desc),
+            color = CustomFrontendTheme.colors.textSecondary,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = onAddManually,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.accent
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.add_product_manually),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.background
+                )
+            ) {
+                Text(
+                    stringResource(R.string.scan_again),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErrorContent(
+    message: String,
+    barcode: String,
+    onAddManually: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            stringResource(R.string.error_occurred),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = CustomFrontendTheme.colors.defaultText
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            message,
+            color = Color(0xFFFF5252),
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(bottom = 24.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.QrCode2,
+                contentDescription = null,
+                tint = CustomFrontendTheme.colors.textSecondary
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                barcode,
+                color = CustomFrontendTheme.colors.textSecondary,
+                fontSize = 14.sp
+            )
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = onAddManually,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.accent
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.add_product_manually),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CustomFrontendTheme.colors.background
+                )
+            ) {
+                Text(
+                    stringResource(R.string.scan_again),
+                    color = CustomFrontendTheme.colors.defaultText,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }

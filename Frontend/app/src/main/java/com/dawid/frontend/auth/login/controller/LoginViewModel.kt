@@ -2,14 +2,15 @@ package com.dawid.frontend.auth.login.controller
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.dawid.frontend.R
 import com.dawid.frontend.auth.login.LoginRequest
 import com.dawid.frontend.auth.RefreshRequest
 import com.dawid.frontend.auth.login.LoginResponse
-import com.dawid.frontend.auth.AuthApiClient
+import com.dawid.frontend.auth.AuthService
+import com.dawid.frontend.global.apiTools.ApiProvider
 import com.dawid.frontend.global.apiTools.handleApiResponse
+import com.dawid.frontend.global.validation.FormValidator
 import com.dawid.frontend.security.CredentialManager
 import com.dawid.frontend.security.isAccessTokenValid
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     lateinit var getString: ((Int) -> String)
     private val _loginState = MutableStateFlow(LoginState())
     private val credentialManager = CredentialManager(application)
+    private val _apiInstance = ApiProvider.create<AuthService>()
     val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
 
     init {
@@ -41,9 +43,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
             handleApiResponse(
                 call = {
-                    AuthApiClient
-                        .provideApiClient(application)
-                        .refreshToken(RefreshRequest(refreshToken))
+                    _apiInstance.refreshToken(RefreshRequest(refreshToken)).execute()
                 },
                 onSuccess = { data ->
                     handleSuccess(data, credentialManager, _loginState)
@@ -55,11 +55,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onLoginChange(newLogin: String) {
-        _loginState.value = _loginState.value.copy(login = newLogin)
+        _loginState.value = _loginState.value.copy(login = newLogin, loginError = null)
     }
 
     fun onPasswordChange(newPassword: String) {
-        _loginState.value = _loginState.value.copy(password = newPassword)
+        _loginState.value = _loginState.value.copy(password = newPassword, passwordError = null)
     }
 
     fun onVisibleChange() {
@@ -67,45 +67,46 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             _loginState.value.copy(passwordVisible = !_loginState.value.passwordVisible)
     }
 
-    fun processLogin() {
-        _loginState.value = _loginState.value.copy(error = null)
-        viewModelScope.launch {
-            val password = loginState.value.password
-            val login = loginState.value.login
-            if (login.isEmpty()) {
-                _loginState.value =
-                    _loginState.value.copy(
-                        error = getString(R.string.form_error),
-                        loginError = getString(R.string.login_empty)
-                    )
-            } else if (login.length <= 4) {
-                _loginState.value =
-                    _loginState.value.copy(
-                        error = getString(R.string.form_error),
-                        loginError = getString(R.string.login_to_short)
-                    )
-            }
+    private fun validateForm(): Boolean {
+        val login = _loginState.value.login
+        val password = _loginState.value.password
 
-            if (password.isEmpty()) {
-                _loginState.value =
-                    _loginState.value.copy(
-                        error = getString(R.string.form_error),
-                        passwordError = getString(R.string.password_empty)
-                    )
-            }
-            if (!_loginState.value.error.isNullOrEmpty()) {
-                return@launch
-            }
+        val loginError = FormValidator.validateLogin(
+            login = login,
+            emptyError = getString(R.string.login_empty),
+            tooShortError = getString(R.string.login_to_short)
+        )
+
+        val passwordError = FormValidator.validatePassword(
+            password = password,
+            emptyError = getString(R.string.password_empty)
+        )
+
+        _loginState.value = _loginState.value.copy(
+            loginError = loginError,
+            passwordError = passwordError,
+            error = if (loginError != null || passwordError != null) getString(R.string.form_error) else null
+        )
+
+        return loginError == null && passwordError == null
+    }
+
+    fun processLogin() {
+        _loginState.value = _loginState.value.copy(error = null, loginError = null, passwordError = null)
+
+        if (!validateForm()) {
+            return
+        }
+
+        viewModelScope.launch {
             handleApiResponse(
                 call = {
-                    AuthApiClient
-                        .provideApiClient(application)
-                        .login(
-                            LoginRequest(
-                                username = _loginState.value.login,
-                                password = _loginState.value.password
-                            )
+                    _apiInstance.login(
+                        LoginRequest(
+                            username = _loginState.value.login,
+                            password = _loginState.value.password
                         )
+                    )
                 },
                 onSuccess = { data ->
                     handleSuccess(data, credentialManager, _loginState)
@@ -116,6 +117,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 }
             )
         }
+    }
+
+    fun clearError() {
+        _loginState.value = _loginState.value.copy(error = null)
     }
 }
 
