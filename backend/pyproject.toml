@@ -18,8 +18,13 @@ dependencies = [
     "Faker==40.1.0",
     "django-redis==6.0.0",
     "redis==6.4.0",
-    "PyJWT==2.10.1",
+    "PyJWT[crypto]==2.10.1",  # [crypto] = pakiet cryptography, potrzebny do RS256 (tokeny z Keycloaka)
     "requests==2.32.5",
+    # Używane w settings.py (INSTALLED_APPS i MIDDLEWARE), wcześniej instalowane ręcznie.
+    "django-rest-framework-keycloak==0.2.0",
+    "keycloak-django==1.1.17",
+    # pkg_resources dla bibliotek Keycloaka (w setuptools 81+ go nie ma).
+    "setuptools<81",
 ]
 
 [project.optional-dependencies]
@@ -43,7 +48,7 @@ build-backend = "setuptools.build_meta"
 # ============ PYTEST ============
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "backend.settings"
-python_files = ["test_*.py", "*_test.py"]
+python_files = ["tests.py", "test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = [
